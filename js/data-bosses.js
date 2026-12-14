@@ -101,7 +101,7 @@ const BOSS_STORY={
     "他說他在找一個能打倒他的人，好讓這場遊戲真正結束。最後一個站著的，才是真正的勝者。"]
 };
 // 魔王專屬裝備（EX 稀有度，只會從對應的魔王掉落）
-const BOSS_DROP={doomhunter:"doomrifle",voidlord:"voidterm",fatejudge:"fatecompass",reaper:"reaperscythe",abyssking:"abysscrown",nightemperor:"nightrobe",overlord:"overlordmantle",endwalker:"endchain"};
+const BOSS_DROP={doomhunter:"doomrifle",voidlord:"voidterm",fatejudge:"fatecompass",reaper:"reaperscythe",abyssking:"nightrobe",nightemperor:"abysscrown",overlord:"overlordmantle",endwalker:"endchain"};
 const BOSS_REQ=1; // 主線通關幾章後開放（第一位）
 function bossUnlocked(i){return SAVE.prog.cleared>=BOSS_REQ&&(i===0||(SAVE.bosses[BOSS_LIST[i-1]]||0)>0);}
 function bossReward(i){return {gold:100+i*50,exp:150+i*60,first:300+i*120,stone:5+i*2};}

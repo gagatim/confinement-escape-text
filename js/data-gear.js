@@ -42,10 +42,10 @@ const GEAR={
   reaperscythe:{name:"死神之鐮",icon:"⚰️",slot:"weapon",q:"EX",st:{atk:12,def:1,hp:12}},
   fatecompass:{name:"命運羅盤",icon:"🧭",slot:"weapon",q:"EX",st:{atk:10,def:3,hp:10}},
   endchain:{name:"終焉鎖鏈",icon:"⛓️",slot:"weapon",q:"EX",set:"throne",st:{atk:20,def:10,spd:10}},
-  nightrobe:{name:"永夜王袍",icon:"🦇",slot:"armor",q:"EX",st:{hp:30,def:5,atk:3}},
+  nightrobe:{name:"深淵王袍",icon:"🦇",slot:"armor",q:"EX",st:{hp:30,def:5,atk:3}},
   overlordmantle:{name:"霸主金袍",icon:"🌟",slot:"armor",q:"EX",set:"throne",st:{hp:35,def:7,atk:4}},
   voidterm:{name:"虛空終端",icon:"💠",slot:"acc",q:"EX",st:{atk:5,spd:3,hp:8}},
-  abysscrown:{name:"深淵王冠",icon:"👑",slot:"acc",q:"EX",set:"throne",st:{atk:6,hp:14,def:2}}
+  abysscrown:{name:"永夜王冠",icon:"👑",slot:"acc",q:"EX",set:"throne",st:{atk:6,hp:14,def:2}}
 };
 // 稀有度（由低到高）、穿戴等級、隨機詞條、套裝
 const GQ=["N","R","SR","SSR","UR","EX"];
@@ -108,7 +108,7 @@ const SETS={
   SSR:{name:"主辦人套裝",2:{atk:3,hp:10},3:{crit:5,steal:10}},
   UR:{name:"審判套裝",2:{atk:5,def:2,hp:15},3:{crit:10,steal:12,dodge:6}},
   EX:{name:"魔王套裝",2:{atk:6,hp:20,def:2},3:{crit:12,steal:15,dodge:8}},
-  // 有 set 標記的裝備不算進稀有度套裝，改算進自己的套裝：深淵王冠＋霸主金袍＋終焉鎖鏈（來自最後三位強王，各部位一件）
+  // 有 set 標記的裝備不算進稀有度套裝，改算進自己的套裝：永夜王冠＋霸主金袍＋終焉鎖鏈（來自最後三位強王，各部位一件）
   throne:{name:"終焉王座套裝",cls:"EX",2:{atk:11,hp:20,def:2},3:{crit:12,steal:15,dodge:8,dr:10}} // ＝魔王套裝 ＋攻擊+5（2件）＋減傷+10%（3件）
 };
 const setKeyOf=base=>GEAR[base].set||GEAR[base].q;

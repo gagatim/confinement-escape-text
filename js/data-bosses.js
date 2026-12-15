@@ -102,6 +102,7 @@ const BOSS_STORY={
 };
 // 魔王專屬裝備（EX 稀有度，只會從對應的魔王掉落）
 const BOSS_DROP={doomhunter:"doomrifle",voidlord:"voidterm",fatejudge:"fatecompass",reaper:"reaperscythe",abyssking:"nightrobe",nightemperor:"abysscrown",overlord:"overlordmantle",endwalker:"endchain"};
+const BOSS_REDROP=["abyssking"]; // 掉落物換過：之前已首殺的人，下次打贏再必掉一次（領過記在 SAVE.redrop）
 const BOSS_REQ=1; // 主線通關幾章後開放（第一位）
 function bossUnlocked(i){return SAVE.prog.cleared>=BOSS_REQ&&(i===0||(SAVE.bosses[BOSS_LIST[i-1]]||0)>0);}
 function bossReward(i){return {gold:100+i*50,exp:150+i*60,first:300+i*120,stone:5+i*2};}
@@ -175,8 +176,11 @@ function beginBoss(id){
         SAVE.gold+=r.gold;notes.push(`🪙+${r.gold}`);
         if(first){SAVE.gold+=r.first;SAVE.charms.stone+=r.stone;notes.push(`🏅 首次討伐：🪙+${r.first}、💎突破石 ×${r.stone}`);}
         notes.push(expLine(r.exp,gainExp(ids,r.exp,dead)));
-        if(first||rnd()<.02){const g=addGear(BOSS_DROP[id]);notes.push(`🎁 <b class="rEX">魔王專屬裝備：${gearName(g)}</b>（${statStr(gearStats(g))}${g.fx.length?" "+fxStr(g):""}）`);SFX.ssr();}
-        {const cn=bcRollDrop(id);if(cn){notes.push(cn);SFX.ssr();}} // 王卡：十萬分之一（只有開放的帳號會掉）
+        const redrop=BOSS_REDROP.includes(id),sure=first||(redrop&&!(SAVE.redrop||{})[id]);
+        if(sure||rnd()<.02){const g=addGear(BOSS_DROP[id]);notes.push(`🎁 <b class="rEX">魔王專屬裝備：${gearName(g)}</b>（${statStr(gearStats(g))}${g.fx.length?" "+fxStr(g):""}）`);SFX.ssr();}
+        if(redrop&&sure)(SAVE.redrop=SAVE.redrop||{})[id]=1;
+        // 王卡掉落已停用（使用者決定取消）；系統程式碼保留在 card.js，要重開把下一行取消註解
+        // {const cn=bcRollDrop(id);if(cn){notes.push(cn);SFX.ssr();}}
         if(i+1<BOSS_LIST.length&&first)notes.push(`🔓 下一位魔王出現了：<b>${MONSTERS[BOSS_LIST[i+1]].name}</b>`);
         if(i+1===BOSS_LIST.length&&first)notes.push("🎬 <b>8 位魔王全部討伐完成！</b>");
         if(FK_BOSSES.includes(id))notes.push('<span id="fkNote"></span>');

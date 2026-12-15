@@ -66,6 +66,7 @@ function startRun(c=0,diff=1){
   RUN.visited[0]=C.startLoc.split(" · ")[1];
   setScene(C.startLoc,C.startTitle,C.intro(`${ITEMS[it].icon}${ITEMS[it].name}`).concat(intro),[{label:C.abyss?"⬇ 往下走":"⬆ 往上爬",cls:"pri",act:toChoose}]);
   if(C.introPics)RUN.scene.pics=C.introPics; // 故事插圖（肥宅物語）
+  if(C.s3)RUN.scene.video=s3Vids(C,"a"); // 第三季章節開場短片
   if(C.abyss)kingSay("abyss",0);else kingSay("intro",c);
   VIEW="run";render();
   if(C.fatty)playIntroVoice(c);
@@ -131,6 +132,7 @@ function storyRoom(fi,S){
   setScene(`${FL()[RUN.fi].label} · ${S.name||"途中"}`,S.title||`📖 ${CH().name}`,S.lines,[
     {label:"▶ 繼續",cls:"pri",act(){RUN.storySeen[fi]=1;toChoose();}}]);
   if(S.npc)RUN.scene.npc=S.npc;
+  if(CH().s3)RUN.scene.video=s3Vids(CH(),"b"); // 第三季途中短片
   render();
 }
 function toChoose(){
@@ -760,7 +762,7 @@ function helipad(L){
   const C=CH();RUN.fi=LAST();RUN.visited[RUN.fi]=C.bossRoom;
   const size=aliveMembers().length,hp=C.bossHp(size);
   const fight={label:"⚔️ 決戰",cls:"pri",act(){
-    startBattle({title:C.bossLoc+" 決戰",home:"run",items:RUN.items,intro:C.bossIntro,
+    startBattle({title:C.bossLoc+" 決戰",home:"run",items:RUN.items,intro:C.bossIntro,bgm:BOSS_BGM[C.boss],
       A:aliveMembers().map(memberToUnit),B:[{id:C.boss,stars:1,scale:C.bossScale,maxHp:hp,hp,mult:dMul(),pow:chPow(),hpPow:CH_POW[effCh()]}].concat((C.escort||[]).map(id=>({id,stars:1,scale:C.bossScale,maxHp:Math.round(hp*.5),hp:Math.round(hp*.5),mult:dMul(),pow:chPow()*.4,hpPow:CH_POW[effCh()]*.4,name:MONSTERS[id].name+"（小弟）"}))),
       onEnd(win,B){
         B.units.filter(u=>u.ref).forEach(u=>{u.ref.hp=Math.max(0,u.hp);u.ref.alive=u.alive&&u.side==="A";});
@@ -774,7 +776,7 @@ function helipad(L){
   }};
   // 有魔王故事的章節，可以先聽故事再開打
   const opts=C.story?[fight,{label:`📜 聽聽${MONSTERS[C.boss].name}的故事`,act(){setScene(C.bossLoc,`📜 ${MONSTERS[C.boss].name}的故事`,C.story,[fight]);render();if(C.fatty)playFattyVoice(RUN.ch,"story",false);}}]:[fight];
-  setScene(C.bossLoc,C.bossTitle,L.concat(C.bossLines),opts);if(C.bossPics)RUN.scene.pics=C.bossPics;kingSay("boss",RUN.ch);render();
+  setScene(C.bossLoc,C.bossTitle,L.concat(C.bossLines),opts);if(C.bossPics)RUN.scene.pics=C.bossPics;if(C.s3&&C.s3k===12)RUN.scene.video=s3Vids(C,"d");kingSay("boss",RUN.ch);render();
   if(C.fatty)playFattyVoice(RUN.ch,"boss");
 }
 /* ---- 深淵守門者 ---- */
@@ -903,6 +905,7 @@ function endRun(escaped,lines=[]){
     ...(escaped&&fat&&fk<4?[{label:`➡ 前往肥宅物語 第 ${fk+2} 章`,act(){RUN=null;startRun(r.ch+1,r.diff);}}]:[]),
     ...(escaped&&fat&&fk===4&&fattyCanEvolve()?[{label:"🆙 肥宅進化",cls:"gold",act(){RUN=null;go("home");confirmEvolve();}}]:[])]};
   if(escaped&&C.endPics)r.scene.pics=C.endPics;
+  if(escaped&&C.s3)r.scene.video=s3Vids(C,"c",...(C.s3k===12?[]:["d"])); // 第三季結尾短片（28 章的加碼放在魔王戰前）
   r.choices=null;if(escaped&&!abyss&&!fat)kingSay("end",r.ch);VIEW="run";render();
   if(escaped&&!abyss)playEndVoice(r.ch,firstClear);
 }
@@ -1005,6 +1008,9 @@ function viewFattyStory(){
   <h3>出戰隊伍</h3><div class="cardgrid">${SAVE.team.map(id=>cardTile(id,`showCard('${id}')`)).join("")||"<span class='dim'>尚未編隊</span>"}</div>
   <p class="dim small">點上面的章節開始。規則和主線遠征一樣（選房間、補給、毒氣），沒有三個座位的限制。</p>`;
 }
+function sceneVideos(list){
+  return `<div class="svids">${list.map(src=>`<video src="${src}" controls playsinline preload="metadata" ${SAVE.muted?"muted":""} style="width:100%;max-width:640px;border-radius:12px;display:block;margin:10px 0;background:#000" onerror="this.remove()"></video>`).join("")}</div>`;
+}
 function scenePics(list){
   return `<div class="spics">${list.map(p=>`<figure style="margin:10px 0"><img src="${p.src}" alt="" style="width:100%;max-width:520px;border-radius:12px;display:block" onerror="this.parentNode.remove()">${p.cap?`<figcaption class="dim small" style="margin-top:4px">${p.cap}</figcaption>`:""}</figure>`).join("")}</div>`;
 }
@@ -1047,7 +1053,7 @@ function viewRun(){
   }else{
     const s=r.scene;
     main=`<div class="scene"><div class="loc">${s.loc}</div><h2>${s.title}</h2>
-      <div class="txt">${s.lines.filter(Boolean).map((t,i)=>`<p style="animation-delay:${i*.18}s">${t}</p>`).join("")}</div>${s.pics?scenePics(s.pics):""}${s.npc?npcBox(s.npc):""}
+      <div class="txt">${s.lines.filter(Boolean).map((t,i)=>`<p style="animation-delay:${i*.18}s">${t}</p>`).join("")}</div>${s.video&&s.video.length?sceneVideos(s.video):""}${s.pics?scenePics(s.pics):""}${s.npc?npcBox(s.npc):""}
       ${npcVoiceLocked()?'<div id="npcHint" class="dim small" style="margin-top:8px">🔊 對話播放中……聽完才能繼續</div>':""}<div class="opts">${s.opts.map((o,i)=>`<button class="${o.cls||""}" ${npcVoiceLocked()?"disabled":""} onclick="sceneOpt(${i})">${o.label}</button>`).join("")}</div></div>`;
   }
   const al=allyMember();

@@ -59,7 +59,7 @@ CARDS.mi.cls="ranger";
 
 /* ---------- 魔王 ---------- */
 Object.assign(MONSTERS,{
-  scribe:{name:"代筆人",emoji:"🖋️",r:"SSR",hp:175,atk:22,def:8,spd:8,dr:3,
+  scribe:{name:"代筆人",emoji:"🖋️",r:"SSR",pic:true,hp:175,atk:22,def:8,spd:8,dr:3,
     skills:[
       {name:"代為簽名",cd:3,t:"enemy",kind:"dmg",desc:"造成1.8倍攻擊傷害，並替目標「簽名」：標記2回合，受到的傷害+50%。",
         use(B,u,t){blog(B,`🖋️ 「${nm(t)}，簽名完成。」`,"bad");hit(B,u,t,1.8);if(t.alive){t.st.mark=2;fx(B,t,"被簽名","sk");}}},
@@ -106,7 +106,7 @@ Object.assign(S3_CH[0],{
 
 /* ---------- 第 17 章：贊助商大樓（簽約篇 2/5） ---------- */
 Object.assign(MONSTERS,{
-  accountant:{name:"首席會計",emoji:"🧮",r:"SSR",hp:178,atk:23,def:8,spd:7,dr:3,
+  accountant:{name:"首席會計",emoji:"🧮",r:"SSR",pic:true,hp:178,atk:23,def:8,spd:7,dr:3,
     skills:[
       {name:"催收",cd:3,t:"enemy",kind:"dmg",desc:"造成1.7倍攻擊傷害，並使目標防禦-3（2回合）。",
         use(B,u,t){blog(B,`🧮 「${nm(t)}，您的帳款已逾期。」`,"bad");hit(B,u,t,1.7);if(t.alive)buff(B,t,"def",-3,2);}},
@@ -150,7 +150,7 @@ Object.assign(S3_CH[1],{
 
 /* ---------- 第 18 章：翻拍片場（簽約篇 3/5） ---------- */
 Object.assign(MONSTERS,{
-  licensor:{name:"版權持有人",emoji:"©️",r:"SSR",hp:182,atk:23,def:8,spd:8,dr:3,evade:.12,
+  licensor:{name:"版權持有人",emoji:"©️",r:"SSR",pic:true,hp:182,atk:23,def:8,spd:8,dr:3,evade:.12,
     skills:[
       {name:"重製",cd:3,t:"enemy",kind:"dmg",desc:"對1名敵人造成1.6倍攻擊傷害，再把這一擊「複製」到另一名敵人身上，造成0.8倍傷害。",
         use(B,u,t){blog(B,"©️ 「這一幕，重拍一次。」","bad");hit(B,u,t,1.6);t.flags.copied=1;const o=foes(B,u).filter(x=>x!==t&&x.alive);if(o.length){const q=pick(o);q.flags.copied=1;hit(B,u,q,.8);}}},
@@ -195,7 +195,7 @@ Object.assign(S3_CH[2],{
 
 /* ---------- 第 19 章：王城遺址（簽約篇 4/5） ---------- */
 Object.assign(MONSTERS,{
-  youngking:{name:"年輕的國王",emoji:"👑",r:"SSR",hp:170,atk:22,def:7,spd:8,dr:3,
+  youngking:{name:"年輕的國王",emoji:"👑",r:"SSR",pic:true,hp:170,atk:22,def:7,spd:8,dr:3,
     skills:[
       {name:"以王國之名",cd:3,t:"enemy",kind:"dmg",desc:"造成2.0倍攻擊傷害。",
         use(B,u,t){blog(B,"👑 「以王國之名——這是不得已的。」","bad");hit(B,u,t,2.0);}},
@@ -240,7 +240,7 @@ Object.assign(S3_CH[3],{
 
 /* ---------- 第 20 章：三把椅子（簽約篇 5/5） ---------- */
 Object.assign(MONSTERS,{
-  firstcontract:{name:"第一份合約",emoji:"📜",r:"SSR",hp:188,atk:24,def:8,spd:8,dr:4,
+  firstcontract:{name:"第一份合約",emoji:"📜",r:"SSR",pic:true,hp:188,atk:24,def:8,spd:8,dr:4,
     skills:[
       {name:"違約條款",cd:3,t:"enemy",kind:"dmg",desc:"造成1.8倍攻擊傷害，並使目標攻擊-3（2回合）。",
         use(B,u,t){blog(B,`📜 「${nm(t)}，依第七十二條，您已違約。」`,"bad");hit(B,u,t,1.8);if(t.alive)buff(B,t,"atk",-3,2);}},
@@ -284,7 +284,7 @@ Object.assign(S3_CH[4],{
 
 /* ---------- 第 21 章：售票亭（馬戲團篇 1/5） ---------- */
 Object.assign(MONSTERS,{
-  ticketer:{name:"剪票員",emoji:"🎟️",r:"SSR",hp:176,atk:23,def:8,spd:8,dr:3,evade:.1,
+  ticketer:{name:"剪票員",emoji:"🎟️",r:"SSR",pic:true,hp:176,atk:23,def:8,spd:8,dr:3,evade:.1,
     skills:[
       {name:"請離場",cd:3,t:"none",kind:"dmg",desc:"挑生命最低的敵人，造成1.9倍攻擊傷害。",
         use(B,u){const f=foes(B,u).sort((a,b)=>a.hp-b.hp)[0];if(!f)return;blog(B,`🎟️ 「${nm(f)}，您沒有票，請離場。」`,"bad");hit(B,u,f,1.9);}},
@@ -328,7 +328,7 @@ Object.assign(S3_CH[5],{
 
 /* ---------- 第 22 章：提線舞台（馬戲團篇 2/5） ---------- */
 Object.assign(MONSTERS,{
-  puppeteer:{name:"提線師",emoji:"🎭",r:"SSR",hp:178,atk:23,def:8,spd:9,dr:3,
+  puppeteer:{name:"提線師",emoji:"🎭",r:"SSR",pic:true,hp:178,atk:23,def:8,spd:9,dr:3,
     skills:[
       {name:"牽線",cd:3,t:"enemy",kind:"dmg",desc:"造成1.7倍攻擊傷害，目標有50%機率被線纏住，暈眩1回合。",
         use(B,u,t){blog(B,`🎭 銀線一抖，${nm(t)} 的手腳不聽使喚了。`,"bad");hit(B,u,t,1.7);if(t.alive&&rnd()<.5)stun(B,t,1);}},
@@ -372,7 +372,7 @@ Object.assign(S3_CH[6],{
 
 /* ---------- 第 23 章：拆解工坊（馬戲團篇 3/5） ---------- */
 Object.assign(MONSTERS,{
-  dismantler:{name:"拆解技師",emoji:"🔧",r:"SSR",hp:172,atk:22,def:8,spd:8,dr:3,
+  dismantler:{name:"拆解技師",emoji:"🔧",r:"SSR",pic:true,hp:172,atk:22,def:8,spd:8,dr:3,
     skills:[
       {name:"拆下零件",cd:3,t:"enemy",kind:"dmg",desc:"造成1.6倍攻擊傷害，清除目標身上所有的增益效果，並使其防禦-2（2回合）。",
         use(B,u,t){blog(B,`🔧 「${nm(t)}，這個零件，不合格。」`,"bad");hit(B,u,t,1.6);if(t.alive){t.buffs=t.buffs.filter(b=>b.v<=0);buff(B,t,"def",-2,2);}}},
@@ -416,7 +416,7 @@ Object.assign(S3_CH[7],{
 
 /* ---------- 第 24 章：沉水劇院（馬戲團篇 4/5） ---------- */
 Object.assign(MONSTERS,{
-  drownhost:{name:"溺水報幕員",emoji:"🎙️",r:"SSR",hp:176,atk:22,def:8,spd:8,dr:3,evade:.08,
+  drownhost:{name:"溺水報幕員",emoji:"🎙️",r:"SSR",pic:true,hp:176,atk:22,def:8,spd:8,dr:3,evade:.08,
     skills:[
       {name:"下一個節目",cd:3,t:"enemy",kind:"dmg",desc:"造成1.7倍攻擊傷害，並使目標攻擊-2（2回合）。",
         use(B,u,t){blog(B,`🎙️ 「接下來的節目……${nm(t)}。」`,"bad");hit(B,u,t,1.7);if(t.alive)buff(B,t,"atk",-2,2);}},
@@ -462,7 +462,7 @@ Object.assign(S3_CH[8],{
 // 魔王「謝幕小丑」是正常的一戰；打倒後走 afterBoss：小丑皇登場、殺了米，接一場打不贏的「必敗戰」。
 // 必敗戰不論輸贏、平手，都算破關；米在戰鬥開始前就已經離隊，不會復活。
 Object.assign(MONSTERS,{
-  curtaincall:{name:"謝幕小丑",emoji:"🤡",r:"SSR",hp:168,atk:21,def:7,spd:9,dr:3,
+  curtaincall:{name:"謝幕小丑",emoji:"🤡",r:"SSR",pic:true,hp:168,atk:21,def:7,spd:9,dr:3,
     skills:[
       {name:"壓軸表演",cd:3,t:"enemy",kind:"dmg",desc:"造成1.8倍攻擊傷害，並使目標攻擊-2（2回合）。",
         use(B,u,t){blog(B,`🤡 「壓軸登場——${nm(t)}！」`,"bad");hit(B,u,t,1.8);if(t.alive)buff(B,t,"atk",-2,2);}},
@@ -470,7 +470,7 @@ Object.assign(MONSTERS,{
         use(B,u){blog(B,"🤡 彩帶和紙花從天而降，每一片都是鋒利的。","bad");foes(B,u).forEach(t=>hit(B,u,t,.9,{noSpread:true}));}}],
     passive:{name:"笑到最後",desc:"受到的傷害-3。"}},
   // 第 25 章必敗戰專用的小丑皇（不是之後的「小丑皇討伐」本尊）：打不倒，撐過 5 回合或全隊倒下，他就厭倦收場
-  clownking_s:{name:"小丑皇",emoji:"🤡",r:"SSR",hp:9999,atk:40,def:20,spd:12,dr:6,
+  clownking_s:{name:"小丑皇",emoji:"🤡",r:"SSR",pic:true,hp:9999,atk:40,def:20,spd:12,dr:6,
     skills:[
       {name:"鼓掌",cd:2,t:"none",kind:"dmg",desc:"對全體敵人各造成1.0倍攻擊傷害。",
         use(B,u){blog(B,"🤡 啪、啪、啪。每一聲掌聲，都是一次重擊。","bad");foes(B,u).forEach(t=>hit(B,u,t,1.0,{noSpread:true}));}},
@@ -555,7 +555,7 @@ Object.assign(S3_CH[9],{
 
 /* ---------- 第 26 章：登基前夜（王城篇 1/5） ---------- */
 Object.assign(MONSTERS,{
-  siegecmdr:{name:"圍城統帥",emoji:"🛡️",r:"SSR",hp:162,atk:20,def:8,spd:7,dr:3,
+  siegecmdr:{name:"圍城統帥",emoji:"🛡️",r:"SSR",pic:true,hp:162,atk:20,def:8,spd:7,dr:3,
     skills:[
       {name:"攻城槌",cd:3,t:"enemy",kind:"dmg",desc:"造成2.0倍攻擊傷害。",
         use(B,u,t){blog(B,`🛡️ 「撞開它！」${nm(t)} 被沉重的撞擊震飛了出去。`,"bad");hit(B,u,t,2.0);}},
@@ -600,7 +600,7 @@ Object.assign(S3_CH[10],{
 
 /* ---------- 第 27 章：朝臣的誓言（王城篇 2/5） ---------- */
 Object.assign(MONSTERS,{
-  oathecho:{name:"誓言的回聲",emoji:"📣",r:"SSR",hp:160,atk:20,def:8,spd:8,dr:3,
+  oathecho:{name:"誓言的回聲",emoji:"📣",r:"SSR",pic:true,hp:160,atk:20,def:8,spd:8,dr:3,
     skills:[
       {name:"迴盪",cd:3,t:"none",kind:"dmg",desc:"對全體敵人各造成0.6倍攻擊傷害，再對生命最低的敵人追加0.6倍傷害。",
         use(B,u){blog(B,"📣 七個聲音疊在一起，在大殿裡一遍一遍地迴盪。","bad");foes(B,u).forEach(t=>hit(B,u,t,.6,{noSpread:true}));const f=foes(B,u).sort((a,b)=>a.hp-b.hp)[0];if(f&&f.alive)hit(B,u,f,.6,{noSpread:true});}},
@@ -612,8 +612,8 @@ Object.assign(S3_CH[11],{
   boss:"oathecho",mates:["ashen","qing"],minion:"echo",
   sub:"V1 朝堂入口 → V9 御座前",veh:"大殿側門",vehIcon:"🚪",
   startLoc:"V1 · 朝堂入口",startTitle:"📜 誓言",bossLoc:"V9 · 御座前",bossRoom:"御座前",prepLoc:"V9 · 御座前的小桌",
-  intro:it=>["天亮了。圍城的軍隊撤得乾乾淨淨，王城的大門敞開，穿著朝服的人，一個接一個走進了大殿。",
-    "朝堂兩側整整齊齊站著七個人。每一個走上前，單膝跪下，對年輕的國王，說出自己的誓言。",
+  intro:it=>["天亮了。圍城的軍隊撤得乾乾淨淨，王城的大門敞開。朝堂兩側整整齊齊站著七個人，面向大門，像在迎接誰。",
+    "穿著朝服的人，一個接一個，沿著台階走進了大殿，從他們中間走過。然後，七個人依序走上前，單膝跪下，對年輕的國王，說出自己的誓言。",
     `你們在朝堂入口的石柱後面摸到了 ${it}。`],
   midStory:{4:{name:"途中",lines:[    "<b>守門將：</b>「臣願守一道門，四十年，不讓任何人在門前受傷。」<br><b>御醫長：</b>「臣願醫治王室的每一個孩子，無論用什麼方法。」<br><b>典獄長：</b>「臣願守住鑰匙，不讓一個罪人逃走，也不讓一個無辜的人被關。」<br><b>司儀：</b>「臣願在每個慶典上，替王國發聲。」<br><b>法官：</b>「臣願依法判決，絕不因私情，改一個字。」<br><b>司時官：</b>「臣願準時守時，不讓任何人遲到，也不讓任何人被遺忘。」",
         "最後一個走上前的，是一位瘦瘦的、手指上沾滿墨水的老人。<b>史官：</b>「臣願寫下王國的每一件大事。誠實，公平，要<b>有出口</b>。」他從懷裡取出一支羽毛筆，彎下腰，輕輕放進一個矮矮的、抱著名冊的小孩手裡。「替我保管一下。」那孩子的臉，隔著人群，看不清楚。晴手裡的羽毛筆，忽然燙了一下。她低下頭，沒有說話。",
@@ -653,7 +653,7 @@ Object.assign(CARDS,{
 });
 CARDS.yeh.cls="tank";
 Object.assign(MONSTERS,{
-  pathfinder:{name:"探路的長子",emoji:"🗡️",r:"SSR",hp:150,atk:19,def:7,spd:8,dr:3,
+  pathfinder:{name:"探路的長子",emoji:"🗡️",r:"SSR",pic:true,hp:150,atk:19,def:7,spd:8,dr:3,
     skills:[
       {name:"重演",cd:3,t:"enemy",kind:"dmg",desc:"造成1.8倍攻擊傷害，並使目標速度-2（2回合）。",
         use(B,u,t){blog(B,`🗡️ 「第一個進去的人，要替後面的人探路。」${nm(t)} 被逼得連退了幾步。`,"bad");hit(B,u,t,1.8);if(t.alive)buff(B,t,"spd",-2,2);}},
@@ -699,7 +699,7 @@ Object.assign(S3_CH[12],{
 /* ---------- 第 29 章：空著的第三張椅子（王城篇 4/5） ---------- */
 // 轉折章：三個座位屬於零號（燁）、阿燼、晴。晴是史官的女兒。晴寫下第 101 條規則「任何人都可以離開」。
 Object.assign(MONSTERS,{
-  wildpen:{name:"失控的筆",emoji:"🖋️",r:"SSR",hp:164,atk:20,def:8,spd:9,dr:3,
+  wildpen:{name:"失控的筆",emoji:"🖋️",r:"SSR",pic:true,hp:164,atk:20,def:8,spd:9,dr:3,
     skills:[
       {name:"重寫",cd:3,t:"enemy",kind:"dmg",desc:"造成1.7倍攻擊傷害，並隨機改寫目標的一項：攻擊-2、防禦-2或速度-2（2回合）。",
         use(B,u,t){blog(B,`🖋️ 筆尖在空氣中劃過，${nm(t)} 的名字被改寫了。`,"bad");hit(B,u,t,1.7);if(t.alive)buff(B,t,pick(["atk","def","spd"]),-2,2);}},
@@ -745,7 +745,7 @@ Object.assign(S3_CH[13],{
 /* ---------- 第 30 章：天亮之前（王城篇 5/5・最終章） ---------- */
 // 魔王「空座的王座」打倒之後，由 afterBoss 接手：三位繼承者依序入座，試煉結束，老國王離開，小丑皇鼓掌邀請。
 Object.assign(MONSTERS,{
-  emptythrone:{name:"空座的王座",emoji:"🪑",r:"SSR",hp:148,atk:19,def:7,spd:9,dr:3,
+  emptythrone:{name:"空座的王座",emoji:"🪑",r:"SSR",pic:true,hp:148,atk:19,def:7,spd:9,dr:3,
     skills:[
       {name:"第一百條",cd:3,t:"enemy",kind:"dmg",desc:"造成1.9倍攻擊傷害，並使目標攻擊-2（2回合）。",
         use(B,u,t){blog(B,`🪑 「試煉在出現三名同行的繼承者之前，不得結束。」${nm(t)} 被壓得抬不起頭。`,"bad");hit(B,u,t,1.9);if(t.alive)buff(B,t,"atk",-2,2);}},

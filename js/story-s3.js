@@ -1,17 +1,17 @@
 "use strict";
-/* ===================== 第三季（主線第 16～30 章，設計中，封存） =====================
+/* ===================== 第三季（主線第 16～30 章，已開放） =====================
    企劃見專案根目錄「主線16-30章企劃.md」。
    做法比照肥宅物語：不動現有編號（0～14 主線、15 深淵、16～20 肥宅），第三季 15 章追加在 CHAPTERS 的 21～35 號（s3:true），
    進度記在 SAVE.prog.s3（0～15），通關第 15 章（主線）後才開放；通關 prog.s3＝15（＝主線第 30 章）後，才解鎖挑戰小丑系列的資格。
-   封存：目前只有測試帳號 S3_ACCTS 看得到；一般玩家完全看不到、也進不去。
-   旁白、魔王、技能都還是佔位（boss 暫借「無名者」），之後逐章填。 */
+   主線已開放給所有玩家（通關主線第 15 章後）；黑暗四天王仍封存，只有測試帳號 S3_ACCTS 看得到（見 boss-dark.js）。 */
 // 第三季各章魔王戰的配樂（music/boss 現有四首：前期輕、後期重，最後一章最重）
 Object.assign(BOSS_BGM,{scribe:"boss_hard1",accountant:"boss_hard2",licensor:"boss_hard1",youngking:"boss_hard2",firstcontract:"boss_hard1",ticketer:"boss_hard2",puppeteer:"boss_hard1",dismantler:"boss_heavy2",drownhost:"boss_hard2",curtaincall:"boss_heavy2",siegecmdr:"boss_heavy1",oathecho:"boss_heavy2",pathfinder:"boss_heavy1",wildpen:"boss_heavy2",emptythrone:"boss_heavy1"});
 // 第三季章節短片（videos/s3/{章}{位置}.mp4：a 開場、b 途中、c 結尾、d 加碼；壓成 960×540）。名單只列檔案存在的，沒有的就不顯示
 const S3_VID=new Set(["16a","16b","16c","17a","17b","17c","18a","18b","18c","19a","19b","19c","20a","20b","20c","21a","21b","21c","22a","22b","22c","23a","23b","23c","24a","24b","24c","25a","25b","25c","25d","26a","26b","26c","27a","27b","27c","28a","28b","28c","28d","29a","29b","29c","29d","30a","30b","30c","30d"]);
 function s3Vids(C,...pos){const n=16+C.s3k;return pos.map(p=>n+p).filter(x=>S3_VID.has(x)).map(x=>`videos/s3/${x}.mp4`);}
 const S3_ACCTS=["boo12345"];
-function s3Open(){try{return !!ACCT&&S3_ACCTS.includes(String(ACCT.name).toLowerCase());}catch(e){return false;}}
+function s3Test(){try{return !!ACCT&&S3_ACCTS.includes(String(ACCT.name).toLowerCase());}catch(e){return false;}} // 測試帳號：還沒開放的內容（黑暗四天王）只給他們看
+function s3Open(){return true;} // 第三季主線（第 16～30 章）已對所有玩家開放；進入條件另外看 S3_REQ
 const S3_REQ=ABYSS; // 通關主線第 15 章後開放
 const S3_N=15;
 const S3_FIRST_CH=CHAPTERS.length; // 第三季第 1 章（＝整體第 16 章）在 CHAPTERS 裡的編號（目前 21）

@@ -6,7 +6,7 @@
    頭像與爆氣圖還沒有：用 emoji（爆氣後換 emoji2）。之後把圖放進 images/bosses/{代號}_1.webp／_2.webp，並把 img:true 補上即可。 */
 const DARK_LIST=["puppetbeast","mechdragon","seadragon","clownking"];
 const DARK_OFFSET=BOSS_LIST.length; // 獎勵公式接在 8 位支線魔王後面
-const darkOpen=()=>s3Open()&&s3AllClear();
+const darkOpen=()=>s3Test()&&s3AllClear();
 const darkUnlocked=i=>darkOpen()&&(i===0||(SAVE.bosses[DARK_LIST[i-1]]||0)>0);
 const darkReward=i=>bossReward(DARK_OFFSET+i);
 const aliveOf=(B,u)=>foes(B,u).filter(x=>x.alive);
@@ -88,7 +88,7 @@ function darkCard(id,i){
     <div class="small" style="color:${n?"var(--green)":"var(--gold)"}">${n?`已討伐 ${n} 次`:ok?"未討伐":""}</div></div>`;
 }
 function viewDarkBosses(){
-  if(!s3Open())return "";
+  if(!s3Test())return "";
   if(!darkOpen())return `<h3 style="margin-top:18px">🤡 小丑系列</h3><div class="panel dim">通關第三季第 30 章「天亮之前」後開放。（測試中，只有測試帳號看得到）</div>`;
   return `<h3 style="margin-top:18px">🤡 小丑系列（後期支線・可以不打）</h3>
     <p class="dim small">第三季的結尾，小丑皇留下的邀請。四位魔王的強度都高於前面 8 位，依序討伐，最後一位是小丑皇。打倒第一條命後同樣會<b style="color:var(--red)">爆氣</b>。（測試中，頭像先用表情符號。）</p>

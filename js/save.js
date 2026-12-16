@@ -132,6 +132,7 @@ function validSave(s){
   if(!isInt(s.prog.cleared,0,ABYSS))return "主線進度異常";
   if(s.prog.fatty!=null&&!isInt(s.prog.fatty,0,5))return "肥宅物語進度異常";
   if(s.prog.s3!=null&&!isInt(s.prog.s3,0,15))return "第三季進度異常";
+  if(s.prog.s3day!=null&&!(typeof s.prog.s3day.d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s.prog.s3day.d)&&isInt(s.prog.s3day.n,0,15)))return "第三季每日進度異常";
   if(s.fattyCopies!=null&&!isInt(s.fattyCopies,0,99999))return "肥宅卡片數量異常";
   if(s.junk)for(const k in s.junk)if(!isInt(s.junk[k],0,99999))return "白卡數量異常";
   if(s.run&&!(isInt(s.run.gold,0,5000000)&&isInt(s.run.food,0,9999)))return "遠征資料異常";

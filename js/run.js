@@ -39,6 +39,7 @@ function startRun(c=0,diff=1){
   let team=SAVE.team.filter(id=>SAVE.owned[id]);
   if(!team.length){toast("先去「隊伍」編隊吧");return;}
   if(!unlocked(c)){toast("尚未解鎖");return;}
+  if(CHAPTERS[c].s3&&s3Limited(CHAPTERS[c].s3k)){toast(`今天已破 ${S3_DAILY} 關，明天 0 點後再來`);return;}
   const C=CHAPTERS[c];
   if(C.fatty){
     team=team.filter(id=>id!=="fatty"&&id!=="fatty2"); // 肥宅是故事主角，以劇情隊友加入，不能再當自己的隊員
@@ -868,8 +869,10 @@ function endRun(escaped,lines=[]){
       if(s3){
         if((P.s3||0)<=sk){
           P.s3=sk+1;bonus+=S3_FIRST[sk];
+          {const t=s3Today();if(!P.s3day||P.s3day.d!==t)P.s3day={d:t,n:0};P.s3day.n++;} // 今天又破一關
           out.push(`🏅 首次通關「${C.name}」！額外 🪙${S3_FIRST[sk]}`);
           if(sk<S3_N-1)out.push(`🔓 解鎖新章節：<b>第 ${sk+17} 章「${CHAPTERS[r.ch+1].name}」</b>`);
+          if(!s3Test())out.push(`📅 今天已破 ${s3TodayClears()}／${S3_DAILY} 關${s3TodayClears()>=S3_DAILY?"，明天 0 點後可以繼續":""}`);
           else out.push(`🎪 <b>主線 30 章全破！</b>小丑系列開放時，你已經具備挑戰資格。`);
         }
       }else if(fat&&(P.fatty||0)<=fk){
@@ -904,7 +907,7 @@ function endRun(escaped,lines=[]){
   r.scene={loc:escaped?"夜空":"黑暗",title:escaped?(abyss?"🪜 撤離深淵":`${C.vehIcon} 逃出生天`):"✝ 遠征失敗",lines:out,opts:[{label:"回到主頁",cls:"pri",act(){RUN=null;go("home");}},{label:"再來一次",act(){RUN=null;startRun(r.ch,r.diff);}},
     ...(escaped&&!abyss&&END_VOX[r.ch]?[{label:"🔊 重聽結局",act(){playEndVoice(r.ch);}}]:[]),
     ...(escaped&&!abyss&&!fat&&CHAPTERS[r.ch+1]&&r.ch+1<ABYSS?[{label:`➡ 前往第 ${r.ch+2} 章`,act(){RUN=null;startRun(r.ch+1,r.diff);}}]:[]),
-    ...(escaped&&s3&&sk<S3_N-1?[{label:`➡ 前往第 ${sk+17} 章`,act(){RUN=null;startRun(r.ch+1,r.diff);}}]:[]),
+    ...(escaped&&s3&&sk<S3_N-1&&!s3Limited(sk+1)?[{label:`➡ 前往第 ${sk+17} 章`,act(){RUN=null;startRun(r.ch+1,r.diff);}}]:[]),
     ...(escaped&&fat&&fk<4?[{label:`➡ 前往肥宅物語 第 ${fk+2} 章`,act(){RUN=null;startRun(r.ch+1,r.diff);}}]:[]),
     ...(escaped&&fat&&fk===4&&fattyCanEvolve()?[{label:"🆙 肥宅進化",cls:"gold",act(){RUN=null;go("home");confirmEvolve();}}]:[])]};
   if(escaped&&C.endPics)r.scene.pics=C.endPics;
@@ -974,11 +977,11 @@ function fattyChapterCard(i){
     <div><b>第 ${k+1} 章　${C.name}</b><div class="dim small">${ok?C.sub:k===0?`通關主線第 ${FATTY_REQ} 章後解鎖`:`通關「${CHAPTERS[i-1].name}」後解鎖`}</div>
     <div class="small" style="color:var(--gold)">${n?`已逃出 ${n} 次`:ok?`首通獎勵 🪙${FATTY_FIRST[k]}`:""}</div></div></div>`;
 }
-// 第三季（主線第 16～30 章，封存中：只有測試帳號看得到）
+// 第三季（主線第 16～30 章，已開放）
 function s3ChapterCard(i){
-  const C=CHAPTERS[i],k=i-S3_FIRST_CH,ok=unlocked(i),n=SAVE.prog.clears[i]||0;
+  const C=CHAPTERS[i],k=i-S3_FIRST_CH,unl=unlocked(i),lim=unl&&s3Limited(k),ok=unl&&!lim,n=SAVE.prog.clears[i]||0;
   return `<div class="chap ${ok?"":"lockc"}" ${ok&&SAVE.team.length?`onclick="openDiff(${i})"`:""}><div class="ic">${ok?C.icon:"🔒"}</div>
-    <div><b>第 ${k+16} 章　${C.name}</b><div class="dim small">${ok?C.sub:k===0?`通關主線第 ${S3_REQ} 章後解鎖`:`通關「${CHAPTERS[i-1].name}」後解鎖`}</div>
+    <div><b>第 ${k+16} 章　${C.name}</b><div class="dim small">${lim?`今天已破 ${S3_DAILY} 關，明天 0 點後再來`:ok?C.sub:k===0?`通關主線第 ${S3_REQ} 章後解鎖`:`通關「${CHAPTERS[i-1].name}」後解鎖`}</div>
     <div class="small" style="color:var(--gold)">${n?`已逃出 ${n} 次`:ok?`首通獎勵 🪙${S3_FIRST[k]}`:""}</div></div></div>`;
 }
 function viewS3Story(){
@@ -986,7 +989,7 @@ function viewS3Story(){
   const list=Array.from({length:S3_N},(_,k)=>{const i=S3_FIRST_CH+k,C=CHAPTERS[i];return (k%5===0?`<h3 style="margin-top:14px">${arcs[C.arc]}</h3>`:"")+s3ChapterCard(i);}).join("");
   return `<h2>逃殺遠征</h2>${runTabs()}
   <h3>🎪 第三季（主線第 16～30 章・${done}／${S3_N} 章）</h3>
-  <div class="panel small dim">🧪 設計中，目前只有測試帳號看得到。旁白與魔王都還是佔位。通關第 30 章後，開放挑戰小丑系列的資格。</div>
+  <div class="panel small dim">📅 每天最多破 ${S3_DAILY} 關（只計第一次通關，已通關的章節可以重打），凌晨 0 點重置。今天已破 <b>${s3TodayClears()}</b>／${S3_DAILY} 關。</div>
   ${open?"":`<div class="panel dim">通關主線第 ${S3_REQ} 章「${CHAPTERS[S3_REQ-1].name}」後開放。</div>`}
   <div class="chapters">${list}</div>
   <h3>出戰隊伍</h3><div class="cardgrid">${SAVE.team.map(id=>cardTile(id,`showCard('${id}')`)).join("")||"<span class='dim'>尚未編隊</span>"}</div>`;

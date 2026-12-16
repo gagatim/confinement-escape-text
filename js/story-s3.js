@@ -14,6 +14,10 @@ function s3Test(){try{return !!ACCT&&S3_ACCTS.includes(String(ACCT.name).toLower
 function s3Open(){return true;} // 第三季主線（第 16～30 章）已對所有玩家開放；進入條件另外看 S3_REQ
 const S3_REQ=ABYSS; // 通關主線第 15 章後開放
 const S3_N=15;
+const S3_DAILY=2; // 每天最多「第一次通關」兩個新章節，隔天（裝置日期凌晨 0 點）重置；重打已通關的章節不受限制
+function s3Today(){const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());}
+function s3TodayClears(){const x=SAVE.prog.s3day;return x&&x.d===s3Today()?x.n:0;}
+function s3Limited(k){return !s3Test()&&k>=(SAVE.prog.s3||0)&&s3TodayClears()>=S3_DAILY;} // 要打的是還沒通關的新章節，而且今天已經破滿兩關（測試帳號不受限，方便測試）
 const S3_FIRST_CH=CHAPTERS.length; // 第三季第 1 章（＝整體第 16 章）在 CHAPTERS 裡的編號（目前 21）
 const S3_FIRST=[600,650,700,750,800,850,900,950,1000,1050,1100,1150,1200,1250,1500]; // 首通金條
 // 敵人強度比照第 15 章（eq:14）再乘上 pw；全部比第 15 章魔王更強，越後面越強

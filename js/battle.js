@@ -241,6 +241,8 @@ function finishDeath(B,t,killer){
 }
 
 // 魔王出手時的螢幕震動：只有支線八大魔王（有立繪 img:true 的）會震；暴擊或重擊（單次傷害 ≥ 目標最大生命 25%）震得更大
+// 立體頭像：目前只有看門狗和牠的小犬，八大魔王的第一位（滅世獵手），以及所有章節王（畫面會一直重畫，動畫用負的 delay 接續，才不會每次從頭晃）
+function is3dUnit(u){return u.side==="B"&&(u.id==="watchdog"||u.id.startsWith("watchdog_m")||u.id==="doomhunter"||CHAPTERS.some(c=>c.boss===u.id));}
 function isBossUnit(u){const m=MONSTERS[u.id];return !!m&&m.img===true&&m.r==="SSR";}
 function screenShake(big){
   if(VIEW!=="battle"||document.body.classList.contains("nobfx"))return;
@@ -589,8 +591,8 @@ function unitCard(B,u){
   if(u.buffs.some(b=>b.v>0))st.push("▲");
   if(u.buffs.some(b=>b.v<0))st.push("▼");
   const d=DEF(u.id),cl=CARDS[u.id]?CLASSES[CARDS[u.id].cls]:null;
-  return `<div class="ucard s${u.side} ${CARDS[u.id]?"q-"+CARDS[u.id].r:""} ${d.boss2||d.transform?"bossu":""} ${u.flags&&u.flags.p2?"p2":""} ${u.flags&&u.flags.frenzy?"frenzy":""} ${u.br?brTier(u.br):""} ${u.alive?"":"dead"} ${B.active===u&&!B.over?"active":""} ${tg?"targetable":""}" id="u${u.uid}" onclick="onUnitClick(${u.uid})" title="${skillsOf(u.id).map(k=>k.name+"："+k.desc).join("\n")}\n${pasOf(u,d).name}：${pasOf(u,d).desc}">
-    <div class="uav">${avatar(u.id,u.flags&&u.flags.p2)}</div>
+  return `<div class="ucard s${u.side} ${CARDS[u.id]?"q-"+CARDS[u.id].r:""} ${d.boss2||d.transform?"bossu":""} ${is3dUnit(u)?"boss3d":""} ${u.flags&&u.flags.p2?"p2":""} ${u.flags&&u.flags.frenzy?"frenzy":""} ${u.br?brTier(u.br):""} ${u.alive?"":"dead"} ${B.active===u&&!B.over?"active":""} ${tg?"targetable":""}" id="u${u.uid}" onclick="onUnitClick(${u.uid})" title="${skillsOf(u.id).map(k=>k.name+"："+k.desc).join("\n")}\n${pasOf(u,d).name}：${pasOf(u,d).desc}">
+    <div class="uav"${is3dUnit(u)?` style="animation-delay:-${(Date.now()%5000+u.uid*700)/1000}s"`:""}>${avatar(u.id,u.flags&&u.flags.p2)}</div>
     ${cdsOf(u).some(c=>c>0)&&u.alive&&SAVE.showCd!==false?`<div class="cdbadge">✦${cdsOf(u).length>1?cdsOf(u).join("/"):cdsOf(u)[0]}</div>`:""}
     <div class="uname">${cl?`<span title="${cl.name}：${cl.desc}">${cl.icon}</span>`:""}${u.ally?"🤝":""}${(B.coop||B.t2)&&u.pl?`<span class="tag" style="margin-right:3px">${B.t2?(u.pl===B.mySeat?"我":"P"+(+u.pl+1)):u.pl===(B.guest?"B":"A")?"我":"隊友"}</span>`:""}${u.name}${u.br?`<span class="brkname">突破${u.br}</span>`:""}</div>
     <div class="hpbar ${pct>50?"hi":""}"><i style="width:${pct}%"></i><span>${Math.max(0,u.hp)}/${u.maxHp}</span></div>

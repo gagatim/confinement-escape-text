@@ -321,6 +321,11 @@ function runEvent(ch,pre){
     aliveMembers().forEach(m=>m.hp=Math.min(m.maxHp,m.hp+Math.ceil(m.maxHp*.25)));
     S("🍜 泡麵角落",[pick(C.snack||["一個藏在角落的泡麵小站。"]),"全員恢復25%生命，<b>補給+1</b>。"],cont());
     playFattyVoice(RUN.ch,"snack");return;}
+  case "gossip":{ // 小道消息：章節專屬的隨機故事房（守衛、士兵、人民的心聲，魔王的傳聞，隊員的閒聊）。純故事，沒有戰鬥也沒有獎勵；同一次遠征不重複，抽完才重抽
+    const pool=CH().gossip||[];if(!pool.length)return S("💬 空房間",["這裡很安靜，什麼也沒有。"],cont());
+    RUN.gossipSeen=RUN.gossipSeen||[];let idx=pool.map((_,i)=>i).filter(i=>!RUN.gossipSeen.includes(i));if(!idx.length){RUN.gossipSeen=[];idx=pool.map((_,i)=>i);}
+    const gi=pick(idx);RUN.gossipSeen.push(gi);
+    setScene(where,`💬 ${pool[gi].title}`,pool[gi].lines,cont());return render();}
   case "helipad":return helipad(L);
   case "ashen":return ashenCamp(ch,L);
   case "qing":return qingCamp(ch,L);

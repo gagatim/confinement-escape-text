@@ -26,12 +26,12 @@ const S3_HPW=[1.02,1.06,1.101,1.141,1.181,1.222,1.262,1.302,1.343,1.383,1.424,1.
 const S3_DFLAT=[0,0,1,2,2,1,2,1,0,3,-1,-1,1,0,1]; // 魔王防禦最後直接加減的數值，把防禦補成平順遞增（約 17 → 22）
 const S3_POW=[1.05,1.07,1.09,1.11,1.13,1.15,1.17,1.19,1.21,1.23,1.25,1.27,1.29,1.31,1.35]; // 緩步上升：每章比前一章約強 2%，只有最後一章（第 30 章）多跳一格
 const S3_DEF=[ // [章名, 副標, icon, 小怪, 篇章]
-  ["報名表","S1 招募大樓入口 → S9 簽約室","📝","guard",1],
+  ["報名表","S1 招募大樓入口 → S11 簽約室","📝","guard",1],
   ["贊助商大樓","SP1 大廳 → SP10 帳務室","🏢","drone",1],
   ["翻拍片場","R1 外景 → R10 導演椅","🎬","cameraman",1],
   ["王城遺址","K1 城門 → K10 王座","🏰","echo",1],
   ["三把椅子","C1 大殿入口 → C10 合約桌","🪑","mirror",1],
-  ["售票亭","T1 入口 → T9 剪票口","🎟️","audience",2],
+  ["售票亭","T1 入口 → T11 剪票口","🎟️","audience",2],
   ["提線舞台","P1 後台 → P10 舞台中央","🎭","doppel",2],
   ["拆解工坊","W1 輸送帶 → W10 總控台","⚙️","scrapbot",2],
   ["沉水劇院","U1 水下入口 → U10 報幕台","🌊","deepone",2],
@@ -44,7 +44,7 @@ const S3_DEF=[ // [章名, 副標, icon, 小怪, 篇章]
 ];
 const S3_CH=S3_DEF.map((d,k)=>{
   const pre="S3C"+(k+1)+"_",n=k+1;
-  const sizes=[1,4,5,5,6,5,5,4,2];
+  const sizes=d[5]||[1,4,5,5,6,5,5,5,5,4,2]; // 每層房間數：11 層（第 4 層固定放途中劇情房；第 2、4、6、8、9 層的最後一間是小道消息房，見 story-s3-gossip.js）
   const floors=mkFloors(pre,sizes),lab=d[1].split(" ")[0].replace(/\d+/g,""); // 房間代號用 pre（全域不重複），畫面上的樓層標籤用副標的字母
   floors.forEach((f,i)=>{f.label=lab+(i+1);});
   const last=floors[floors.length-1],first=floors[0];
@@ -84,7 +84,7 @@ Object.assign(MONSTERS,{
 Object.assign(S3_CH[0],{
   boss:"scribe",mates:["ashen","qing","mi"],minion:"guard",
   veh:"員工門",vehIcon:"🚪",
-  startLoc:"S1 · 入口",startTitle:"📝 報名中",bossLoc:"S9 · 簽約室",bossRoom:"簽約室",prepLoc:"S9 · 簽約室外的小桌",
+  startLoc:"S1 · 入口",startTitle:"📝 報名中",bossLoc:"S11 · 簽約室",bossRoom:"簽約室",prepLoc:"S11 · 簽約室外的小桌",
   intro:it=>["升降梯停了下來。門打開的時候，沒有毒氣，沒有鐵鍊——只有冷氣、地毯，和一條排得長長的隊伍。冷氣吹在後頸上，帶著新地毯和影印紙的味道，灰藍色的地毯吃掉了所有的腳步聲。隊伍裡的人縮著肩膀，像在雨天等公車。這是你們第一次，走進一個沒有人要殺你們的地方，反而讓人更不安。",
     "櫃檯上掛著明亮的招牌：<b>「第三季・參賽者報名中。歡迎自願參加！」</b>排隊的人都很安靜，手裡捏著筆，筆尖在表格上懸著，遲遲落不下去，像在等一場面試。沒有人抬頭看你們，連咳嗽都壓得很輕。",
     `你們在櫃檯旁的置物籃裡摸到了 ${it}。`,
@@ -132,8 +132,8 @@ Object.assign(MONSTERS,{
 });
 Object.assign(S3_CH[1],{
   boss:"accountant",mates:["ashen","qing","mi"],minion:"drone",
-  sub:"SP1 大廳 → SP9 帳務室",veh:"後門",vehIcon:"🚪",
-  startLoc:"SP1 · 大廳",startTitle:"🏢 贊助商",bossLoc:"SP9 · 帳務室",bossRoom:"帳務室",prepLoc:"SP9 · 帳務室外的小桌",
+  sub:"SP1 大廳 → SP11 帳務室",veh:"後門",vehIcon:"🚪",
+  startLoc:"SP1 · 大廳",startTitle:"🏢 贊助商",bossLoc:"SP11 · 帳務室",bossRoom:"帳務室",prepLoc:"SP11 · 帳務室外的小桌",
   intro:it=>["員工門後面，是一棟氣派得過分的大樓。大理石地板，水晶燈，牆上掛著一排金色的大字：<b>「本季贊助商，感謝您的支持」</b>。空氣裡有香水和新地毯的味道，乾淨得像是從來沒有人流過血。",
     "每一層樓的螢幕上，都在滾動同一個東西：價目表。<b>「參賽者，每人新台幣……」</b>後面跟著一串數字。有人在欄位旁邊，打了一個小小的星號：<b>※ 含後事處理費</b>。",
     `你們在大廳的接待桌底下摸到了 ${it}。`,
@@ -178,8 +178,8 @@ Object.assign(MONSTERS,{
 });
 Object.assign(S3_CH[2],{
   boss:"licensor",mates:["ashen","qing","mi"],minion:"cameraman",
-  sub:"R1 外景 → R9 導演椅",veh:"攝影機升降臂",vehIcon:"🎥",
-  startLoc:"R1 · 外景",startTitle:"🎬 開拍",bossLoc:"R9 · 導演椅",bossRoom:"導演椅",prepLoc:"R9 · 導演椅旁的小桌",
+  sub:"R1 外景 → R11 導演椅",veh:"攝影機升降臂",vehIcon:"🎥",
+  startLoc:"R1 · 外景",startTitle:"🎬 開拍",bossLoc:"R11 · 導演椅",bossRoom:"導演椅",prepLoc:"R11 · 導演椅旁的小桌",
   intro:it=>["後門外面，是一片望不到邊的片場。一座一座的城堡布景排在草地上——每一座，都長得像同一座王城，只是門歪了一點，塔矮了一點，鷹架從背後露出來，像沒穿好的衣服。",
     "木牌上寫著：<b>「第三季・各地分店翻拍中。經典重現，原汁原味。」</b>",
     `你們在布景的道具箱裡摸到了 ${it}。`,
@@ -225,8 +225,8 @@ Object.assign(MONSTERS,{
 });
 Object.assign(S3_CH[3],{
   boss:"youngking",mates:["ashen","qing","mi"],minion:"echo",
-  sub:"K1 城門 → K9 王座",veh:"大殿盡頭的木門",vehIcon:"🚪",
-  startLoc:"K1 · 城門",startTitle:"🏰 回到王城",bossLoc:"K9 · 王座",bossRoom:"王座",prepLoc:"K9 · 王座前的小桌",
+  sub:"K1 城門 → K11 王座",veh:"大殿盡頭的木門",vehIcon:"🚪",
+  startLoc:"K1 · 城門",startTitle:"🏰 回到王城",bossLoc:"K11 · 王座",bossRoom:"王座",prepLoc:"K11 · 王座前的小桌",
   intro:it=>["片場的盡頭，灰色的石板路一直往前延伸。天空是暗的，像是被燒過很久很久。路的盡頭，立著一座塌了一半的城牆。",
     "門楣上殘留著兩個字：<b>「王城」</b>。不是布景。石頭是真的，煙味也是真的。",
     `你們在城門邊的碎石堆裡摸到了 ${it}。`,
@@ -272,8 +272,8 @@ Object.assign(MONSTERS,{
 });
 Object.assign(S3_CH[4],{
   boss:"firstcontract",mates:["ashen","qing","mi"],minion:"mirror",
-  sub:"C1 長桌 → C9 合約桌",veh:"側門",vehIcon:"🚪",
-  startLoc:"C1 · 長桌",startTitle:"🪑 三把椅子",bossLoc:"C9 · 合約桌",bossRoom:"合約桌",prepLoc:"C9 · 合約桌旁的小桌",
+  sub:"C1 長桌 → C11 合約桌",veh:"側門",vehIcon:"🚪",
+  startLoc:"C1 · 長桌",startTitle:"🪑 三把椅子",bossLoc:"C11 · 合約桌",bossRoom:"合約桌",prepLoc:"C11 · 合約桌旁的小桌",
   intro:it=>["木門後面，是一間很長很長的大廳。長桌從這一頭排到那一頭，桌邊整整齊齊擺著三把空椅子：一把高背的，兩把矮的。",
     "桌上堆著厚厚一疊紙，每一頁的最底下，都有簽名。有的字跡工整，有的歪歪斜斜，有的是用血按的指印。桌面上也散著幾個暗紅色的手印，大小不一，有幾個很小，像孩子的。",
     `你們在椅子底下摸到了 ${it}。`,
@@ -319,8 +319,8 @@ Object.assign(MONSTERS,{
 });
 Object.assign(S3_CH[5],{
   boss:"ticketer",mates:["ashen","qing","mi"],minion:"audience",
-  sub:"T1 入口 → T9 剪票口",veh:"帳篷的門簾",vehIcon:"🎪",
-  startLoc:"T1 · 售票亭前",startTitle:"🎟️ 入場",bossLoc:"T9 · 剪票口",bossRoom:"剪票口",prepLoc:"T9 · 剪票口旁的小桌",
+  sub:"T1 入口 → T11 剪票口",veh:"帳篷的門簾",vehIcon:"🎪",
+  startLoc:"T1 · 售票亭前",startTitle:"🎟️ 入場",bossLoc:"T11 · 剪票口",bossRoom:"剪票口",prepLoc:"T11 · 剪票口旁的小桌",
   intro:it=>["金色的招待券在米的手心微微發亮。大廳盡頭，一扇你們剛才沒看見的門，自己打開了。",
     "門外是夜晚的空地。彩色的帳篷一座接一座，管風琴的旋律從遠處飄過來，霓虹燈拼成一行大字：<b>「歡迎所有被丟下的人」</b>。其中一個字的燈管壞了，忽明忽滅，像在眨眼。",
     `你們在售票亭外的長椅下摸到了 ${it}。`,
@@ -365,8 +365,8 @@ Object.assign(MONSTERS,{
 });
 Object.assign(S3_CH[6],{
   boss:"puppeteer",mates:["ashen","qing","mi"],minion:"doppel",
-  sub:"P1 後台 → P9 舞台中央",veh:"舞台升降台",vehIcon:"🎭",
-  startLoc:"P1 · 後台",startTitle:"🎭 開演",bossLoc:"P9 · 舞台中央",bossRoom:"舞台中央",prepLoc:"P9 · 舞台中央旁的小桌",
+  sub:"P1 後台 → P11 舞台中央",veh:"舞台升降台",vehIcon:"🎭",
+  startLoc:"P1 · 後台",startTitle:"🎭 開演",bossLoc:"P11 · 舞台中央",bossRoom:"舞台中央",prepLoc:"P11 · 舞台中央旁的小桌",
   intro:it=>["帳篷裡是一座小小的木偶劇場。紅色的絲絨幕布，雕花的舞台，天花板上垂下來無數條細細的銀線。線在燈光下閃著極細的光，只要一動，整座劇場的影子，就跟著晃。",
     "舞台上有人在演戲。他們穿著華麗的戲服，微笑著，鞠躬著，念著臺詞——每個人的手腕和腳踝上，都綁著一條銀線。",
     `你們在後台的道具箱裡摸到了 ${it}。`,
@@ -411,8 +411,8 @@ Object.assign(MONSTERS,{
 });
 Object.assign(S3_CH[7],{
   boss:"dismantler",mates:["ashen","qing","mi"],minion:"scrapbot",
-  sub:"W1 輸送帶 → W9 總控台",veh:"升降機",vehIcon:"⚙️",
-  startLoc:"W1 · 輸送帶入口",startTitle:"⚙️ 進廠",bossLoc:"W9 · 總控台",bossRoom:"總控台",prepLoc:"W9 · 總控台旁的小桌",
+  sub:"W1 輸送帶 → W11 總控台",veh:"升降機",vehIcon:"⚙️",
+  startLoc:"W1 · 輸送帶入口",startTitle:"⚙️ 進廠",bossLoc:"W11 · 總控台",bossRoom:"總控台",prepLoc:"W11 · 總控台旁的小桌",
   intro:it=>["舞台後面的暗門，通往一座巨大的工廠。輸送帶在腳邊緩緩移動，發出單調的、像呼吸一樣的聲響，機油與鐵鏽的味道撲面而來。",
     "牆上掛著褪色的標語：<b>「不合格品，重新組裝。」</b>長長的輸送帶上，一個個零件箱慢慢滑過，每一個箱子上，都貼著一張編號。",
     `你們在零件箱底下摸到了 ${it}。`,
@@ -456,8 +456,8 @@ Object.assign(MONSTERS,{
 });
 Object.assign(S3_CH[8],{
   boss:"drownhost",mates:["ashen","qing","mi"],minion:"deepone",
-  sub:"U1 水下入口 → U9 報幕台",veh:"後台樓梯",vehIcon:"🪜",
-  startLoc:"U1 · 水下入口",startTitle:"🌊 沉水",bossLoc:"U9 · 報幕台",bossRoom:"報幕台",prepLoc:"U9 · 報幕台旁的小桌",
+  sub:"U1 水下入口 → U11 報幕台",veh:"後台樓梯",vehIcon:"🪜",
+  startLoc:"U1 · 水下入口",startTitle:"🌊 沉水",bossLoc:"U11 · 報幕台",bossRoom:"報幕台",prepLoc:"U11 · 報幕台旁的小桌",
   intro:it=>["排水管把你們帶到了地下。水從腳踝漲到膝蓋，再漲到腰。冰冷的水把衣服吸在身上，每走一步，都要用力把腿從水裡拔出來。推開最後一道門，一座巨大的劇院，在水底展開。",
     "水晶吊燈在水裡發著光，紅色的座椅一排一排，坐滿了人影。他們全都面向舞台，手一下一下地拍著，水泡從指縫間冒出來。招牌上寫著：<b>「沉水劇院・永不閉幕」</b>。",
     `你們在入口的座椅底下摸到了 ${it}。`,
@@ -554,8 +554,8 @@ function s3c25After(){
 }
 Object.assign(S3_CH[9],{
   boss:"curtaincall",vidInScenes:true,mates:["ashen","qing","mi"],minion:"fanatic",afterBoss:s3c25After,
-  sub:"B1 化妝間 → B9 謝幕台",veh:"出口",vehIcon:"🚪",
-  startLoc:"B1 · 化妝間",startTitle:"🪞 後台",bossLoc:"B9 · 謝幕台",bossRoom:"謝幕台",prepLoc:"B9 · 謝幕台旁的小桌",
+  sub:"B1 化妝間 → B11 謝幕台",veh:"出口",vehIcon:"🚪",
+  startLoc:"B1 · 化妝間",startTitle:"🪞 後台",bossLoc:"B11 · 謝幕台",bossRoom:"謝幕台",prepLoc:"B11 · 謝幕台旁的小桌",
   intro:it=>["窄窄的樓梯通往後台。這裡是一條很長的化妝間，兩邊的牆上，掛滿了數不清的鏡子，每一面鏡子下面，都貼著一個名牌。",
     "鏡子的另一邊，是一排一排的戲服架。每一套戲服上，都吊著一張標籤。",
     `你們在化妝桌底下摸到了 ${it}。`,
@@ -602,8 +602,8 @@ Object.assign(MONSTERS,{
 });
 Object.assign(S3_CH[10],{
   boss:"siegecmdr",mates:["ashen","qing"],minion:"guardian",
-  sub:"E1 城牆 → E9 敵軍帥帳",veh:"帳後的小路",vehIcon:"🏕️",
-  startLoc:"E1 · 城牆下",startTitle:"🔥 那一夜",bossLoc:"E9 · 敵軍帥帳",bossRoom:"敵軍帥帳",prepLoc:"E9 · 帥帳前的小桌",
+  sub:"E1 城牆 → E11 敵軍帥帳",veh:"帳後的小路",vehIcon:"🏕️",
+  startLoc:"E1 · 城牆下",startTitle:"🔥 那一夜",bossLoc:"E11 · 敵軍帥帳",bossRoom:"敵軍帥帳",prepLoc:"E11 · 帥帳前的小桌",
   intro:it=>["後台深處，有一扇你們沒見過的小門。推開它，外面是夜晚的石板路，兩旁掛滿了彩旗和燈籠。",
     "這是王城。不是遺址，是還活著的王城。街上的人來來往往，笑著搬運花束和紅毯，口裡念著同一句話：<b>「明天，就是登基大典了。」</b>街上有人在笑，笑聲很大，像是要把什麼蓋過去。賣花的小販把花束遞過來，你們的手穿了過去，花香卻是真的。",
     `你們在城牆下的木箱裡摸到了 ${it}。`,
@@ -648,8 +648,8 @@ Object.assign(MONSTERS,{
 });
 Object.assign(S3_CH[11],{
   boss:"oathecho",mates:["ashen","qing"],minion:"echo",
-  sub:"V1 朝堂入口 → V9 御座前",veh:"大殿側門",vehIcon:"🚪",
-  startLoc:"V1 · 朝堂入口",startTitle:"📜 誓言",bossLoc:"V9 · 御座前",bossRoom:"御座前",prepLoc:"V9 · 御座前的小桌",
+  sub:"V1 朝堂入口 → V11 御座前",veh:"大殿側門",vehIcon:"🚪",
+  startLoc:"V1 · 朝堂入口",startTitle:"📜 誓言",bossLoc:"V11 · 御座前",bossRoom:"御座前",prepLoc:"V11 · 御座前的小桌",
   intro:it=>["天亮了。圍城的軍隊撤得乾乾淨淨，王城的大門敞開。朝堂兩側整整齊齊站著七個人，面向大門，像在迎接誰。",
     "穿著朝服的人，一個接一個，沿著台階走進了大殿，從他們中間走過。然後，七個人依序走上前，單膝跪下，對年輕的國王，說出自己的誓言。",
     `你們在朝堂入口的石柱後面摸到了 ${it}。`,
@@ -702,8 +702,8 @@ Object.assign(MONSTERS,{
 });
 Object.assign(S3_CH[12],{
   boss:"pathfinder",mates:["ashen","qing"],minion:"eraser",
-  sub:"L1 試煉入口 → L9 第一道門",veh:"第一道門後",vehIcon:"🚪",
-  startLoc:"L1 · 試煉入口",startTitle:"👣 第一個進去的人",bossLoc:"L9 · 第一道門",bossRoom:"第一道門",prepLoc:"L9 · 第一道門前的小桌",
+  sub:"L1 試煉入口 → L11 第一道門",veh:"第一道門後",vehIcon:"🚪",
+  startLoc:"L1 · 試煉入口",startTitle:"👣 第一個進去的人",bossLoc:"L11 · 第一道門",bossRoom:"第一道門",prepLoc:"L11 · 第一道門前的小桌",
   intro:it=>["石門後面，是一道向下的長階。階梯兩側的牆上，嵌著一個個小小的壁龕，每一個壁龕裡，都是一間縮小的房間：停屍間、禁閉室、研究所、孤島的牢房……每一間裡，都有一個小小的人影站在裡面，一動也不動。",
     "這是第一次試煉的雛形。每一間房間，都被一個人，一個人走過。",
     `你們在階梯的轉角摸到了 ${it}。`,
@@ -752,8 +752,8 @@ Object.assign(MONSTERS,{
 });
 Object.assign(S3_CH[13],{
   boss:"wildpen",mates:["ashen","qing","yeh"],mateNames:{yeh:"燁"},minion:"shadowling",
-  sub:"H1 書房 → H9 史官的案前",veh:"書房後的小門",vehIcon:"🚪",
-  startLoc:"H1 · 書房入口",startTitle:"🖋️ 史官的書房",bossLoc:"H9 · 史官的案前",bossRoom:"史官的案前",prepLoc:"H9 · 案前的小桌",
+  sub:"H1 書房 → H11 史官的案前",veh:"書房後的小門",vehIcon:"🚪",
+  startLoc:"H1 · 書房入口",startTitle:"🖋️ 史官的書房",bossLoc:"H11 · 史官的案前",bossRoom:"史官的案前",prepLoc:"H11 · 案前的小桌",
   intro:it=>["書房很大，很安靜。四面牆都是書架，書架上塞滿了竹簡和手抄本。長長的書桌上，攤著一百張寫滿字的紙，每一張，都寫著同一種筆跡。",
     "桌邊有三把椅子：一把高背的，一把中等的，一把矮矮的。椅背上，各刻著一個字。",
     `你們在書架下的木箱裡摸到了 ${it}。`,
@@ -841,8 +841,8 @@ function s3c30After(){
 }
 Object.assign(S3_CH[14],{
   boss:"emptythrone",vidInScenes:true,mates:["ashen","qing","yeh"],mateNames:{yeh:"燁"},minion:"shadowling",afterBoss:s3c30After,
-  sub:"D1 王座廳 → D9 空座",veh:"大殿的門",vehIcon:"🌅",
-  startLoc:"D1 · 王座廳",startTitle:"🌅 天亮之前",bossLoc:"D9 · 空座",bossRoom:"空座",prepLoc:"D9 · 空座旁的小桌",
+  sub:"D1 王座廳 → D11 空座",veh:"大殿的門",vehIcon:"🌅",
+  startLoc:"D1 · 王座廳",startTitle:"🌅 天亮之前",bossLoc:"D11 · 空座",bossRoom:"空座",prepLoc:"D11 · 空座旁的小桌",
   intro:it=>["拱門之後，是整座王城最大的大殿。高高的屋頂塌了一半，破洞裡可以看見灰色的天，遠處的雲，邊緣微微發白。",
     "大殿的盡頭，是一座高高的王座，旁邊並排擺著兩把矮椅。三個座位，空著。一大兩小的椅子，是這座廢墟裡，唯一還保持著形狀的東西。",
     `你們在石柱下的碎石裡摸到了 ${it}。`,

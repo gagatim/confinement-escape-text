@@ -16,9 +16,10 @@ const darkUsed=()=>{const x=SAVE.darkday;return x&&x.d===s3Today()?x.n:0;};
 const darkLeft=id=>DARK_DAILY[id]?Math.max(0,DARK_DAILY[id]-darkUsed()):Infinity;
 // 專屬掉落：首次討伐必掉，之後依機率；連續 pity-1 場沒掉，第 pity 場必掉（只算勝利場次，存 SAVE.darkpity）
 const DARK_DROP={watchdog:{gear:"gateboots",rate:.04,pity:40}};
+const darkArt=(id,px,p2)=>MONSTERS[id].img?`<img src="images/bosses/${id}_${p2?2:1}.webp" alt="" style="width:${px}px;height:${px}px;border-radius:14px;object-fit:cover">`:`<span class="emo" style="font-size:${Math.round(px*.7)}px">${p2&&MONSTERS[id].emoji2||MONSTERS[id].emoji}</span>`;
 const aliveOf=(B,u)=>foes(B,u).filter(x=>x.alive);
 Object.assign(MONSTERS,{
-  watchdog:{name:"看門狗",emoji:"🐕",emoji2:"🐺",r:"SSR",sureHit:.5,leechRed:0.3,drp:.15,hp:1120,atk:91,def:21,spd:28,boss2:{hp:.7,atk:.35,spd:2},
+  watchdog:{name:"看門狗",img:true,emoji:"🐕",emoji2:"🐺",r:"SSR",sureHit:.5,leechRed:0.3,drp:.1,gx:{ccres:30},hp:1120,atk:91,def:21,spd:28,boss2:{hp:.7,atk:.35,spd:2},
     quote:"票，只能進。不能出。",
     skills:[
       {name:"撲咬",cd:3,t:"enemy",kind:"dmg",desc:"造成1.8倍攻擊傷害，目標流血2回合（每回合約為自己攻擊的10%，效果同中毒）。爆氣後同時咬3名敵人。",
@@ -31,8 +32,8 @@ Object.assign(MONSTERS,{
       {name:"狂吠",cd:5,t:"none",kind:"dmg",desc:"對全體敵人各造成0.7倍攻擊傷害，並使其攻擊降低15%（2回合）；存活的看門小犬攻擊提高15%（2回合）。",
         use(B,u){blog(B,"🐕 汪！汪！整條後台走廊都在震動。","bad");
           aliveOf(B,u).forEach(t=>{hit(B,u,t,.7,{noSpread:true});if(t.alive)buff(B,t,"atk",-Math.max(1,Math.round(stat(t,"atk")*.15)),2);});
-          mates(B,u).filter(x=>x.id==="watchdog_m"&&x.alive).forEach(x=>buff(B,x,"atk",Math.max(1,Math.round(stat(x,"atk")*.15)),2));}}],
-    passive:{name:"不讓過",desc:"「狂犬」：每次攻擊有50%機率發動絕對命中（無法被閃避）。｜受到的傷害降低15%；每倒下一名敵人或自己的看門小犬，攻擊永久+5%。｜項圈斷開（爆氣）：撲咬改為同時咬3人。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%，且普通攻擊連打兩下。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 30%。"}},
+          mates(B,u).filter(x=>x.id.startsWith("watchdog_m")&&x.alive).forEach(x=>buff(B,x,"atk",Math.max(1,Math.round(stat(x,"atk")*.15)),2));}}],
+    passive:{name:"不讓過",desc:"「狂犬」：每次攻擊有50%機率發動絕對命中（無法被閃避）。｜受到的傷害降低10%；有30%機率抵抗暈眩；每倒下一名敵人或自己的看門小犬，攻擊永久+5%。｜項圈斷開（爆氣）：撲咬改為同時咬3人。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%，且普通攻擊連打兩下。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 30%。"}},
   puppetbeast:{name:"木偶獸",emoji:"🪆",emoji2:"🎭",r:"SSR",sureHit:1,leechRed:0.7,drp:.2,hp:4299,atk:270,def:71,spd:54,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:15},
     quote:"別動。動的話，線會斷。",
     skills:[
@@ -79,9 +80,7 @@ Object.assign(MONSTERS,{
 });
 // 看門狗帶 5 隻小犬（素質另外指定）；四天王各帶 2 名隨從（生命、攻擊、防禦、速度都是本尊的 1/3）
 const DARK_MINION={
-  watchdog:{name:"看門小犬",emoji:"🐶",n:5,hp:240,atk:19,def:4,spd:8,
-    skill:{name:"撲腿",cd:3,t:"enemy",kind:"dmg",desc:"造成1.3倍攻擊傷害，目標速度降低20%（2回合）。",use(B,u,t){hit(B,u,t,1.3);if(t.alive)buff(B,t,"spd",-Math.max(1,Math.round(stat(t,"spd")*.2)),2);}},
-    passive:{name:"護主",desc:"看門狗受到單體攻擊時，30%機率由一隻小犬代擋。"}},
+  watchdog:{name:"看門小犬",emoji:"🐶",n:5,ids:["watchdog_m1","watchdog_m2","watchdog_m3","watchdog_m4","watchdog_m5"]},
   puppetbeast:{name:"提線木偶",emoji:"🪆",
     skill:{name:"纏線",cd:3,t:"enemy",kind:"dmg",desc:"造成1.3倍攻擊傷害，目標速度降低15%（2回合）。",use(B,u,t){hit(B,u,t,1.3);if(t.alive)buff(B,t,"spd",-Math.max(1,Math.round(stat(t,"spd")*.15)),2);}},
     passive:{name:"空洞",desc:"受到的傷害降低10%。"}},
@@ -95,12 +94,28 @@ const DARK_MINION={
     skill:{name:"拍手",cd:3,t:"none",kind:"dmg",desc:"對全體敵人各造成0.6倍攻擊傷害。",use(B,u){blog(B,"🎈 氣球小丑們跟著拍起手來。","bad");foes(B,u).forEach(t=>hit(B,u,t,.6,{noSpread:true}));}},
     passive:{name:"歡樂",desc:"被攻擊時15%機率閃避。"}}
 };
-Object.keys(DARK_MINION).forEach(k=>{const M=MONSTERS[k];
+// 五隻看門小犬：素質、「撲腿」、「護主」相同，各多一招特別技能（圖在 images/monsters/watchdog_m1～m5.webp）
+const PUP_BASE={sureHit:1/3,leechRed:.2,hp:240,atk:19,def:4,spd:8,r:"R",pic:true,emoji:"🐶",minionOf:"watchdog",
+  passive:{name:"護主",desc:"看門狗受到單體攻擊時，30%機率由一隻小犬代擋。｜絕對命中：每次攻擊有三分之一機率發動（無法被閃避）。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 20%。"}};
+const PUP_BITE={name:"撲腿",cd:3,t:"enemy",kind:"dmg",desc:"造成1.3倍攻擊傷害，目標速度降低20%（2回合）。",use(B,u,t){hit(B,u,t,1.3);if(t.alive)buff(B,t,"spd",-Math.max(1,Math.round(stat(t,"spd")*.2)),2);}};
+const packOf=(B,u)=>mates(B,u).filter(x=>x.alive&&(x.id==="watchdog"||x.id.startsWith("watchdog_m")));
+[["阿衝",{name:"跟我上",cd:4,t:"none",kind:"buff",desc:"看門狗和所有小犬攻擊提高10%（2回合）。",
+    use(B,u){blog(B,"🐶 阿衝第一個撲了出去：「汪！」","bad");packOf(B,u).forEach(x=>buff(B,x,"atk",Math.max(1,Math.round(stat(x,"atk")*.1)),2));}}],
+ ["阿吵",{name:"汪到你煩",cd:4,t:"none",kind:"debuff",desc:"全體敵人速度降低10%（2回合）。",
+    use(B,u){blog(B,"🐶 阿吵叫個不停，吵得人站不穩。","bad");aliveOf(B,u).forEach(t=>buff(B,t,"spd",-Math.max(1,Math.round(stat(t,"spd")*.1)),2));}}],
+ ["阿咬",{name:"撕票",cd:3,t:"enemy",kind:"dmg",desc:"造成1.2倍攻擊傷害，並清除目標身上的增益。",
+    use(B,u,t){blog(B,`🐶 阿咬死咬住 ${nm(t)} 不放，撕下了一大塊。`,"bad");hit(B,u,t,1.2);if(t.alive)t.buffs=t.buffs.filter(b=>b.v<=0);}}],
+ ["阿躲",{name:"躲貓貓",cd:4,t:"none",kind:"dmg",desc:"獲得1次閃避，並偷咬一名敵人（0.8倍攻擊傷害）。",
+    use(B,u){blog(B,"🐶 阿躲縮回布幕後面，又探頭咬了一口。","bad");u.st.evade=(u.st.evade||0)+1;const f=validTargets(B,u,"enemy");if(f.length)hit(B,u,pick(f),.8);}}],
+ ["阿睡",{name:"打個盹",cd:5,t:"none",kind:"heal",desc:"自己和看門狗各恢復8%最大生命。",
+    use(B,u){blog(B,"🐶 阿睡打了個大呵欠。");packOf(B,u).filter(x=>x===u||x.id==="watchdog").forEach(x=>heal(B,x,Math.max(1,Math.round(x.maxHp*.08))));}}]
+].forEach(([name,sp],i)=>{MONSTERS["watchdog_m"+(i+1)]={...PUP_BASE,name,skills:[PUP_BITE,sp]};});
+Object.keys(DARK_MINION).filter(k=>!DARK_MINION[k].ids).forEach(k=>{const M=MONSTERS[k];
   const D=DARK_MINION[k];
   MONSTERS[k+"_m"]={...D,r:"R",pic:true,
-    hp:D.hp||Math.max(1,Math.round(M.hp/3)),atk:D.atk||Math.max(1,Math.round(M.atk/3)),def:D.def!=null?D.def:Math.round(M.def/3),spd:D.spd||Math.max(1,Math.round(M.spd/3)),minionOf:k};});
+    hp:Math.max(1,Math.round(M.hp/3)),atk:Math.max(1,Math.round(M.atk/3)),def:Math.round(M.def/3),spd:Math.max(1,Math.round(M.spd/3)),minionOf:k};});
 const darkCount=id=>DARK_MINION[id].n||2;
-const darkMinions=id=>DARK_MINION[id]?Array.from({length:darkCount(id)},()=>({id:id+"_m",stars:1,gx:DARK_MINION[id].gx||{}})):[];
+const darkMinions=id=>DARK_MINION[id]?(DARK_MINION[id].ids||Array.from({length:darkCount(id)},()=>id+"_m")).map(m=>({id:m,stars:1,gx:DARK_MINION[id].gx||{}})):[];
 const DARK_STORY={
   watchdog:["牠守在小丑皇後台的入口。脖子上掛著一串舊名牌，每一塊都屬於一個走進去、卻沒有走出來的人。","牠不討厭任何人。牠只記得一條命令：驗票，放行，然後不准任何人回頭。","你們手上的票寫著「為米討回來」。牠聞了很久，喉嚨裡發出低低的聲音。"],
   puppetbeast:["牠原本是提線師手下最完美的一具木偶，沒有一根線是斷過的。","提線師倒下的那天，牠沒有倒。因為牠發現，所有的線，原來都握在自己手裡。","牠不再需要誰來牽，而是反過來，牽住每一個走進舞台的人。「別動。動的話，線會斷。」"],
@@ -111,7 +126,7 @@ const DARK_STORY={
 function darkCard(id,i){
   const M=MONSTERS[id],ok=darkUnlocked(i),n=SAVE.bosses[id]||0;
   return `<div class="bosscard ${ok?"":"lockc"}" onclick="${ok?`openDark('${id}')`:"toast('先打倒上一位')"}">
-    <div class="bav"><span class="emo" style="font-size:44px">${ok?M.emoji:"🔒"}</span></div>
+    <div class="bav">${ok?darkArt(id,64):`<span class="emo" style="font-size:44px">🔒</span>`}</div>
     <div class="bn">${i?`${i}. `:"守門・"}${M.name}</div><div class="small dim">${ok?M.quote:"打倒上一位後解鎖"}</div>
     <div class="small" style="color:${n?"var(--green)":"var(--gold)"}">${n?`已討伐 ${n} 次`:ok?"未討伐":""}</div></div>`;
 }
@@ -124,12 +139,12 @@ function viewDarkBosses(){
 }
 function openDark(id){
   const i=DARK_LIST.indexOf(id),M=MONSTERS[id],r=darkReward(i),n=SAVE.bosses[id]||0;
-  openModal(`<div class="detail"><div class="av"><span class="emo" style="font-size:64px">${M.emoji}</span></div><div style="flex:1">
+  openModal(`<div class="detail"><div class="av">${darkArt(id,110)}</div><div style="flex:1">
     <div class="rEX">小丑系列・${i?`${i}／4`:"守門"}</div><h2 style="margin:2px 0">${M.name}</h2><div class="small" style="font-style:italic">「${M.quote}」</div>
     <div class="small">❤${M.hp}（爆氣後再 ${Math.round(M.hp*M.boss2.hp)}）　⚔${M.atk}　🛡${M.def}　💨${M.spd}</div></div></div>
     <div class="sk"><b>📜 ${M.name}的故事</b>${DARK_STORY[id].map(p=>`<p style="margin:6px 0">${p}</p>`).join("")}</div>
     ${skillHtml(M)}
-    <div class="sk"><b>🧑‍🤝‍🧑 隨從：${DARK_MINION[id].name} ×${darkCount(id)}</b> <span class="dim small">（${DARK_MINION[id].n?`❤${MONSTERS[id+"_m"].hp}　⚔${MONSTERS[id+"_m"].atk}　🛡${MONSTERS[id+"_m"].def}　💨${MONSTERS[id+"_m"].spd}`:"生命、攻擊、防禦、速度都是本尊的 1/3"}，開戰時一起出場）</span></div>${skillHtml(MONSTERS[id+"_m"])}
+    ${DARK_MINION[id].ids?`<div class="sk"><b>🧑‍🤝‍🧑 隨從：${DARK_MINION[id].name} ×${darkCount(id)}</b> <span class="dim small">（每隻 ❤${PUP_BASE.hp}　⚔${PUP_BASE.atk}　🛡${PUP_BASE.def}　💨${PUP_BASE.spd}，都會「撲腿」和「護主」，另有一招特別技能）</span></div>`+DARK_MINION[id].ids.map(m=>{const P=MONSTERS[m],K=P.skills[1];return `<div class="sk"><img src="images/monsters/${m}.webp" alt="" style="width:40px;height:40px;border-radius:8px;vertical-align:middle;margin-right:6px"><b>${P.name}・${K.name}</b> <span class="dim small">冷卻 ${K.cd}</span><br>${K.desc}</div>`;}).join("")+skillHtml({skills:[PUP_BITE],passive:PUP_BASE.passive}):`<div class="sk"><b>🧑‍🤝‍🧑 隨從：${DARK_MINION[id].name} ×${darkCount(id)}</b> <span class="dim small">（生命、攻擊、防禦、速度都是本尊的 1/3，開戰時一起出場）</span></div>${skillHtml(MONSTERS[id+"_m"])}`}
     <div class="sk"><b>💢 爆氣（第二階段）</b><br>第一條命打完後立刻爆氣：生命回復到 ${Math.round(M.boss2.hp*100)}%、攻擊+${Math.round(M.boss2.atk*100)}%、速度+${M.boss2.spd}、解除身上的減益與中毒、技能冷卻 -1。</div>
     <div class="sk"><b>🎁 獎勵</b><br>每次討伐：🪙${r.gold}、經驗 +${r.exp}${n?"":`<br>首次討伐：額外 🪙${r.first}、💎突破石 ×${r.stone}`}<br>${DARK_DROP[id]?`<br>專屬裝備 <b class="rUR">${GEAR[DARK_DROP[id].gear].name}</b>（${statStr(GEAR[DARK_DROP[id].gear].st)}）：首次討伐必掉，之後 ${Math.round(DARK_DROP[id].rate*100)}% 機率，${DARK_DROP[id].pity} 勝保底（已累積 ${(SAVE.darkpity||{})[id]||0} 勝）`:`<span class="dim small">（第一版沒有專屬裝備）</span>`}</div>
     ${DARK_DAILY[id]?`<div class="sk"><b>⏳ 今日剩餘挑戰：${darkLeft(id)}／${DARK_DAILY[id]} 次</b> <span class="dim small">開戰就扣次數，輸贏都算；每天 0 點重置。</span></div>`:""}
@@ -138,7 +153,7 @@ function openDark(id){
 function startDark(id){
   if(!SAVE.team.length)return;
   const M=MONSTERS[id];
-  openModal(`<div style="text-align:center"><span class="emo" style="font-size:96px;display:block;filter:drop-shadow(0 0 18px rgba(255,60,60,.55))">${M.emoji}</span>
+  openModal(`<div style="text-align:center"><div style="filter:drop-shadow(0 0 18px rgba(255,60,60,.55))">${darkArt(id,220)}</div>
     <div class="rEX" style="margin-top:6px">小丑系列</div><h2 style="margin:2px 0">${M.name}</h2>
     <p style="font-size:18px;font-style:italic;margin:14px 8px;line-height:1.6;text-shadow:0 0 12px rgba(229,72,77,.6)">「${M.quote}」</p>
     <div class="row" style="justify-content:center"><button class="pri" onclick="beginDark('${id}')">⚔ 開戰</button><button onclick="closeModal()">撤退</button></div></div>`);
@@ -168,7 +183,7 @@ function beginDark(id){
         if(i+1===DARK_LIST.length&&first)notes.push("🎬 <b>小丑系列全部討伐完成！</b>米的那一幕，你們替她討回來了。");
       }
       save();CUR_B=null;VIEW="boss";render();
-      if(win)openModal(`<h3>⚔ 討伐成功：${M.name}</h3><div class="detail"><div class="av"><span class="emo" style="font-size:56px">${M.emoji2||M.emoji}</span></div><div><p>${notes.join("<br>")}</p></div></div>
+      if(win)openModal(`<h3>⚔ 討伐成功：${M.name}</h3><div class="detail"><div class="av">${darkArt(id,96,true)}</div><div><p>${notes.join("<br>")}</p></div></div>
         <div class="row"><button class="pri" onclick="openDark('${id}')">再挑戰一次</button><button onclick="closeModal()">關閉</button></div>`);
     }});
 }

@@ -90,7 +90,7 @@ function hit(B,a,t,mult,o={}){
   if(!t||!t.alive)return 0;
   if(!o.counter){
     if(t.id==="watchdog"&&t===B.aim&&rnd()<.3){ // 看門小犬「護主」：只擋單體攻擊
-      const ps=mates(B,t).filter(x=>x.id==="watchdog_m");
+      const ps=mates(B,t).filter(x=>x.id.startsWith("watchdog_m"));
       if(ps.length){const n=pick(ps);blog(B,`🐶 ${nm(n)} 跳出來替 ${nm(t)} 擋下了這一擊。`);t=n;}
     }
     if(t.id==="boss"&&rnd()<.35){
@@ -225,7 +225,7 @@ function finishDeath(B,t,killer){
   blog(B,`✝ ${nm(t)} 倒下了。`,"bad");SFX.death();
   B.units.forEach(x=>{
     if(!x.alive||x===t)return;
-    if(x.id==="watchdog"&&(t.side!==x.side||t.id==="watchdog_m")){x.perm.atk=(x.perm.atk||0)+Math.max(1,Math.round(x.atk*.05));fx(B,x,"攻擊↑","sk");} // 看門狗「不讓過」
+    if(x.id==="watchdog"&&(t.side!==x.side||t.id.startsWith("watchdog_m"))){x.perm.atk=(x.perm.atk||0)+Math.max(1,Math.round(x.atk*.05));fx(B,x,"攻擊↑","sk");} // 看門狗「不讓過」
     if(x.id==="tianye"&&t.id==="master"&&x.side===t.side&&!x.flags.freed)tianyeFree(B,x); // 天幻葉解放技「幻葉解放」：主人死亡時立刻發動
     if(x.id==="shade"){heal(B,x,Math.max(1,Math.round(x.maxHp*.05)));x.perm.atk=(x.perm.atk||0)+Math.max(1,Math.round(x.atk*.03));}
     if(x.id==="mediocre"&&x.side===t.side){x.perm.atk=(x.perm.atk||0)+2;fx(B,x,"+2攻","sk");}

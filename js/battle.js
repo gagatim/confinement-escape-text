@@ -13,6 +13,7 @@ function mkUnit(o){
   // hpPow：生命另外指定倍率（肥宅線的額外倍率只加在攻擊、防禦上，生命只乘章節強度）；沒指定就和攻防同一個倍率
   const pw=o.pow||1,hpw=o.hpPow||pw;
   if(pw!==1){u.atk=Math.round(u.atk*pw);u.def=Math.round(u.def*pw);}
+  if(o.defFlat)u.def=Math.max(0,u.def+o.defFlat); // 最後直接加減防禦（第三季魔王用，把防禦補成平順遞增）
   if(hpw!==1)u.maxHp=Math.round(u.maxHp*hpw);
   u.hp=o.hp!=null?Math.min(Math.round(o.hp*mul*hpw),u.maxHp):u.maxHp; // 開場血量也要乘同一個生命倍率，魔王才會滿血開打
   if(u.hp<=0)u.alive=false;

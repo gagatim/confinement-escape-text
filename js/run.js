@@ -767,7 +767,7 @@ function helipad(L){
   const size=aliveMembers().length,hp=C.bossHp(size);
   const fight={label:"⚔️ 決戰",cls:"pri",act(){
     startBattle({title:C.bossLoc+" 決戰",home:"run",items:RUN.items,intro:C.bossIntro,bgm:BOSS_BGM[C.boss],
-      A:aliveMembers().map(memberToUnit),B:[{id:C.boss,stars:1,scale:C.bossScale,maxHp:hp,hp,mult:dMul(),pow:chPow(),hpPow:CH_POW[effCh()]}].concat((C.escort||[]).map(id=>({id,stars:1,scale:C.bossScale,maxHp:Math.round(hp*.5),hp:Math.round(hp*.5),mult:dMul(),pow:chPow()*.4,hpPow:CH_POW[effCh()]*.4,name:MONSTERS[id].name+"（小弟）"}))),
+      A:aliveMembers().map(memberToUnit),B:[{id:C.boss,stars:1,scale:C.bossScale,maxHp:hp,hp,mult:dMul(),pow:chPow()*(C.bpw||1),hpPow:CH_POW[effCh()]*(C.hpw||1),defFlat:C.dflat||0}].concat((C.escort||[]).map(id=>({id,stars:1,scale:C.bossScale,maxHp:Math.round(hp*.5),hp:Math.round(hp*.5),mult:dMul(),pow:chPow()*.4,hpPow:CH_POW[effCh()]*.4,name:MONSTERS[id].name+"（小弟）"}))),
       onEnd(win,B){
         B.units.filter(u=>u.ref).forEach(u=>{u.ref.hp=Math.max(0,u.hp);u.ref.alive=u.alive&&u.side==="A";});
         RUN.party=RUN.party.filter(m=>!m.betrayed);

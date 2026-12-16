@@ -11,11 +11,11 @@ const darkUnlocked=i=>darkOpen()&&(i===0||(SAVE.bosses[DARK_LIST[i-1]]||0)>0);
 // 第 0 位看門狗是守門關，獎勵比照第 3 位支線魔王；後面四位天王的獎勵不受影響
 const darkReward=i=>i===0?bossReward(2):bossReward(DARK_OFFSET+i-1);
 // 每日挑戰次數（只限有列出的王）：開戰時就扣，輸贏都算，跨日重置；存 SAVE.darkday={d,n}
-const DARK_DAILY={watchdog:10};
+const DARK_DAILY={watchdog:25};
 const darkUsed=()=>{const x=SAVE.darkday;return x&&x.d===s3Today()?x.n:0;};
 const darkLeft=id=>DARK_DAILY[id]?Math.max(0,DARK_DAILY[id]-darkUsed()):Infinity;
-// 專屬掉落：首次討伐必掉，之後依機率；連續 pity-1 場沒掉，第 pity 場必掉（只算勝利場次，存 SAVE.darkpity）
-const DARK_DROP={watchdog:{gear:"gateboots",rate:.04,pity:40}};
+// 專屬掉落：首次討伐必掉，之後依機率，沒有保底
+const DARK_DROP={watchdog:{gear:"gateboots",rate:.04}};
 const darkArt=(id,px,p2)=>MONSTERS[id].img?`<img src="images/bosses/${id}_${p2?2:1}.webp" alt="" style="width:${px}px;height:${px}px;border-radius:14px;object-fit:cover">`:`<span class="emo" style="font-size:${Math.round(px*.7)}px">${p2&&MONSTERS[id].emoji2||MONSTERS[id].emoji}</span>`;
 const aliveOf=(B,u)=>foes(B,u).filter(x=>x.alive);
 Object.assign(MONSTERS,{
@@ -146,7 +146,7 @@ function openDark(id){
     ${skillHtml(M)}
     ${DARK_MINION[id].ids?`<div class="sk"><b>🧑‍🤝‍🧑 隨從：${DARK_MINION[id].name} ×${darkCount(id)}</b> <span class="dim small">（每隻 ❤${PUP_BASE.hp}　⚔${PUP_BASE.atk}　🛡${PUP_BASE.def}　💨${PUP_BASE.spd}，都會「撲腿」和「護主」，另有一招特別技能）</span></div>`+DARK_MINION[id].ids.map(m=>{const P=MONSTERS[m],K=P.skills[1];return `<div class="sk"><img src="images/monsters/${m}.webp" alt="" style="width:40px;height:40px;border-radius:8px;vertical-align:middle;margin-right:6px"><b>${P.name}・${K.name}</b> <span class="dim small">冷卻 ${K.cd}</span><br>${K.desc}</div>`;}).join("")+skillHtml({skills:[PUP_BITE],passive:PUP_BASE.passive}):`<div class="sk"><b>🧑‍🤝‍🧑 隨從：${DARK_MINION[id].name} ×${darkCount(id)}</b> <span class="dim small">（生命、攻擊、防禦、速度都是本尊的 1/3，開戰時一起出場）</span></div>${skillHtml(MONSTERS[id+"_m"])}`}
     <div class="sk"><b>💢 爆氣（第二階段）</b><br>第一條命打完後立刻爆氣：生命回復到 ${Math.round(M.boss2.hp*100)}%、攻擊+${Math.round(M.boss2.atk*100)}%、速度+${M.boss2.spd}、解除身上的減益與中毒、技能冷卻 -1。</div>
-    <div class="sk"><b>🎁 獎勵</b><br>每次討伐：🪙${r.gold}、經驗 +${r.exp}${n?"":`<br>首次討伐：額外 🪙${r.first}、💎突破石 ×${r.stone}`}<br>${DARK_DROP[id]?`<br>專屬裝備 <b class="rUR">${GEAR[DARK_DROP[id].gear].name}</b>（${statStr(GEAR[DARK_DROP[id].gear].st)}）：首次討伐必掉，之後 ${Math.round(DARK_DROP[id].rate*100)}% 機率，${DARK_DROP[id].pity} 勝保底（已累積 ${(SAVE.darkpity||{})[id]||0} 勝）`:`<span class="dim small">（第一版沒有專屬裝備）</span>`}</div>
+    <div class="sk"><b>🎁 獎勵</b><br>每次討伐：🪙${r.gold}、經驗 +${r.exp}${n?"":`<br>首次討伐：額外 🪙${r.first}、💎突破石 ×${r.stone}`}<br>${DARK_DROP[id]?`<br>專屬裝備 <b class="rUR">${GEAR[DARK_DROP[id].gear].name}</b>（${statStr(GEAR[DARK_DROP[id].gear].st)}）：首次討伐必掉，之後 ${Math.round(DARK_DROP[id].rate*100)}% 機率掉落`:`<span class="dim small">（第一版沒有專屬裝備）</span>`}</div>
     ${DARK_DAILY[id]?`<div class="sk"><b>⏳ 今日剩餘挑戰：${darkLeft(id)}／${DARK_DAILY[id]} 次</b> <span class="dim small">開戰就扣次數，輸贏都算；每天 0 點重置。</span></div>`:""}
     <div class="row" style="margin-top:12px"><button class="pri" onclick="startDark('${id}')" ${SAVE.team.length&&darkLeft(id)>0?"":"disabled"}>⚔ ${darkLeft(id)>0?"挑戰":"今天次數用完了"}</button><button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
 }
@@ -176,9 +176,7 @@ function beginDark(id){
         if(first){SAVE.gold+=r.first;SAVE.charms.stone+=r.stone;notes.push(`🏅 首次討伐：🪙+${r.first}、💎突破石 ×${r.stone}`);}
         notes.push(expLine(r.exp,gainExp(ids,r.exp,dead)));
         const D=DARK_DROP[id];
-        if(D){const P=SAVE.darkpity=SAVE.darkpity||{},k=(P[id]||0)+1;
-          if(first||k>=D.pity||rnd()<D.rate){P[id]=0;const g=addGear(D.gear);notes.push(`🎁 <b class="rUR">專屬裝備：${gearName(g)}</b>（${statStr(gearStats(g))}${g.fx.length?" "+fxStr(g):""}）`);SFX.ssr();}
-          else P[id]=k;}
+        if(D&&(first||rnd()<D.rate)){const g=addGear(D.gear);notes.push(`🎁 <b class="rUR">專屬裝備：${gearName(g)}</b>（${statStr(gearStats(g))}${g.fx.length?" "+fxStr(g):""}）`);SFX.ssr();}
         if(i+1<DARK_LIST.length&&first)notes.push(`🔓 下一位出現了：<b>${MONSTERS[DARK_LIST[i+1]].name}</b>`);
         if(i+1===DARK_LIST.length&&first)notes.push("🎬 <b>小丑系列全部討伐完成！</b>米的那一幕，你們替她討回來了。");
       }

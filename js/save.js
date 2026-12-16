@@ -3,7 +3,7 @@
 const SAVE_KEY="jbts_textgame_v1";
 // 遊戲版本（存檔格式有新增內容、舊頁面可能誤判時加 1）。存檔會記錄是哪個版本寫的；
 // 舊頁面讀到比自己新的存檔時，不做作弊檢查、不清空、也不寫回，只提示玩家重新整理頁面
-const APP_V=11; // 11：新增裝備「驗票者之靴」，舊版不認得會判成「出現不存在的裝備」，加 1 讓舊頁面改成提示重新整理；10：等級上限開放到 120、100 級以上經驗 ×3，舊版檢查會把合法的新存檔判成「經驗值異常」，加 1 讓舊頁面改成提示重新整理；9：存檔檢查的等級上限放寬到 150（之後開放更高等級的準備）；之前沒加過版本號就開放了占卜師、聖煌之靴、冰霜葉，所以順便加 1
+const APP_V=12; // 12：看門狗每日次數上限 10→25，舊版檢查會把超過 10 的紀錄判成異常，加 1 讓舊頁面改成提示重新整理；11：新增裝備「驗票者之靴」，舊版不認得會判成「出現不存在的裝備」，加 1 讓舊頁面改成提示重新整理；10：等級上限開放到 120、100 級以上經驗 ×3，舊版檢查會把合法的新存檔判成「經驗值異常」，加 1 讓舊頁面改成提示重新整理；9：存檔檢查的等級上限放寬到 150（之後開放更高等級的準備）；之前沒加過版本號就開放了占卜師、聖煌之靴、冰霜葉，所以順便加 1
 let STALE=false;
 const isNewerSave=s=>!!s&&(s.appv||0)>APP_V;
 function staleNotice(){
@@ -133,7 +133,7 @@ function validSave(s){
   if(s.prog.fatty!=null&&!isInt(s.prog.fatty,0,5))return "肥宅物語進度異常";
   if(s.prog.s3!=null&&!isInt(s.prog.s3,0,15))return "第三季進度異常";
   if(s.prog.s3day!=null&&!(typeof s.prog.s3day.d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s.prog.s3day.d)&&isInt(s.prog.s3day.n,0,15)))return "第三季每日進度異常";
-  if(s.darkday!=null&&!(typeof s.darkday.d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s.darkday.d)&&isInt(s.darkday.n,0,10)))return "暗黑系列每日次數異常";
+  if(s.darkday!=null&&!(typeof s.darkday.d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s.darkday.d)&&isInt(s.darkday.n,0,25)))return "暗黑系列每日次數異常";
   if(s.darkpity!=null)for(const k in s.darkpity)if(!isInt(s.darkpity[k],0,999))return "暗黑系列保底紀錄異常";
   if(s.fattyCopies!=null&&!isInt(s.fattyCopies,0,99999))return "肥宅卡片數量異常";
   if(s.junk)for(const k in s.junk)if(!isInt(s.junk[k],0,99999))return "白卡數量異常";

@@ -72,7 +72,7 @@ function storeBonusOf(id){
   const sid=SAVE.stored[i];return (sid&&STORE_BONUS[sid])||{};
 }
 // 存檔檢查用的等級上限：故意比遊戲目前的等級上限（LV_MAX）寬很多。之後開放更高等級時，還沒重新整理的舊頁面才不會把新存檔誤判成「等級異常」而清掉；經驗值上限也放寬 2 倍，原因相同
-const SAVE_LV_MAX=150;
+const SAVE_LV_MAX=180;
 // 檢查存檔裡有沒有遊戲規則不可能出現的數值，有的話回傳原因
 function validSave(s){
   if(!isInt(s.gold,0,5000000))return "金條數量異常";

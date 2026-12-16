@@ -1,11 +1,11 @@
 "use strict";
 /* ===================== LEVEL ===================== */
-// 角色等級：戰鬥勝利得經驗，每級全能力 +2%（用 cardStats 的 scale 疊上去），Lv.50 之後經驗 ×5、每級只 +0.8%，上限 Lv.100
-const LV_MAX=100,LV_SOFT=50; // 50 級後：所需經驗 ×5、每級加成降為 0.8%（Lv.100 比 Lv.50 多約 20%）
+// 角色等級：戰鬥勝利得經驗，每級全能力 +2%（用 cardStats 的 scale 疊上去），Lv.50 之後經驗 ×5、每級只 +0.8%，上限 Lv.120
+const LV_MAX=120,LV_SOFT=50; // 50 級後：所需經驗 ×5、每級加成降為 0.8%（Lv.120 比 Lv.50 多約 28%）
 function lvOf(id){const o=SAVE.owned[id];return o&&o.lv||1;}
 function lvMul(lv){return 1+.02*(Math.min(lv,LV_SOFT)-1)+(lv>LV_SOFT?.008*(lv-LV_SOFT):0);}
 function lvScale(id){return lvMul(lvOf(id));}
-function lvNeed(lv){return (8+lv*6)*(lv>=LV_SOFT?5:1);}
+function lvNeed(lv){return (8+lv*6)*(lv>=LV_SOFT?5:1)*(lv>=100?3:1);} // 50 級起 ×5；100 級起再 ×3
 // 給經驗：ids 是參戰的自己角色，dead 裡的只拿一半；回傳升級訊息
 function gainExp(ids,n,dead=[]){
   const ups=[];

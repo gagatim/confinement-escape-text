@@ -22,7 +22,7 @@ VOICES = {
   "B": ("zh-CN-YunjianNeural", "-6%", "+0Hz"),
 }
 # 小道消息（voice/s3_gossip.json）：旁白與路人用主線沒用過的聲音，阿燼、晴、米、安同主線
-#   n 旁白（曉曉）、f 女路人（曉臻）、c 小孩／小東西（曉臻升調）、m 男路人（Kokoro zm_yunxia）
+#   n 旁白（曉曉）、f 女路人（曉臻）、c 小孩／小東西（曉臻升調）、m 男路人（Kokoro v1.1-zh zm_016）
 VOICES.update({
   "n": ("zh-CN-XiaoxiaoNeural", "-6%", "+0Hz"),
   "f": ("zh-TW-HsiaoChenNeural", "-4%", "+0Hz"),
@@ -121,6 +121,7 @@ def main():
     lines = json.load(open(os.path.join(ROOT, "voice", "s3_lines.json"), encoding="utf-8"))
     lines += json.load(open(os.path.join(ROOT, "voice", "s3_gossip.json"), encoding="utf-8"))
     pipe = KPipeline(lang_code="z", repo_id="hexgrad/Kokoro-82M")
+    pipe2 = KPipeline(lang_code="z", repo_id="hexgrad/Kokoro-82M-v1.1-zh")  # 男路人用
     done, fail = [], []
     gap = np.zeros(int(RATE * .22), np.float32)
     for i, (o, segs) in enumerate(segments(lines), 1):
@@ -131,7 +132,7 @@ def main():
             parts = []
             for who, s in segs:
                 for piece in ([x for x in s.split("\n") if speakable(x)]):
-                    parts.append(pcm_kokoro(pipe, piece) if who == "N" else pcm_kokoro(pipe, piece, "zm_yunxia", 0.9) if who == "m" else pcm_edge(piece, who)); parts.append(gap)
+                    parts.append(pcm_kokoro(pipe, piece) if who == "N" else pcm_kokoro(pipe2, piece, "zm_016", 1.0) if who == "m" else pcm_edge(piece, who)); parts.append(gap)
             open(path, "wb").write(mp3(np.concatenate(parts[:-1]))); done.append(k)
         except Exception as e:
             fail.append((i, str(e)[:80])); print("FAIL", i, e, flush=True)

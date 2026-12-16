@@ -102,6 +102,7 @@ function showCard(id){
     <div class="r${c.r}">${c.r} ${o?starStr(o.stars,brOf(id)):""}</div><h2 style="margin:2px 0">${c.name}</h2>
     <div>${clsTag(id)} <span class="dim small">${CLASSES[c.cls].desc}</span></div>${o?lvBar(id):""}
     <div class="small">❤ ${sv("hp",s.maxHp)}　⚔ ${sv("atk",s.atk)}　🛡 ${sv("def",s.def)}　💨 ${sv("spd",s.spd)}</div>
+    ${o?fruitBonusLine(id):""}
     ${o?`<div class="gslots">${Object.keys(SLOTS).map(sl=>{const g=gearById(o.eq&&o.eq[sl]);
       return `<div class="gslot ${g?"has "+GEAR[g.base].q:""}" onclick="openSlot('${id}','${sl}')"><div class="gi">${g?gearImg(g.base):"＋"}</div>${g?`<b class="r${GEAR[g.base].q}">${qTag(GEAR[g.base].q)}${GEAR[g.base].name}${g.lv?" +"+g.lv:""}</b>${lvOk(id,g.base)?"":`<div class="req bad">⚠ 需 Lv.${GEAR_REQ[GEAR[g.base].q]}，未生效</div>`}`:`<span class="dim">${SLOTS[sl]}</span>`}</div>`;}).join("")}${lockedSlotsHtml()}</div>
     ${setHtml(id)}${e.crit||e.steal||e.dodge||e.dr||e.acc||e.pen||e.ccres?`<div class="gfx">裝備特效：${statStr({crit:e.crit,steal:e.steal,dodge:e.dodge,dr:e.dr,acc:e.acc,pen:e.pen,ccres:e.ccres})}</div>`:""}`:""}
@@ -568,4 +569,9 @@ function storePanel(){
   <div class="teamslots ${teamMax()>3?"five":""}">${Array.from({length:storeMax()},(_,i)=>i).map(i=>{const id=SAVE.stored[i],b=id&&STORE_BONUS[id];
     return id?`<div>${cardTile(id,`storeTake(${i})`)}<div class="small dim" style="text-align:center">${b?statStr(b):"沒有加成"}・點擊取出</div></div>`:`<div class="slot" onclick="storePick(${i})">存入 ${i+1}</div>`;}).join("")}</div>`;
 }
-
+// 角色頁：果實加了多少單獨寫一行（數值已經含在上面的綠字裡）
+function fruitBonusLine(id){
+  const f=fruitOf(id),g=gfruitOf(id);
+  const t=[["atk","攻擊"],["def","防禦"],["spd","速度"]].map(([k,n])=>{const v=f[k]+g[k]*GFRUIT_GAIN;return v?`${n} +${v}`:"";}).filter(Boolean);
+  return t.length?`<div class="small" style="color:var(--gold)">🍎 果實加成：${t.join("・")} <span class="dim">（已算在上面的綠字）</span></div>`:"";
+}

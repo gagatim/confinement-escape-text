@@ -695,6 +695,32 @@ function playVoiceList(q,force,hint,onDone){
   };
   next();
 }
+/* ===== 第三季劇情配音（voice/story/s3/，清單在 story-s3-vox.js）=====
+   依場景裡的句子自動依序播放，有配音的才唸；不鎖按鈕。換場景、離開遠征畫面、進戰鬥、播影片或關音效時停止。 */
+function s3VoxKey(t){let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h.toString(16).padStart(8,"0");}
+let S3V={scene:null,audio:null,id:0};
+function stopS3Voice(){S3V.id++;if(S3V.audio){try{S3V.audio.pause();}catch(e){}S3V.audio=null;}}
+function startS3Voice(){
+  const sc=RUN&&RUN.scene,C=RUN&&CHAPTERS[RUN.ch];
+  if(VIEW!=="run"||!sc||!C||!C.s3||SAVE.muted||typeof S3_VOX==="undefined"){stopS3Voice();S3V.scene=null;return;}
+  if(S3V.scene===sc)return; // 同一個場景只播一次
+  stopS3Voice();S3V.scene=sc;
+  const q=(sc.lines||[]).concat((sc.npc&&sc.npc.lines)||[]).filter(t=>typeof t==="string").map(s3VoxKey).filter(k=>S3_VOX.has(k));
+  const my=S3V.id;
+  const next=()=>{
+    if(S3V.id!==my)return;
+    if(SAVE.muted)return stopS3Voice();
+    const f=q.shift();if(!f){S3V.audio=null;return;}
+    let adv=false;const go=()=>{if(adv)return;adv=true;setTimeout(next,450);};
+    try{
+      const a=new Audio(`voice/story/s3/${f}.mp3`);S3V.audio=a;a.volume=.95;
+      a.addEventListener("ended",go);a.addEventListener("error",go);
+      const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(S3V.id===my)S3V.audio=null;}); // 瀏覽器擋下自動播放：這一幕就不唸
+    }catch(e){}
+  };
+  next();
+}
+document.addEventListener("play",e=>{if(e.target&&e.target.tagName==="VIDEO")stopS3Voice();},true); // 看影片時不要兩邊一起出聲
 let NPCV={scene:null,audio:null,done:true,q:[]};
 function npcVoiceLocked(){return !!RUN&&!!RUN.scene&&((NPCV.scene===RUN.scene&&!NPCV.done)||(ENDV.lock&&ENDV.scene===RUN.scene));}
 function stopNpcVoice(){if(NPCV.audio){try{NPCV.audio.pause();}catch(e){}NPCV.audio=null;}NPCV.done=true;}

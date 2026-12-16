@@ -58,6 +58,7 @@ function renderInner(){
   if(CUR_B&&CUR_B.online&&!CUR_B.guest)pushSnap(CUR_B);
   syncBgm();
   startNpcVoice();
+  startS3Voice();
 }
 function toast(msg){
   const d=document.createElement("div");

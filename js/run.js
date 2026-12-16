@@ -66,7 +66,7 @@ function startRun(c=0,diff=1){
   RUN.visited[0]=C.startLoc.split(" · ")[1];
   setScene(C.startLoc,C.startTitle,C.intro(`${ITEMS[it].icon}${ITEMS[it].name}`).concat(intro),[{label:C.abyss?"⬇ 往下走":"⬆ 往上爬",cls:"pri",act:toChoose}]);
   if(C.introPics)RUN.scene.pics=C.introPics; // 故事插圖（肥宅物語）
-  if(C.s3)RUN.scene.video=s3Vids(C,"a"); // 第三季章節開場短片
+  if(C.s3)RUN.scene.video=s3Vids(C,...(C.vidIntro||["a"])); // 第三季章節開場短片
   if(C.abyss)kingSay("abyss",0);else kingSay("intro",c);
   VIEW="run";render();
   if(C.fatty)playIntroVoice(c);
@@ -124,13 +124,16 @@ function rollUnknown(){
 }
 // 劇情房：章節資料 midStory:{目標樓層索引:{name,title?,lines,npc?}}（注意：章節的 story 欄位是魔王背景故事，不要混用），走到那一層、選房間之前固定播一次，只說故事、只有「繼續」。
 // 不佔樓層、不扣補給、不流逝時間、不觸發任何房間規則（盟友信任、礦工、毒氣都不算）。
-function storyRoomFor(fi){
-  const C=CH();return C&&C.midStory&&C.midStory[fi]&&!(RUN.storySeen||{})[fi]?C.midStory[fi]:null;
+function storyRoomFor(fi){ // 回傳走到（或用繩索跳過）的第一個還沒看過的劇情房：{k:樓層索引,S:內容}
+  const C=CH();if(!C||!C.midStory)return null;const seen=RUN.storySeen||{};
+  const k=Object.keys(C.midStory).map(Number).filter(x=>x<=fi&&!seen[x]).sort((a,b)=>a-b)[0];
+  return k==null?null:{k,S:C.midStory[k]};
 }
-function storyRoom(fi,S){
+function storyRoom(k,S){
   RUN.storySeen=RUN.storySeen||{};
+  if(S.join&&!RUN.party.some(m=>m.id===S.join)){const mt=storyMate(S.join);if(S.joinName)mt.name=S.joinName;RUN.party.push(mt);} // 劇情房：同伴在這裡加入隊伍
   setScene(`${FL()[RUN.fi].label} · ${S.name||"途中"}`,S.title||`📖 ${CH().name}`,S.lines,[
-    {label:"▶ 繼續",cls:"pri",act(){RUN.storySeen[fi]=1;toChoose();}}]);
+    {label:"▶ 繼續",cls:"pri",act(){RUN.storySeen[k]=1;toChoose();}}]);
   if(S.npc)RUN.scene.npc=S.npc;
   if(CH().s3)RUN.scene.video=s3Vids(CH(),"b"); // 第三季途中短片
   render();
@@ -138,7 +141,7 @@ function storyRoom(fi,S){
 function toChoose(){
   if(runLost())return endRun(false);
   const fi=RUN.fi+1;
-  if(RUN.ch!==ABYSS){const S=storyRoomFor(fi);if(S)return storyRoom(fi,S);}
+  if(RUN.ch!==ABYSS){const R=storyRoomFor(fi);if(R)return storyRoom(R.k,R.S);}
   if(RUN.ch===ABYSS){ensureFloor(fi);RUN.choices=abyssChoices(fi);}
   else{
     const F=FL()[fi];if(!F)return;
@@ -905,7 +908,7 @@ function endRun(escaped,lines=[]){
     ...(escaped&&fat&&fk<4?[{label:`➡ 前往肥宅物語 第 ${fk+2} 章`,act(){RUN=null;startRun(r.ch+1,r.diff);}}]:[]),
     ...(escaped&&fat&&fk===4&&fattyCanEvolve()?[{label:"🆙 肥宅進化",cls:"gold",act(){RUN=null;go("home");confirmEvolve();}}]:[])]};
   if(escaped&&C.endPics)r.scene.pics=C.endPics;
-  if(escaped&&C.s3)r.scene.video=s3Vids(C,"c",...(C.s3k===12?[]:["d"])); // 第三季結尾短片（28 章的加碼放在魔王戰前）
+  if(escaped&&C.s3&&!C.vidInScenes)r.scene.video=s3Vids(C,"c",...(C.s3k===12?[]:["d"])); // 第三季結尾短片（28 章的加碼放在魔王戰前）
   r.choices=null;if(escaped&&!abyss&&!fat)kingSay("end",r.ch);VIEW="run";render();
   if(escaped&&!abyss)playEndVoice(r.ch,firstClear);
 }
@@ -1053,7 +1056,7 @@ function viewRun(){
   }else{
     const s=r.scene;
     main=`<div class="scene"><div class="loc">${s.loc}</div><h2>${s.title}</h2>
-      <div class="txt">${s.lines.filter(Boolean).map((t,i)=>`<p style="animation-delay:${i*.18}s">${t}</p>`).join("")}</div>${s.video&&s.video.length?sceneVideos(s.video):""}${s.pics?scenePics(s.pics):""}${s.npc?npcBox(s.npc):""}
+      ${s.video&&s.video.length?sceneVideos(s.video):""}<div class="txt">${s.lines.filter(Boolean).map((t,i)=>`<p style="animation-delay:${i*.18}s">${t}</p>`).join("")}</div>${s.pics?scenePics(s.pics):""}${s.npc?npcBox(s.npc):""}
       ${npcVoiceLocked()?'<div id="npcHint" class="dim small" style="margin-top:8px">🔊 對話播放中……聽完才能繼續</div>':""}<div class="opts">${s.opts.map((o,i)=>`<button class="${o.cls||""}" ${npcVoiceLocked()?"disabled":""} onclick="sceneOpt(${i})">${o.label}</button>`).join("")}</div></div>`;
   }
   const al=allyMember();

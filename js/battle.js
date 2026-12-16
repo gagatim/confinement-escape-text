@@ -77,7 +77,7 @@ function revive(B,u,pct){u.alive=true;u.hp=Math.max(1,Math.ceil(u.maxHp*pct));u.
 function leechK(t){const d=DEF(t.id);return 1-((d&&d.leechRed)||0);}
 const SPLASH_IDS=["reclaimer","editor","nameless"];
 // 支線魔王「激動模式」：這幾位魔王面對 5 人以上的隊伍時啟動（開戰時判斷）：單體攻擊擴散 20%、技能與普通攻擊傷害 +10%
-const FRENZY_IDS=["doomhunter","voidlord","fatejudge","reaper","abyssking","nightemperor","overlord","endwalker","fakenight"];
+const FRENZY_IDS=["doomhunter","voidlord","fatejudge","reaper","abyssking","nightemperor","overlord","endwalker","fakenight","watchdog","puppetbeast","mechdragon","seadragon","clownking"];
 function fattyExp(B,t){ // 肥宅（SSR）被動「LEVEL UP」：被打得越多，本場防禦越高（上限 +25）
   const n=t.flags.fhit=(t.flags.fhit||0)+1,cur=t.perm.def||0;
   const add=2+(n%5===0?2:0),nv=Math.min(25,cur+add);
@@ -89,6 +89,10 @@ function fattyExp(B,t){ // 肥宅（SSR）被動「LEVEL UP」：被打得越多
 function hit(B,a,t,mult,o={}){
   if(!t||!t.alive)return 0;
   if(!o.counter){
+    if(t.id==="watchdog"&&t===B.aim&&rnd()<.3){ // 看門小犬「護主」：只擋單體攻擊
+      const ps=mates(B,t).filter(x=>x.id==="watchdog_m");
+      if(ps.length){const n=pick(ps);blog(B,`🐶 ${nm(n)} 跳出來替 ${nm(t)} 擋下了這一擊。`);t=n;}
+    }
     if(t.id==="boss"&&rnd()<.35){
       const m=mates(B,t).filter(x=>x!==t);
       if(m.length){const n=pick(m);blog(B,`「你們先上！」${nm(t)} 把 ${nm(n)} 推了出去。`);t=n;mult*=.6;}
@@ -108,7 +112,7 @@ function hit(B,a,t,mult,o={}){
   }
   const evadeChance=Math.min(DODGE_CAP/100,(t.id==="lucky"?.15:(DEF(t.id).evade||0))+(t.id==="tianye"?.15:0)+((t.gx&&t.gx.dodge)||0)/100+(clsOf(t)==="assassin"?.05:0)); // 刺客職業特色：閃避率 +5%；閃避率總和上限 DODGE_CAP
   const evadeEff=Math.max(0,evadeChance-((a.gx&&a.gx.acc)||0)/100); // 攻擊者的「命中」：先套上限、再從目標的閃避率扣掉（最低 0）；目前還沒有任何來源（尚未開放取得）
-  if(!o.fixed&&!o.pierce&&((t.st.evade||0)>0||rnd()<evadeEff)){
+  if(!o.fixed&&!o.pierce&&((t.st.evade||0)>0||rnd()<evadeEff)&&!(DEF(a.id).sureHit&&rnd()<DEF(a.id).sureHit)){ // sureHit＝發動「絕對命中」（無法被閃避）的機率 0～1；目前只有暗黑系列魔王有
     if(t.st.evade>0)t.st.evade--;
     blog(B,`${nm(a)} 的攻擊被 ${nm(t)} 閃過了。`);fx(B,t,"MISS","miss");SFX.miss();
     if(t.id==="tianye"&&!t.flags.leaf){t.flags.leaf=1;blog(B,`🍃 ${nm(t)} 的葉影閃過，下一次攻擊傷害提高了。`);} // 天幻葉被動「葉影」
@@ -221,6 +225,7 @@ function finishDeath(B,t,killer){
   blog(B,`✝ ${nm(t)} 倒下了。`,"bad");SFX.death();
   B.units.forEach(x=>{
     if(!x.alive||x===t)return;
+    if(x.id==="watchdog"&&(t.side!==x.side||t.id==="watchdog_m")){x.perm.atk=(x.perm.atk||0)+Math.max(1,Math.round(x.atk*.05));fx(B,x,"攻擊↑","sk");} // 看門狗「不讓過」
     if(x.id==="tianye"&&t.id==="master"&&x.side===t.side&&!x.flags.freed)tianyeFree(B,x); // 天幻葉解放技「幻葉解放」：主人死亡時立刻發動
     if(x.id==="shade"){heal(B,x,Math.max(1,Math.round(x.maxHp*.05)));x.perm.atk=(x.perm.atk||0)+Math.max(1,Math.round(x.atk*.03));}
     if(x.id==="mediocre"&&x.side===t.side){x.perm.atk=(x.perm.atk||0)+2;fx(B,x,"+2攻","sk");}
@@ -485,7 +490,10 @@ function endTurn(u){
 }
 function doAction(B,u,a){
   const tianAct=u.id==="tianye"&&(a.type==="attack"||a.type==="skill"); // 天幻葉「葉影」：這一次攻擊／技能結束後，加成用掉
-  if(a.type==="attack"){if(a.target){hit(B,u,a.target,1);if(u.id==="diviner"&&a.target.alive)poison(B,a.target,5,3);if(u.id==="venomfrog"&&a.target.alive)poison(B,a.target,Math.max(1,Math.round(stat(u,"atk")*.15)),2);}} // 占卜師、毒蛙被動「毒傷」（技能的毒寫在技能裡）
+  B.aim=a.type==="attack"||(a.type==="skill"&&skillsOf(u.id)[a.i||0].t==="enemy")?a.target:null; // 這次行動指定的單體目標（護主用）
+  if(a.type==="attack"){if(a.target){hit(B,u,a.target,1);
+    if(u.id==="watchdog"&&u.flags.frenzy&&u.alive){const t2=a.target.alive?a.target:aiFoe(B,u);if(t2){B.aim=t2;blog(B,`🐕 ${nm(u)} 又咬了一口！`,"bad");hit(B,u,t2,1);}} // 看門狗激動模式：普通攻擊連打兩下
+    if(u.id==="diviner"&&a.target.alive)poison(B,a.target,5,3);if(u.id==="venomfrog"&&a.target.alive)poison(B,a.target,Math.max(1,Math.round(stat(u,"atk")*.15)),2);}} // 占卜師、毒蛙被動「毒傷」（技能的毒寫在技能裡）
   else if(a.type==="skill"){
     const si=a.i||0,sk=skillsOf(u.id)[si];
     blog(B,`✦ ${nm(u)} 發動【${sk.name}】`);fx(B,u,sk.name,"sk");castFx(B,u);
@@ -493,6 +501,7 @@ function doAction(B,u,a){
   }
   else if(a.type==="guard"){u.st.guard=1;blog(B,`${nm(u)} 擺出防禦架勢（受到傷害減半）。`);heal(B,u,1);}
   else if(a.type==="item")useBattleItem(B,u,a.idx,a.target);
+  B.aim=null;
   if(tianAct)u.flags.leaf=0;
 }
 function useBattleItem(B,u,idx,t){

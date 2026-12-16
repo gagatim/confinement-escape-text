@@ -1,13 +1,14 @@
 "use strict";
-/* ===================== DATA: 小丑系列（後期支線魔王，封存中） =====================
-   解鎖：第三季通關第 30 章（s3AllClear）；目前只有 S3_ACCTS 裡的測試帳號看得到。
+/* ===================== DATA: 小丑系列（後期支線魔王） =====================
+   解鎖：第三季通關第 30 章（s3AllClear）。看門狗開放給所有玩家；四天王還沒設計完，只有 S3_ACCTS 裡的測試帳號看得到。
    強度：木偶獸＝比照第 6 位「永夜帝王」、機械龍獸＝比照第 7 位「天命霸主」、海龍獸＝比照第 8 位「終焉行者」，小丑皇＝終焉行者的 1.3 倍。四位另外有 2～3 個技能與較高的吸血減免。可以不打。
    順序：木偶獸 → 機械龍獸 → 海龍獸 → 小丑皇（最後）。獎勵：金條、經驗、突破石（第一版沒有專屬裝備）。
    頭像與爆氣圖還沒有：用 emoji（爆氣後換 emoji2）。之後把圖放進 images/bosses/{代號}_1.webp／_2.webp，並把 img:true 補上即可。 */
 const DARK_LIST=["watchdog","puppetbeast","mechdragon","seadragon","clownking"];
 const DARK_OFFSET=BOSS_LIST.length; // 獎勵公式接在 8 位支線魔王後面
-const darkOpen=()=>s3Test()&&s3AllClear();
-const darkUnlocked=i=>darkOpen()&&(i===0||(SAVE.bosses[DARK_LIST[i-1]]||0)>0);
+const darkOpen=()=>s3AllClear();
+const darkShown=()=>s3Test()?DARK_LIST:["watchdog"]; // 四天王還沒開放：一般玩家只看得到看門狗
+const darkUnlocked=i=>darkOpen()&&(i===0||(s3Test()&&(SAVE.bosses[DARK_LIST[i-1]]||0)>0));
 // 第 0 位看門狗是守門關，獎勵比照第 3 位支線魔王；後面四位天王的獎勵不受影響
 const darkReward=i=>i===0?bossReward(2):bossReward(DARK_OFFSET+i-1);
 // 每日挑戰次數（只限有列出的王）：開戰時就扣，輸贏都算，跨日重置；存 SAVE.darkday={d,n}
@@ -131,11 +132,10 @@ function darkCard(id,i){
     <div class="small" style="color:${n?"var(--green)":"var(--gold)"}">${n?`已討伐 ${n} 次`:ok?"未討伐":""}</div></div>`;
 }
 function viewDarkBosses(){
-  if(!s3Test())return "";
-  if(!darkOpen())return `<h3 style="margin-top:18px">🤡 小丑系列</h3><div class="panel dim">通關第三季第 30 章「天亮之前」後開放。（測試中，只有測試帳號看得到）</div>`;
+  if(!darkOpen())return `<h3 style="margin-top:18px">🤡 小丑系列</h3><div class="panel dim">通關第三季第 30 章「天亮之前」後開放。</div>`;
   return `<h3 style="margin-top:18px">🤡 小丑系列（後期支線・可以不打）</h3>
-    <p class="dim small">第三季的結尾，小丑皇留下的邀請。依序討伐：先過看門狗那一關，才能挑戰四位天王。前三位天王的強度相當於前面的第 6～8 位魔王，最後一位小丑皇更強。戰鬥固定 0.5 倍速。打倒第一條命後同樣會<b style="color:var(--red)">爆氣</b>。（測試中，頭像先用表情符號。）</p>
-    <div class="bossgrid">${DARK_LIST.map(darkCard).join("")}</div>`;
+    <p class="dim small">第三季的結尾，小丑皇留下的邀請。入口有看門狗守著。戰鬥固定 0.5 倍速，打倒第一條命後會<b style="color:var(--red)">爆氣</b>。${s3Test()?"（四天王測試中，只有測試帳號看得到，頭像先用表情符號。）":""}</p>
+    <div class="bossgrid">${darkShown().map(darkCard).join("")}</div>`;
 }
 function openDark(id){
   const i=DARK_LIST.indexOf(id),M=MONSTERS[id],r=darkReward(i),n=SAVE.bosses[id]||0;
@@ -166,7 +166,7 @@ function beginDark(id){
   const i=DARK_LIST.indexOf(id),M=MONSTERS[id],r=darkReward(i),ids=SAVE.team.slice();
   startBattle({title:`小丑系列・${M.name}`,home:"boss",slow:true,maxRound:200,A:ids.map(teamUnit),B:[{id,stars:1,gx:M.gx}].concat(darkMinions(id)),bgm:BOSS_BGM[id],
     intro:`「${M.quote}」（${DARK_MINION[id].name} ×${darkCount(id)} 站到了他的身後）`,
-    resultNote:B=>B.over==="A"?`${M.name} 倒下了。`:"天王太強了……升級、升星、換裝備後再來。",
+    resultNote:B=>B.over==="A"?`${M.name} 倒下了。`:`${M.name} 太強了……升級、升星、換裝備後再來。`,
     onEnd(win,B){
       const notes=[];
       if(win){
@@ -177,7 +177,7 @@ function beginDark(id){
         notes.push(expLine(r.exp,gainExp(ids,r.exp,dead)));
         const D=DARK_DROP[id];
         if(D&&(first||rnd()<D.rate)){const g=addGear(D.gear);notes.push(`🎁 <b class="rUR">專屬裝備：${gearName(g)}</b>（${statStr(gearStats(g))}${g.fx.length?" "+fxStr(g):""}）`);SFX.ssr();}
-        if(i+1<DARK_LIST.length&&first)notes.push(`🔓 下一位出現了：<b>${MONSTERS[DARK_LIST[i+1]].name}</b>`);
+        if(i+1<darkShown().length&&first)notes.push(`🔓 下一位出現了：<b>${MONSTERS[DARK_LIST[i+1]].name}</b>`);
         if(i+1===DARK_LIST.length&&first)notes.push("🎬 <b>小丑系列全部討伐完成！</b>米的那一幕，你們替她討回來了。");
       }
       save();CUR_B=null;VIEW="boss";render();

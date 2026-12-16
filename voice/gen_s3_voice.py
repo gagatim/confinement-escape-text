@@ -3,7 +3,7 @@
 # 輸出：voice/story/s3/{原句雜湊}.mp3，並重寫 js/story-s3-vox.js（有配音的雜湊清單）
 # 旁白 Kokoro-82M zm_yunxi；角色用 edge-tts。引號裡的台詞依 WHO 分配給角色，其餘是旁白；老國王的句子整句用老國王的聲音。
 # 改了台詞：重新匯出 s3_lines.json、更新 WHO（引號順序）後重跑；已經有的音檔會跳過。
-import asyncio, json, os, re, subprocess, sys, tempfile
+import asyncio, base64, json, os, re, subprocess, sys, tempfile
 import numpy as np, lameenc, edge_tts, imageio_ffmpeg
 from kokoro import KPipeline
 
@@ -89,6 +89,34 @@ def pcm_edge(text, who):
         raw = subprocess.run([FFMPEG, "-v", "error", "-i", p, "-f", "f32le", "-ac", "1", "-ar", str(RATE), "-"], capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32)
 
+# 米：Windows 內建 zh-TW 雅婷（需要裝有繁體中文語音的 Windows）
+WIN_PS = r"""
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.Runtime.WindowsRuntime
+$null=[Windows.Media.SpeechSynthesis.SpeechSynthesizer,Windows.Media.SpeechSynthesis,ContentType=WindowsRuntime]
+$null=[Windows.Storage.Streams.DataReader,Windows.Storage.Streams,ContentType=WindowsRuntime]
+$asTask=([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]
+function Wait-Op($op,$type){ $t=$asTask.MakeGenericMethod($type).Invoke($null,@($op)); $null=$t.Wait(30000); $t.Result }
+$sy=New-Object Windows.Media.SpeechSynthesis.SpeechSynthesizer
+$sy.Voice=[Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices | Where-Object { $_.DisplayName -like '*Yating*' } | Select-Object -First 1
+if(-not $sy.Voice){ throw 'no Yating voice' }
+$text=[IO.File]::ReadAllText($env:TTS_IN,[Text.Encoding]::UTF8)
+$st=Wait-Op ($sy.SynthesizeTextToStreamAsync($text)) ([Windows.Media.SpeechSynthesis.SpeechSynthesisStream])
+$rd=[Windows.Storage.Streams.DataReader]::new($st.GetInputStreamAt(0))
+$n=Wait-Op ($rd.LoadAsync([uint32]$st.Size)) ([uint32])
+$buf=New-Object byte[] $n; $rd.ReadBytes($buf)
+[IO.File]::WriteAllBytes($env:TTS_OUT,$buf)
+"""
+
+def pcm_win(text):
+    with tempfile.TemporaryDirectory() as d:
+        i, o = os.path.join(d, "a.txt"), os.path.join(d, "a.wav")
+        open(i, "w", encoding="utf-8").write(text)
+        enc = base64.b64encode(WIN_PS.encode("utf-16-le")).decode()
+        subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-EncodedCommand", enc], env=dict(os.environ, TTS_IN=i, TTS_OUT=o), capture_output=True, check=True, timeout=60)
+        raw = subprocess.run([FFMPEG, "-v", "error", "-i", o, "-f", "f32le", "-ac", "1", "-ar", str(RATE), "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32)
+
 def mp3(a):
     pcm = (np.clip(a, -1, 1) * 32767).astype(np.int16).tobytes()
     e = lameenc.Encoder(); e.set_bit_rate(48); e.set_in_sample_rate(RATE); e.set_channels(1); e.set_quality(2)
@@ -132,7 +160,7 @@ def main():
             parts = []
             for who, s in segs:
                 for piece in ([x for x in s.split("\n") if speakable(x)]):
-                    parts.append(pcm_kokoro(pipe, piece) if who == "N" else pcm_kokoro(pipe2, piece, "zm_016", 1.0) if who == "m" else pcm_edge(piece, who)); parts.append(gap)
+                    parts.append(pcm_kokoro(pipe, piece) if who == "N" else pcm_kokoro(pipe2, piece, "zm_016", 1.0) if who == "m" else pcm_win(piece) if who == "M" else pcm_edge(piece, who)); parts.append(gap)
             open(path, "wb").write(mp3(np.concatenate(parts[:-1]))); done.append(k)
         except Exception as e:
             fail.append((i, str(e)[:80])); print("FAIL", i, e, flush=True)

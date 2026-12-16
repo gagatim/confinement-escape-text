@@ -18,6 +18,6 @@
 
 第三季劇情配音：voice/story/s3/
 - 旁白    Kokoro-82M zm_yunxi（語速 0.85，Apache-2.0）
-- 角色    微軟 edge-tts：阿燼 雲希、晴 曉伊、米 zh-TW 曉雨、安 雲揚、老國王與魔王 雲健、小丑皇 雲夏。授權為灰色地帶，正式公開前建議改用 Azure 官方語音服務或自行授權的配音。
+- 角色    微軟 edge-tts：阿燼 雲希、晴 曉伊、米 Windows 內建 zh-TW 雅婷（放進公開遊戲的授權不明確）、安 雲揚、老國王與魔王 雲健、小丑皇 雲夏。授權為灰色地帶，正式公開前建議改用 Azure 官方語音服務或自行授權的配音。
 - 小道消息  旁白 zh-CN 曉曉、女路人 zh-TW 曉臻、小孩 曉臻（升調）、男路人 Kokoro-82M-v1.1-zh zm_016（Apache-2.0）；阿燼、晴、米、安同上
 - 產生工具  voice/gen_s3_voice.py（台詞 voice/s3_lines.json、voice/s3_gossip.json）

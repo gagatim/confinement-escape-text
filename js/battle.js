@@ -265,7 +265,7 @@ function atkFx(B,a,t,crit){
   requestAnimationFrame(()=>{
     const ea=document.getElementById("u"+a.uid),et=document.getElementById("u"+t.uid),L=$("#fx");
     if(!ea||!et||!L)return;
-    const k=B.fast?.45:1,ra=ea.getBoundingClientRect(),rt=et.getBoundingClientRect();
+    const k=B.slow?2:B.fast?.45:1,ra=ea.getBoundingClientRect(),rt=et.getBoundingClientRect();
     const ax=ra.left+ra.width/2,ay=ra.top+ra.height/2,tx=rt.left+rt.width/2,ty=rt.top+rt.height*.45;
     const cls=clsOf(a)||"",col=crit?"#ffd23f":(VFX_COL[cls]||"#ff6b6b"),big=crit?1.5:1;
     // 出手前衝
@@ -299,7 +299,7 @@ function castFx(B,u){
   if(VIEW!=="battle"||document.body.classList.contains("nobfx"))return;
   requestAnimationFrame(()=>{
     const e=document.getElementById("u"+u.uid),L=$("#fx");if(!e||!L)return;
-    const k=B.fast?.45:1;
+    const k=B.slow?2:B.fast?.45:1;
     e.style.setProperty("--col",VFX_COL[clsOf(u)]||"#c9a0ff");e.style.setProperty("--lt",.6*k+"s");
     e.classList.remove("casting");void e.offsetWidth;e.classList.add("casting");setTimeout(()=>e.classList.remove("casting"),640*k);
     const d=document.createElement("div");d.className="vdim";d.style.animationDuration=.6*k+"s";L.appendChild(d);setTimeout(()=>d.remove(),680*k);
@@ -364,7 +364,7 @@ function aiChoose(B,u){
 function startBattle(cfg){
   const B={title:cfg.title,units:[],log:[],round:0,ctrl:cfg.ctrl||{A:"human",B:"ai"},items:cfg.items||null,
     wall:{},flags:{},auto:false,fast:false,wait:null,done:false,over:null,cfg,labels:cfg.labels||{A:"我方",B:"敵方"},
-    online:cfg.online||null,rseq:0,mySide:cfg.mySide||"A",coop:!!cfg.coop,t2:!!cfg.t2,mySeat:"0",wave:1};
+    online:cfg.online||null,slow:!!cfg.slow,rseq:0,mySide:cfg.mySide||"A",coop:!!cfg.coop,t2:!!cfg.t2,mySeat:"0",wave:1};
   B.units=cfg.A.map(o=>mkUnit({...o,side:"A"})).concat(cfg.B.map(o=>mkUnit({...o,side:"B"})));
   B.units.forEach(u=>{if(FRENZY_IDS.includes(u.id)&&B.units.filter(x=>x.side!==u.side).length>=5){u.flags.frenzy=1;blog(B,`🔥 ${nm(u)} 面對五人的隊伍，進入了激動模式！`,"bad");}});
   CUR_B=B;BATTLE_HOME=cfg.home||"arena";VIEW="battle";
@@ -425,7 +425,7 @@ async function battleLoopInner(B){
       if(B.aborted)return;
       render();
       if(checkEnd(B))break;
-      await sleep(B.fast?120:450);
+      await sleep(B.slow?900:B.fast?120:450);
     }
     if(B.round>(B.cfg.maxRound||60)){
       const pvp=!B.cfg.coop&&["human","remote"].includes(B.ctrl.A)&&["human","remote"].includes(B.ctrl.B); // 真人對真人（雙人對決、養成賽、網路對決）
@@ -480,7 +480,7 @@ async function takeTurn(B,u){
     if(checkEnd(B)||!u.alive||!u.flags.extraPending)break;
     u.flags.extraPending=0;u.flags.extraUsed=1;
     blog(B,`🗡 ${nm(u)} 無聲離場，再行動一次！`,"big");
-    await sleep(B.fast?120:400);
+    await sleep(B.slow?800:B.fast?120:400);
   }
   endTurn(u);
 }
@@ -764,7 +764,7 @@ function viewBattle(){
   const me=B.mySide||"A",op=me==="A"?"B":"A";
   const ctl=B.over?"":`<div class="bctl">
     ${B.ctrl.A==="human"&&B.ctrl.B!=="human"?`<button data-kb="auto" onclick="act('auto')" class="${B.auto?"ok":""}">${B.auto?"自動中":"自動"}</button>`:""}
-    ${B.guest?"":`<button data-kb="fast" onclick="CUR_B.fast=!CUR_B.fast;render()" class="${B.fast?"ok":""}">${B.fast?"⏩ 快速":"▶ 正常"}</button>`}
+    ${B.guest?"":B.slow?`<button disabled>🐢 0.5 倍速（鎖定）</button>`:`<button data-kb="fast" onclick="CUR_B.fast=!CUR_B.fast;render()" class="${B.fast?"ok":""}">${B.fast?"⏩ 快速":"▶ 正常"}</button>`}
     </div>`;
   return `<div class="btop"><div class="ttl">${B.title}　<span class="dim small">第 ${B.round} 回合</span></div></div>${orderBarHtml(B)}
     <div class="side B ${B.units.filter(u=>u.side===op).length>3?"big":""}">${B.units.filter(u=>u.side===op).map(u=>unitCard(B,u)).join("")}</div>

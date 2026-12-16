@@ -21,6 +21,24 @@ VOICES = {
   "J": ("zh-CN-YunxiaNeural", "-6%", "+0Hz"),
   "B": ("zh-CN-YunjianNeural", "-6%", "+0Hz"),
 }
+# 小道消息（voice/s3_gossip.json）：旁白與路人用主線沒用過的聲音，阿燼、晴、米、安同主線
+#   n 旁白（曉曉）、f 女路人（曉臻）、c 小孩／小東西（曉臻升調）、m 男路人（Kokoro zm_yunxia）
+VOICES.update({
+  "n": ("zh-CN-XiaoxiaoNeural", "-6%", "+0Hz"),
+  "f": ("zh-TW-HsiaoChenNeural", "-4%", "+0Hz"),
+  "c": ("zh-TW-HsiaoChenNeural", "+2%", "+40Hz"),
+})
+GWHO = {  # 小道消息的引號編號；沒列到的＝旁白唸（招牌、紙條上的字、被提到的詞）
+ "A": "13 16 37 39 44 60 72 90 102 120 141 165 166 187 215 232 233 235 239 258 260 261 281 284 286 290 298 308 310 335 336 338 341 345 346",
+ "Q": "12 19 27 57 62 68 69 70 71 74 78 95 105 116 117 118 127 131 132 136 140 142 143 151 161 162 163 164 171 178 188 189 190 191 192 193 194 200 211 213 214 218 220 231 234 243 253 255 256 257 259 264 268 270 271 272 273 279 280 282 283 285 287 288 289 291 294 303 306 321 337 339 344 347 348",
+ "M": "14 15 17 18 34 35 36 38 55 56 58 59 73 85 93 94 96 97 119 121 122 144 145 156 169 174 186 208 209 210 212",
+ "Y": "307 309 315 316 317 318 340 342 343",
+ "m": "0 2 4 5 6 7 20 21 22 28 29 30 41 42 43 45 46 47 51 52 53 54 61 63 79 80 81 82 83 84 86 87 98 99 100 101 103 104 106 112 113 114 115 133 134 135 137 149 150 152 153 154 155 157 158 159 160 172 173 175 176 177 179 180 182 184 198 199 201 202 203 204 205 206 207 216 217 219 221 222 223 224 225 226 227 228 229 230 241 242 244 245 246 247 248 249 250 251 252 254 262 263 265 274 275 276 277 278 296 297 299 300 301 302 304 305 319 320 322 323 324 325 326 327 328 329 330 331 332 333 334",
+ "f": "1 3 8 9 23 24 25 26 48 49 50 64 65 66 67 107 108 109 110 111 138 139 181 183 185 195 196 197",
+ "c": "11 75 76 77 88 89 91 92 123 124 125 126 128 129 130 146 147 148 167 168 170 236 237 238 240 266 267 269 292 293 295",
+}
+GSPK = {int(n): k for k, v in GWHO.items() for n in v.split()}
+
 # 引號編號（不含老國王的句子，依 s3_lines.json 順序）→ 角色
 WHO = {
  "A": "5 31 36 37 45 46 50 77 86 100 122 138 139 160 173 174 178 181 203 204",
@@ -49,8 +67,8 @@ def clean(x):
 
 def speakable(t): return re.search(r"[一-鿿A-Za-z0-9]", t)
 
-def pcm_kokoro(pipe, text):
-    aud = [a.numpy() if hasattr(a, "numpy") else np.array(a) for _, _, a in pipe(text, voice="zm_yunxi", speed=0.85)]
+def pcm_kokoro(pipe, text, voice="zm_yunxi", speed=0.85):
+    aud = [a.numpy() if hasattr(a, "numpy") else np.array(a) for _, _, a in pipe(text, voice=voice, speed=speed)]
     return np.concatenate(aud).astype(np.float32) if aud else np.zeros(0, np.float32)
 
 async def edge_save(text, who, path):
@@ -77,9 +95,17 @@ def mp3(a):
     return e.encode(pcm) + e.flush()
 
 def segments(lines):
-    n = 0
+    n = g = 0
     for o in lines:
         t = clean(o["l"])
+        if o["kind"] == "gossip":
+            segs, last = [], 0
+            for m in re.finditer("「([^」]*)」", t):
+                who = GSPK.get(g); g += 1
+                if not who: continue
+                segs.append(("n", t[last:m.start()])); segs.append((who, m.group(1))); last = m.end()
+            segs.append(("n", t[last:]))
+            yield o, [(w, s.strip()) for w, s in segs if speakable(s)]; continue
         if o["kind"] == "king":
             yield o, [("K", t.replace("「", "").replace("」", ""))]; continue
         segs, last = [], 0
@@ -93,6 +119,7 @@ def segments(lines):
 def main():
     os.makedirs(OUT, exist_ok=True)
     lines = json.load(open(os.path.join(ROOT, "voice", "s3_lines.json"), encoding="utf-8"))
+    lines += json.load(open(os.path.join(ROOT, "voice", "s3_gossip.json"), encoding="utf-8"))
     pipe = KPipeline(lang_code="z", repo_id="hexgrad/Kokoro-82M")
     done, fail = [], []
     gap = np.zeros(int(RATE * .22), np.float32)
@@ -104,7 +131,7 @@ def main():
             parts = []
             for who, s in segs:
                 for piece in ([x for x in s.split("\n") if speakable(x)]):
-                    parts.append(pcm_kokoro(pipe, piece) if who == "N" else pcm_edge(piece, who)); parts.append(gap)
+                    parts.append(pcm_kokoro(pipe, piece) if who == "N" else pcm_kokoro(pipe, piece, "zm_yunxia", 0.9) if who == "m" else pcm_edge(piece, who)); parts.append(gap)
             open(path, "wb").write(mp3(np.concatenate(parts[:-1]))); done.append(k)
         except Exception as e:
             fail.append((i, str(e)[:80])); print("FAIL", i, e, flush=True)

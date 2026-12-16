@@ -40,7 +40,7 @@ SFX.atk=(cls,crit)=>{
   if(!f)return crit?SFX.crit():SFX.hit();
   f();if(crit)tone(900,.08,"square",.03);
 };
-function toggleMute(){SAVE.muted=!SAVE.muted;save();renderHeader();if(SAVE.muted)stopS3Voice();}
+function toggleMute(){SAVE.muted=!SAVE.muted;save();renderHeader();if(SAVE.muted&&S3V.phase==="voice"){stopS3Voice();s3VoiceDone();}}
 function toggleBtn3d(){const on=document.body.classList.toggle("btn3d");try{localStorage.setItem("jbts_btn3d",on?"1":"0");}catch(e){}} // 立體按鈕：記在這台裝置（不進存檔），預設關
 try{if(localStorage.getItem("jbts_btn3d")==="1")document.body.classList.add("btn3d");}catch(e){}
 function toggleBtnGlass(){const on=document.body.classList.toggle("btnglass");try{localStorage.setItem("jbts_btnglass",on?"1":"0");}catch(e){}} // 半透明按鈕：記在這台裝置（不進存檔），預設關；可和立體按鈕同時開

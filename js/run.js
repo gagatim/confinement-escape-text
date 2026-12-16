@@ -695,34 +695,97 @@ function playVoiceList(q,force,hint,onDone){
   };
   next();
 }
-/* ===== 第三季劇情配音（voice/story/s3/，清單在 story-s3-vox.js）=====
-   依場景裡的句子自動依序播放，有配音的才唸；不鎖按鈕。換場景、離開遠征畫面、進戰鬥、播影片或關音效時停止。 */
+/* ===== 第三季劇情配音＋短片（voice/story/s3/，清單在 story-s3-vox.js）=====
+   依場景裡的句子依序播放，有配音的才唸。第一次看到這一幕：配音唸完才能播短片，短片看完才能按按鈕（看過記在 SAVE.lore，之後不鎖）。
+   音效關閉時沒有配音，短片一樣要看完。換場景、離開遠征畫面、進戰鬥時停止。檔案壞掉或載入不了會自動略過，不會卡死。 */
 function s3VoxKey(t){let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h.toString(16).padStart(8,"0");}
-let S3V={scene:null,audio:null,id:0};
+let S3V={scene:null,audio:null,id:0,phase:"done",lock:false,blocked:false,q:[],key:"",seen:{}};
 function stopS3Voice(){S3V.id++;if(S3V.audio){try{S3V.audio.pause();}catch(e){}S3V.audio=null;}}
 function startS3Voice(){
   const sc=RUN&&RUN.scene,C=RUN&&CHAPTERS[RUN.ch];
-  if(VIEW!=="run"||!sc||!C||!C.s3||SAVE.muted||typeof S3_VOX==="undefined"){stopS3Voice();S3V.scene=null;return;}
-  if(S3V.scene===sc)return; // 同一個場景只播一次
-  stopS3Voice();S3V.scene=sc;
-  const q=(sc.lines||[]).concat((sc.npc&&sc.npc.lines)||[]).filter(t=>typeof t==="string").map(s3VoxKey).filter(k=>S3_VOX.has(k));
-  const my=S3V.id;
-  const next=()=>{
-    if(S3V.id!==my)return;
-    if(SAVE.muted)return stopS3Voice();
-    const f=q.shift();if(!f){S3V.audio=null;return;}
-    let adv=false;const go=()=>{if(adv)return;adv=true;setTimeout(next,450);};
-    try{
-      const a=new Audio(`voice/story/s3/${f}.mp3`);S3V.audio=a;a.volume=.95;
-      a.addEventListener("ended",go);a.addEventListener("error",go);
-      const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(S3V.id===my)S3V.audio=null;}); // 瀏覽器擋下自動播放：這一幕就不唸
-    }catch(e){}
-  };
-  next();
+  if(VIEW!=="run"||!sc||!C||!C.s3){stopS3Voice();S3V.scene=null;S3V.lock=false;return;}
+  if(S3V.scene!==sc){ // 新場景
+    stopS3Voice();S3V.scene=sc;S3V.blocked=false;
+    const q=(SAVE.muted||typeof S3_VOX==="undefined")?[]:(sc.lines||[]).concat((sc.npc&&sc.npc.lines)||[]).filter(t=>typeof t==="string").map(s3VoxKey).filter(k=>S3_VOX.has(k));
+    const vids=sc.video||[];
+    S3V.q=q;S3V.key="s3v"+s3VoxKey(q.join()+"|"+vids.join());S3V.seen={};
+    S3V.lock=!!(q.length||vids.length)&&!(SAVE.lore&&SAVE.lore[S3V.key]);
+    S3V.phase=q.length?"voice":vids.length?"video":"done";
+    s3Apply();
+    if(S3V.phase==="voice")s3Next(S3V.id);else if(S3V.phase==="video")s3PlayVideo();else s3Finish();
+  }else s3Apply(); // 同一個場景重畫：按鈕和影片是新的，要重新鎖
 }
-document.addEventListener("play",e=>{if(e.target&&e.target.tagName==="VIDEO")stopS3Voice();},true); // 看影片時不要兩邊一起出聲
+function s3Next(my){
+  if(S3V.id!==my)return;
+  const f=S3V.q[0];
+  if(!f){S3V.audio=null;return s3VoiceDone();}
+  let adv=false,tm=0;
+  const go=()=>{if(adv||S3V.id!==my)return;adv=true;clearTimeout(tm);S3V.q.shift();setTimeout(()=>s3Next(my),450);};
+  try{
+    const a=new Audio(`voice/story/s3/${f}.mp3`);S3V.audio=a;a.volume=.95;
+    a.addEventListener("ended",go);a.addEventListener("error",go);
+    a.addEventListener("loadedmetadata",()=>{clearTimeout(tm);tm=setTimeout(go,(a.duration||60)*1000+8000);});
+    tm=setTimeout(go,30000);
+    const pr=a.play();if(pr&&pr.catch)pr.catch(err=>{if(S3V.id!==my)return;
+      if(err&&err.name==="NotAllowedError"){clearTimeout(tm);adv=true;S3V.audio=null;S3V.blocked=true;s3Apply();}else go();}); // 瀏覽器擋住自動播放：給一顆播放鈕
+  }catch(e){go();}
+}
+function s3Resume(){S3V.blocked=false;s3Apply();s3Next(S3V.id);}
+function s3VoiceDone(){
+  const sc=S3V.scene;S3V.phase=(sc&&sc.video&&sc.video.length)?"video":"done";
+  s3Apply();
+  if(S3V.phase==="video")s3PlayVideo();else s3Finish();
+}
+function s3PlayVideo(){
+  const v=[...document.querySelectorAll("#view .scene .svids video")].find(x=>!S3V.seen[x.getAttribute("src")]);
+  if(!v)return;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{}); // 自動播放被擋：玩家自己按播放
+}
+function s3VideoSeen(src){
+  const sc=S3V.scene;if(!sc||S3V.phase!=="video")return;
+  S3V.seen[src]=1;
+  if((sc.video||[]).every(x=>S3V.seen[x])){S3V.phase="done";s3Finish();}else s3PlayVideo();
+}
+function s3Finish(){
+  if(S3V.lock){S3V.lock=false;SAVE.lore=SAVE.lore||{};SAVE.lore[S3V.key]=1;save();}
+  s3Apply();
+}
+function s3Apply(){ // 依目前進度鎖／解鎖畫面
+  if(VIEW!=="run")return;
+  const box=document.querySelector("#view .scene");if(!box)return;
+  const lock=S3V.lock&&S3V.phase!=="done";
+  box.querySelectorAll(".svids video").forEach(v=>{
+    const wait=lock&&S3V.phase==="voice";
+    v.controls=!wait;v.style.opacity=wait?".35":"";v.style.pointerEvents=wait?"none":"";
+    if(v.dataset.s3)return;v.dataset.s3="1";
+    const src=v.getAttribute("src");let max=0;
+    v.addEventListener("timeupdate",()=>{if(!v.seeking&&v.currentTime-max<1.5)max=Math.max(max,v.currentTime);});
+    v.addEventListener("seeking",()=>{if(S3V.lock&&!S3V.seen[src]&&v.currentTime>max+.5)v.currentTime=max;}); // 第一次看不能快轉
+    v.addEventListener("ratechange",()=>{if(S3V.lock&&v.playbackRate>1)v.playbackRate=1;});
+    v.addEventListener("ended",()=>s3VideoSeen(src));
+    v.addEventListener("error",()=>s3VideoSeen(src));
+  });
+  const old=document.getElementById("npcHint");if(old&&S3V.scene===(RUN&&RUN.scene))old.remove(); // 重畫時版面自帶的提示，改用下面這一條
+  let h=document.getElementById("s3Hint");
+  const opts=box.querySelector(".opts");
+  if(!lock){
+    if(h)h.remove();
+    if(opts&&S3V.scene===(RUN&&RUN.scene))opts.querySelectorAll("button").forEach(b=>{b.disabled=false;});
+    return;
+  }
+  if(!opts)return;
+  opts.querySelectorAll("button").forEach(b=>{b.disabled=true;});
+  if(!h){opts.insertAdjacentHTML("beforebegin",'<div id="s3Hint" class="dim small" style="margin-top:8px"></div>');h=document.getElementById("s3Hint");}
+  h.innerHTML=S3V.blocked?'<button class="pri" onclick="s3Resume()">▶ 播放故事</button>'
+    :S3V.phase==="voice"?((box.querySelector(".svids video"))?"🔊 故事播放中……唸完才會播短片，請先聽完":"🔊 故事播放中……請先聽完")
+    :"🎬 請看完短片才能繼續";
+}
+document.addEventListener("play",e=>{ // 第一次：配音沒唸完不能播影片；之後：看影片時停掉配音，不要兩邊一起出聲
+  if(!e.target||e.target.tagName!=="VIDEO")return;
+  if(S3V.lock&&S3V.phase==="voice"){e.target.pause();return;}
+  stopS3Voice();
+},true);
 let NPCV={scene:null,audio:null,done:true,q:[]};
-function npcVoiceLocked(){return !!RUN&&!!RUN.scene&&((NPCV.scene===RUN.scene&&!NPCV.done)||(ENDV.lock&&ENDV.scene===RUN.scene));}
+function npcVoiceLocked(){return !!RUN&&!!RUN.scene&&((NPCV.scene===RUN.scene&&!NPCV.done)||(ENDV.lock&&ENDV.scene===RUN.scene)||(S3V.lock&&S3V.scene===RUN.scene));}
 function stopNpcVoice(){if(NPCV.audio){try{NPCV.audio.pause();}catch(e){}NPCV.audio=null;}NPCV.done=true;}
 function npcVoiceUnlock(){
   NPCV.done=true;NPCV.audio=null;
@@ -878,7 +941,7 @@ function seats(){
 /* ---- 結算 ---- */
 const effCh0=r=>{const c=CHAPTERS[r.ch];return c&&c.eq!=null?c.eq:r.ch;};
 function endRun(escaped,lines=[]){
-  stopNpcVoice();stopEndVoice();
+  stopNpcVoice();stopEndVoice();stopS3Voice();
   const r=RUN;r.active=false;r.escaped=escaped;SAVE.run=null;SAVE.runCk=null;
   glog("🏁RUN",`${CHAPTERS[r.ch].name}（${diffName(r.diff)}）結束：${escaped?"逃出":"失敗"}，到達 ${r.fi}`);
   const reached=r.fi,C=CHAPTERS[r.ch],abyss=r.ch===ABYSS,P=SAVE.prog;

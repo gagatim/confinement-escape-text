@@ -56,14 +56,41 @@ function viewStoryLore(){
   <details class="lorech"><summary><b>🕳 無盡深淵</b> <span class="small dim">${seen.a0?"1/1":"0/1"}</span></summary>
     ${seen.a0?`<div class="kingrow">${KING_TALK.abyss[0].map(p=>`<p>${p}</p>`).join("")}</div>`:`<div class="kingrow dim small">🔒 進入無盡深淵後解鎖</div>`}</details>${s3}`;
 }
+/* ---- 回顧的配音：按一次依序播這一段，再按一次停止；離開頁面、收合章節、關音效、播短片都會停 ---- */
+let RCV={audio:null,btn:null,timer:0};
+function s3RecapStop(){
+  clearInterval(RCV.timer);if(RCV.audio){try{RCV.audio.pause();}catch(e){}}
+  if(RCV.btn)RCV.btn.textContent="▶ 播放配音";
+  RCV={audio:null,btn:null,timer:0};
+}
+function s3RecapPlay(btn){
+  const same=RCV.btn===btn;s3RecapStop();if(same)return;
+  if(SAVE.muted){toast("音效已關閉，到 ⚙ 設定打開才能播放配音");return;}
+  document.querySelectorAll("#view video").forEach(v=>v.pause());
+  const q=btn.dataset.vox.split(",");btn.textContent="⏹ 停止";RCV.btn=btn;
+  const next=()=>{
+    if(RCV.btn!==btn)return;const f=q.shift();if(!f)return s3RecapStop();
+    const a=new Audio(`voice/story/s3/${f}.mp3`);RCV.audio=a;a.volume=.95;
+    let done=false;const go=()=>{if(done)return;done=true;setTimeout(()=>{if(RCV.audio===a)next();},450);};
+    a.addEventListener("ended",go);a.addEventListener("error",go);
+    const pr=a.play();if(pr&&pr.catch)pr.catch(go);
+  };
+  RCV.timer=setInterval(()=>{const d=btn.closest("details");if(!btn.isConnected||!d||!d.open||SAVE.muted)s3RecapStop();},300);
+  next();
+}
+document.addEventListener("play",e=>{if(e.target.tagName==="VIDEO"&&RCV.btn)s3RecapStop();},true);
 /* ---- 第三季回顧：展開那一章才放內容（短片不必一次全部載入） ---- */
 function s3Recap(el,k){
   const box=el.lastElementChild;if(!el.open||box.innerHTML||s3Done()<=k)return;
   const C=S3_CH[k],K=S3_FIRST_CH+k;
-  const row=(label,lines,vids)=>(lines&&lines.length)||(vids&&vids.length)?`<div class="kingrow"><div class="small dim">${label}</div>${vids&&vids.length?sceneVideos(vids):""}${(lines||[]).filter(Boolean).map(p=>`<p>${p}</p>`).join("")}</div>`:"";
+  const row=(label,lines,vids)=>{
+    if(!(lines&&lines.length)&&!(vids&&vids.length))return "";
+    const vox=(lines||[]).filter(t=>typeof t==="string").map(s3VoxKey).filter(x=>S3_VOX.has(x));
+    return `<div class="kingrow"><div class="small dim">${label}</div>${vox.length?`<button class="mini" data-vox="${vox.join()}" onclick="s3RecapPlay(this)">▶ 播放配音</button>`:""}${vids&&vids.length?sceneVideos(vids):""}${(lines||[]).filter(Boolean).map(p=>`<p>${p}</p>`).join("")}</div>`;
+  };
   const king=t=>row("👑 老國王",(KING_TALK[t]||{})[K]);
   const after={9:s3c25After,14:s3c30After}[k];
-  box.innerHTML=row("🚪 進入這一章",C.intro("一件物品"),s3Vids(C,...(C.vidIntro||["a"])))+king("intro")
+  box.innerHTML=row("🚪 進入這一章",C.intro(`${ITEMS.pill.icon}${ITEMS.pill.name}`),s3Vids(C,...(C.vidIntro||["a"])))+king("intro")
     +Object.values(C.midStory||{}).map((S,i)=>row(`📖 ${S.name||"途中"}`,S.lines,i?[]:s3Vids(C,"b"))).join("")
     +king("boss")
     +row("⚔️ 魔王之前",C.bossLines.concat(C.bossIntro),k===12?s3Vids(C,"d"):[])

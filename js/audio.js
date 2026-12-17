@@ -111,7 +111,7 @@ document.addEventListener("click",()=>{if(AC&&AC.state!=="running")AC.resume().c
 // 劇情配音、短片播放時暫停背景音樂，播完接回原本的位置
 let BGM_DUCK=false,BGM_TALK_AT=0;
 function isTalking(){
-  const au=[typeof S3V!=="undefined"&&S3V.audio,typeof ENDV!=="undefined"&&ENDV.audio,typeof NPCV!=="undefined"&&NPCV.audio,typeof BOSS_VOICE!=="undefined"&&BOSS_VOICE];
+  const au=[typeof S3V!=="undefined"&&S3V.audio,typeof ENDV!=="undefined"&&ENDV.audio,typeof NPCV!=="undefined"&&NPCV.audio,typeof BOSS_VOICE!=="undefined"&&BOSS_VOICE,typeof RCV!=="undefined"&&RCV.audio];
   return au.some(a=>a&&!a.paused&&!a.ended)||[...document.querySelectorAll("video")].some(v=>!v.paused&&!v.ended&&!v.muted);
 }
 setInterval(()=>{

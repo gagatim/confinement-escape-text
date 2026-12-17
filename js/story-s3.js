@@ -687,7 +687,7 @@ Object.assign(S3_CH[11],{
 /* ---------- 第 28 章：長子的腳步（王城篇 3/5） ---------- */
 // 零號（國王長子，名字叫「安」）以劇情同伴加入：這一章開場前，隊上只叫他「零號」；結局他說出自己的名字。
 Object.assign(CARDS,{
-  yeh:{name:"零號",r:"SSR",story:true,gachaCh:9999,hp:44,atk:7,def:3,spd:3,dr:2,
+  yeh:{name:"零號",r:"SSR",story:true,gachaCh:9999,hp:39,atk:7,def:3,spd:3,dr:2,
     skill:{name:"探路",cd:3,t:"none",kind:"buff",desc:"全體隊友防禦+2（2回合）。",
       use(B,u){blog(B,`${nm(u)} 走在最前面，替後面的人踩出一條路。`);mates(B,u).forEach(m=>buff(B,m,"def",2,2));}},
     passive:{name:"第一個進去的人",desc:"受到的傷害-2。"}}

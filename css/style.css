@@ -605,3 +605,6 @@ footer.credit a{color:var(--gold)}
 .fcmp{flex:1;min-width:0;background:var(--panel2);border-radius:8px;padding:6px 8px}
 .fchgs{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:6px}
 .mvrow{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:6px 0;cursor:pointer}
+/* 設定視窗的收合分類 */
+.setg{border-top:1px solid rgba(255,255,255,.12);padding:10px 0 2px}
+.setg summary{cursor:pointer;font-weight:700}

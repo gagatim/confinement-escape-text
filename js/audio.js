@@ -52,21 +52,25 @@ try{if(localStorage.getItem("jbts_noord"))document.body.classList.add("noord");}
 function toggleSx(){const off=document.body.classList.toggle("nosx");try{localStorage.setItem("jbts_nosx",off?"1":"");}catch(e){}try{render();}catch(e){}} // 戰鬥結束時的「結算統計與 MVP」：記在這台裝置，預設開；純顯示
 try{if(localStorage.getItem("jbts_nosx"))document.body.classList.add("nosx");}catch(e){}
 function toggleCd(){SAVE.showCd=SAVE.showCd===false;save();render();} // 技能冷卻數字的顯示開關（預設開）
-// 右上角 ⚙ 的設定視窗：背景音樂、音效、技能冷卻數字、戰鬥特效、行動順序列、結算統計等開關，加上玩法導引；切換後視窗重開，狀態馬上更新
+// 右上角 ⚙ 的設定視窗：聲音常駐，戰鬥畫面與按鈕外觀預設收合；切換後視窗重開，狀態馬上更新
+const SET_OPEN={}; // 哪些分類目前展開（重開視窗時維持）
 function openSettings(){
   const row=(ic,name,on,fn)=>`<div class="row" style="align-items:center;margin:8px 0"><span style="flex:1">${ic} ${name}</span><button class="mini ${on?"ok":""}" style="min-width:64px" onclick="${fn};openSettings()">${on?"開":"關"}</button></div>`;
+  const group=(k,name,rows)=>`<details class="setg" ${SET_OPEN[k]?"open":""} ontoggle="SET_OPEN.${k}=this.open"><summary>${name}</summary>${rows}</details>`;
   openModal(`<h3>⚙ 設定</h3>
     ${row("🎵","背景音樂",SAVE.bgm!==false,"toggleBgm()")}
     <div class="row" style="align-items:center;margin:8px 0"><span>🔉 音樂音量</span><input type="range" min="0" max="100" step="5" value="${BGM_VOL}" oninput="setBgmVol(this.value)" style="flex:1;min-width:0;margin:0 8px"><span id="bgmVolNum" style="min-width:44px;text-align:right">${BGM_VOL}%</span></div>
     ${row("🔊","音效",!SAVE.muted,"toggleMute()")}
-    ${row("✦","技能冷卻數字（戰鬥中角色左上角）",SAVE.showCd!==false,"toggleCd()")}
-    ${row("💥","戰鬥特效（攻擊、技能、畫面震動；只記在這台裝置）",!document.body.classList.contains("nobfx"),"toggleBfx()")}
-    ${row("🔢","行動順序列（戰鬥畫面上方；只記在這台裝置）",!document.body.classList.contains("noord"),"toggleOrd()")}
-    ${row("📊","結算統計與 MVP（戰鬥結束時；只記在這台裝置）",!document.body.classList.contains("nosx"),"toggleSx()")}
-    ${row("🔘","立體按鈕（只記在這台裝置）",document.body.classList.contains("btn3d"),"toggleBtn3d()")}
-    ${row("🫧","半透明按鈕（只記在這台裝置）",document.body.classList.contains("btnglass"),"toggleBtnGlass()")}
-    <div class="row" style="align-items:center;margin:8px 0"><span style="flex:1">❓ 玩法導引</span><button class="mini" onclick="closeModal();openGuide(0)">開啟</button></div>
-    <div class="row" style="margin-top:12px"><button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
+    ${group("battle","戰鬥畫面",
+      row("✦","冷卻數字",SAVE.showCd!==false,"toggleCd()")
+      +row("💥","攻擊特效",!document.body.classList.contains("nobfx"),"toggleBfx()")
+      +row("🔢","行動順序",!document.body.classList.contains("noord"),"toggleOrd()")
+      +row("📊","結算統計",!document.body.classList.contains("nosx"),"toggleSx()"))}
+    ${group("btn","按鈕外觀",
+      row("🔘","立體按鈕",document.body.classList.contains("btn3d"),"toggleBtn3d()")
+      +row("🫧","半透明按鈕",document.body.classList.contains("btnglass"),"toggleBtnGlass()"))}
+    <p class="dim small" style="margin:10px 0 0">音量、特效與外觀只記在這台裝置。</p>
+    <div class="row" style="margin-top:12px"><button onclick="closeModal();openGuide(0)">❓ 玩法導引</button><button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
 }
 
 /* ===================== BGM ===================== */

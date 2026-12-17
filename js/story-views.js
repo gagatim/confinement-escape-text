@@ -100,6 +100,7 @@ function s3Recap(el,k){
     +(after?after(true).map(s=>row(s.title,s.lines,s.vid?s3Vids(C,...s.vid):[])).join("")
       :row("🏁 通關之後",[C.escape],s3Vids(C,"c",...(k===12?[]:["d"]))))
     +king("end")
+    +(C.gossip&&C.gossip.length?scenePics([{src:gossipPic(k)}]):"")
     +(C.gossip||[]).map(g=>row(`💬 ${g.title}`,g.lines)).join("");
 }
 

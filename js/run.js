@@ -330,7 +330,7 @@ function runEvent(ch,pre){
     const pool=CH().gossip||[];if(!pool.length)return S("💬 空房間",["這裡很安靜，什麼也沒有。"],cont());
     RUN.gossipSeen=RUN.gossipSeen||[];let idx=pool.map((_,i)=>i).filter(i=>!RUN.gossipSeen.includes(i));if(!idx.length){RUN.gossipSeen=[];idx=pool.map((_,i)=>i);}
     const gi=pick(idx);RUN.gossipSeen.push(gi);
-    setScene(where,`💬 ${pool[gi].title}`,pool[gi].lines,cont());return render();}
+    setScene(where,`💬 ${pool[gi].title}`,pool[gi].lines,cont());if(CH().s3)RUN.scene.pics=[{src:gossipPic(CH().s3k)}];return render();}
   case "helipad":return helipad(L);
   case "ashen":return ashenCamp(ch,L);
   case "qing":return qingCamp(ch,L);
@@ -1118,6 +1118,7 @@ function viewFattyStory(){
 function sceneVideos(list){
   return `<div class="svids">${list.map(src=>`<video src="${src}" controls playsinline preload="metadata" ${SAVE.muted?"muted":""} style="width:100%;max-width:640px;border-radius:12px;display:block;margin:10px 0;background:#000" onerror="this.remove()"></video>`).join("")}</div>`;
 }
+const gossipPic=k=>`images/gossip/${16+k}.webp`; // 第三季小道消息插圖，一章一張
 function scenePics(list){
   return `<div class="spics">${list.map(p=>`<figure style="margin:10px 0"><img src="${p.src}" alt="" style="width:100%;max-width:520px;border-radius:12px;display:block" onerror="this.parentNode.remove()">${p.cap?`<figcaption class="dim small" style="margin-top:4px">${p.cap}</figcaption>`:""}</figure>`).join("")}</div>`;
 }

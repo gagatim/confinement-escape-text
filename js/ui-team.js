@@ -2,11 +2,28 @@
 /* ===================== TEAM ===================== */
 let SHOW_LOCKED=false;
 function sortedIds(){return Object.keys(CARDS).filter(id=>(!CARDS[id].story&&!CARDS[id].off)||SAVE.owned[id]).sort((a,b)=>R_ORDER[CARDS[a].r]-R_ORDER[CARDS[b].r]||a.localeCompare(b));}
-function cardTile(id,onclick,extraCls=""){
+// 角色戰力：目前素質（含等級、星數、裝備）用裝備強度同一套權重加總；不含技能效果
+function charPower(id){const o=SAVE.owned[id];if(!o)return 0;const s=fitStats(id,o.eq);let p=0;for(const k in s)p+=(POWER_W[k]||0)*s[k];return Math.round(p);}
+// 收藏排序：戰力／稀有度／等級，記在這台裝置
+const TEAM_SORTS={power:"戰力",rarity:"稀有度",lv:"等級"};
+let TEAM_SORT="power";
+try{const v=localStorage.getItem("jbts_tsort");if(TEAM_SORTS[v])TEAM_SORT=v;}catch(e){}
+function setTeamSort(k){TEAM_SORT=k;try{localStorage.setItem("jbts_tsort",k);}catch(e){}SFX.click();render();}
+function teamSorted(ids){
+  const P={};ids.forEach(id=>P[id]=charPower(id));
+  return ids.sort((a,b)=>{
+    const own=!!SAVE.owned[b]-!!SAVE.owned[a];if(own)return own; // 未獲得的排最後
+    const r=R_ORDER[CARDS[a].r]-R_ORDER[CARDS[b].r],p=P[b]-P[a];
+    if(TEAM_SORT==="rarity")return r||p||a.localeCompare(b);
+    if(TEAM_SORT==="lv")return (SAVE.owned[a]?lvOf(b)-lvOf(a):0)||p||r||a.localeCompare(b);
+    return p||r||a.localeCompare(b);
+  });
+}
+function cardTile(id,onclick,extraCls="",pow=false){
   const c=CARDS[id],o=SAVE.owned[id];
   return `<div class="ccard ${c.r} ${o?"":"locked"} ${o&&o.br?brTier(o.br):""} ${SAVE.team.includes(id)?"inteam":""} ${extraCls}" onclick="${onclick}">
     <div class="av">${avatar(id)}</div><div class="nm">${c.name}</div>
-    <div class="stars ${o&&o.stars>=5?"max":""}">${o?starStr(o.stars,o.br):"未獲得"}</div>${o&&canBreak(id)?`<div class="small" style="color:var(--gold)">✨可突破</div>`:""}<div class="small"><span class="r${c.r}">${c.r}</span>${o?` <b>Lv.${lvOf(id)}</b>`:""} ${clsTag(id)}</div></div>`;
+    <div class="stars ${o&&o.stars>=5?"max":""}">${o?starStr(o.stars,o.br):"未獲得"}</div>${o&&canBreak(id)?`<div class="small" style="color:var(--gold)">✨可突破</div>`:""}<div class="small"><span class="r${c.r}">${c.r}</span>${o?` <b>Lv.${lvOf(id)}</b>`:""} ${clsTag(id)}</div>${pow&&o?`<div class="small gpow">⚡${charPower(id)}</div>`:""}</div>`;
 }
 // 還沒解鎖 5 人出戰時，在「出戰隊伍」標題後面提示三個條件和目前進度；解鎖後就不再顯示
 function fiveTip(){
@@ -41,9 +58,9 @@ function clsFilter(cur,fn){
 }
 function setTeamCls(k){TEAM_CLS=k;render();}
 function viewTeam(){
-  const ids=sortedIds().filter(id=>(SHOW_LOCKED||SAVE.owned[id])&&(!TEAM_CLS||CARDS[id].cls===TEAM_CLS));
+  const ids=teamSorted(sortedIds().filter(id=>(SHOW_LOCKED||SAVE.owned[id])&&(!TEAM_CLS||CARDS[id].cls===TEAM_CLS)));
   return `<div class="row" style="align-items:baseline;gap:6px 14px"><h2 style="margin-right:0">出戰隊伍</h2>${fiveTip()}</div>
-  <div class="teamslots ${teamMax()>3?"five":""}">${Array.from({length:teamMax()},(_,i)=>i).map(i=>{const id=SAVE.team[i];return id?cardTile(id,`showCard('${id}')`):`<div class="slot">空位</div>`;}).join("")}</div>
+  <div class="teamslots ${teamMax()>3?"five":""}">${Array.from({length:teamMax()},(_,i)=>i).map(i=>{const id=SAVE.team[i];return id?cardTile(id,`showCard('${id}')`,"",true):`<div class="slot">空位</div>`;}).join("")}</div>
   <p class="dim small">點卡片查看技能、加入或移出隊伍。遠征與競技場都使用這支隊伍。不要的角色可以在卡片裡「遣散」換金條（R 🪙3／SR 🪙10／SSR 🪙30，每星計算），或用「合成」把 <b>5 張 N 白卡</b>換成 1 名 R、6★ 份的 R 換成 1 名 SR、6★ 份的 SR 換成 1 名 SSR，或用「熔煉」把 2 名同稀有度角色熔成 1 名同稀有度的其他角色（等級、星數、突破取較低的）。</p>
   ${storePanel()}
   ${shardPanel()}
@@ -59,7 +76,9 @@ function viewTeam(){
   <label class="small"><input type="checkbox" ${SHOW_LOCKED?"checked":""} onchange="SHOW_LOCKED=this.checked;render()"> 顯示未獲得</label></div>
   ${clsFilter(TEAM_CLS,"setTeamCls")}
   ${TEAM_CLS?`<p class="small dim" style="margin:0 0 8px">${CLASSES[TEAM_CLS].icon}${CLASSES[TEAM_CLS].name}：${CLASSES[TEAM_CLS].desc}</p>`:""}
-  <div class="cardgrid">${ids.map(id=>cardTile(id,`showCard('${id}')`)).join("")}</div>`;
+  <div class="filters sortbar"><span class="small dim" style="align-self:center">排序：</span>${Object.entries(TEAM_SORTS).map(([k,l])=>`<button class="${TEAM_SORT===k?"on":""}" onclick="setTeamSort('${k}')">${l}</button>`).join("")}</div>
+  <p class="small dim" style="margin:0 0 8px">⚡戰力只算素質和裝備，不含技能效果。</p>
+  <div class="cardgrid">${ids.map(id=>cardTile(id,`showCard('${id}')`,"",true)).join("")}</div>`;
 }
 // 圖鑑：全部遊戲角色（含未獲得）＋ 8 位魔王
 let DEX_CLS="";

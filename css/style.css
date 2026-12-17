@@ -608,3 +608,5 @@ footer.credit a{color:var(--gold)}
 /* 設定視窗的收合分類 */
 .setg{border-top:1px solid rgba(255,255,255,.12);padding:10px 0 2px}
 .setg summary{cursor:pointer;font-weight:700}
+/* 倉庫一件一行：左框依稀有度上色 */
+.brow.R{border-color:#2c5a86}.brow.SR{border-color:var(--purple)}.brow.SSR{border-color:var(--gold)}.brow.UR{border-color:#ff5e8a}.brow.EX{border-color:#5ef0ff}

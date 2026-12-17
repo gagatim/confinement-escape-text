@@ -71,14 +71,23 @@ function gearSort(a,b){
 }
 function sortBar(){
   const sorts=Object.entries(GEAR_SORTS).map(([k,l])=>`<button class="${GEAR_SORT===k?"on":""}" onclick="setGearSort('${k}')">${l}${GEAR_SORT===k?(GEAR_ASC?" ↑":" ↓"):""}</button>`).join("");
-  const slots=GEAR_MODE==="fit"?"":`<span class="small dim" style="align-self:center;margin-left:8px">部位：</span>${Object.keys(SLOTS).map(k=>`<button class="${GEAR_TAB===k?"on":""}" onclick="GEAR_TAB=GEAR_TAB==='${k}'?'':'${k}';render()">${SLOTS[k]}</button>`).join("")}`;
-  return `<div class="filters sortbar"><span class="small dim" style="align-self:center">排序：</span>${sorts}${slots}</div>`;
+  return `<div class="filters sortbar"><span class="small dim" style="align-self:center">排序：</span>${sorts}</div>`;
 }
 function gearCard(g,onclick){
   const G=GEAR[g.base],w=gearOwner(g.uid);
   return `<div class="gcard ${G.q} ${g.lv>=ENH_OC?"oc20":""}" onclick="${onclick}">${g.lv>=ENH_OC?`<span class="ocb">⚡超頻</span>`:""}${g.lv?`<span class="lv ${g.lv>=ENH_MAX?"max":g.lv>=7?"hi":""}">+${g.lv}</span>`:""}<div class="gi">${gearImg(g.base)}</div>
     <div class="gn r${G.q}">${qTag(G.q)}${G.name}</div><div class="small">${statStr(gearStats(g))}</div>${g.fx&&g.fx.length?`<div class="gfx">${fxStr(g)}</div>`:""}
     <div class="small dim">${GQ_NAME[G.q]}・${SLOTS[G.slot]}・${gearCls(g.base)} ${reqTag(null,g.base)}</div><div class="small gpow">⚡ 強度 ${gearPower(g)}・品質 ${g.roll||100}%</div>${w?`<div class="who">👤 ${CARDS[w].name}</div>`:""}</div>`;
+}
+
+// 倉庫清單：一件一行
+function bagRow(g){
+  const G=GEAR[g.base],w=gearOwner(g.uid);
+  return `<div class="frow brow ${G.q}" onclick="openGear(${g.uid})">
+    <div class="gi">${gearImg(g.base)}</div>
+    <div class="fm"><div>${gearLine(g)}${g.lv>=ENH_OC?` <span class="small" style="color:#ff8fab">⚡超頻</span>`:""}</div><div class="small">${statStr(gearStats(g))}</div>${g.fx&&g.fx.length?`<div class="small gfx">${fxStr(g)}</div>`:""}
+      <div class="small dim">${SLOTS[G.slot]}・${gearCls(g.base)} ${reqTag(null,g.base)}</div></div>
+    <div class="fr small"><div class="gpow">⚡${gearPower(g)}</div><div class="dim">品質 ${g.roll||100}%</div>${w?`<div style="color:var(--green)">👤${CARDS[w].name}</div>`:""}</div></div>`;
 }
 
 /* ===== 角色裝備調整區：看倉庫與角色，預覽穿上之後的素質 ===== */
@@ -301,14 +310,14 @@ function viewGear(){return GEAR_MODE==="fit"?viewFit():GEAR_MODE==="dex"?viewDex
 function viewBag(){
   const list=SAVE.gear.filter(g=>!GEAR_TAB||GEAR[g.base].slot===GEAR_TAB).sort(gearSort);
   return `<h2>裝備</h2>${modeToggle()}
-  <p class="dim small">點裝備可以「強化」或「分解」；要穿到角色身上或換給別人，到「角色裝備調整」。武器有職業限制，防具、飾品全職業可用。<br>
-  強化：+1～+4 失敗沒有損失；+5～+10 失敗會掉 1 級（裝備不會碎）。🧿保護符可以防止掉級。</p>
+  <details class="small dim" style="margin:6px 0"><summary style="cursor:pointer">❓ 倉庫說明</summary>點裝備可以「強化」或「分解」；要穿到角色身上或換給別人，到「角色裝備調整」。武器有職業限制，防具、飾品全職業可用。<br>
+  強化：+1～+4 失敗沒有損失；+5～+10 失敗會掉 1 級（裝備不會碎）。🧿保護符可以防止掉級。</details>
   <div class="row small"><span>💎 突破石 ×${SAVE.charms.stone}</span><span>🧿 保護符 ×${SAVE.charms.protect}</span><span>🍀 幸運符 ×${SAVE.charms.luck}</span><button class="mini gold" style="margin-left:auto" onclick="go('shop')">🛒 去商店</button><button class="mini gold" onclick="openGearSwap()">🔄 裝備兌換</button>
     <button class="mini" onclick="sellAllGear('R')">💰 一鍵售出 R 裝</button><button class="mini" onclick="sellAllGear('SR')">💰 一鍵售出 SR 裝</button></div>
   ${cardInvHtml()}
   <div class="filters"><button class="${GEAR_TAB?"":"on"}" onclick="GEAR_TAB='';render()">全部（${SAVE.gear.length}）</button>${Object.keys(SLOTS).map(k=>`<button class="${GEAR_TAB===k?"on":""}" onclick="GEAR_TAB='${k}';render()">${SLOTS[k]}</button>`).join("")}</div>
   ${sortBar()}
-  <div class="ggrid">${list.map(g=>gearCard(g,`openGear(${g.uid})`)).join("")||`<span class="dim">還沒有裝備。去「商店」買一件，或在遠征、競技場打倒敵人掉落。</span>`}</div>`;
+  <div>${list.map(bagRow).join("")||`<span class="dim">還沒有裝備。去「商店」買一件，或在遠征、競技場打倒敵人掉落。</span>`}</div>`;
 }
 function openGear(uid){
   const g=gearById(uid);if(!g)return closeModal();

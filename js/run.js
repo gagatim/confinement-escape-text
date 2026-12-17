@@ -139,6 +139,11 @@ function storyRoom(k,S){
   if(CH().s3)RUN.scene.video=s3Vids(CH(),"b"); // 第三季途中短片
   render();
 }
+// 第三季還沒通關的章節：有小道消息房的那一層只能選它（通關後重打照原本隨機）；回傳房間代號，沒有就 null
+function forcedGossip(fi){
+  const C=CH();if(RUN.ch===ABYSS||!C||!C.s3||s3Done()>C.s3k)return null;
+  const F=FL()[fi];return F&&F.rooms.find(id=>ROOM_EV[ROOM_NAME[id]]==="gossip")||null;
+}
 function toChoose(){
   if(runLost())return endRun(false);
   const fi=RUN.fi+1;
@@ -146,7 +151,7 @@ function toChoose(){
   if(RUN.ch===ABYSS){ensureFloor(fi);RUN.choices=abyssChoices(fi);}
   else{
     const F=FL()[fi];if(!F)return;
-    const rooms=fi===LAST()?F.rooms.slice():shuffle(F.rooms).slice(0,3+(hasRun("climb")?1:0));
+    const g=forcedGossip(fi),rooms=g?[g]:fi===LAST()?F.rooms.slice():shuffle(F.rooms).slice(0,3+(hasRun("climb")?1:0));
     RUN.choices=rooms.map(id=>{const n=ROOM_NAME[id];return {id,name:n||"",ev:n?ROOM_EV[n]:rollUnknown()};});
   }
   RUN.scene=null;persistRun("choose");render();
@@ -159,7 +164,7 @@ function abyssChoices(fi){
     return {id,name:"",ev:rollUnknown()};
   });
 }
-function canRope(){return RUN.items.includes("rope")&&(RUN.ch===ABYSS?(RUN.fi+1)%5!==0:RUN.fi+1<LAST()-1);}
+function canRope(){return RUN.items.includes("rope")&&(RUN.ch===ABYSS?(RUN.fi+1)%5!==0:RUN.fi+1<LAST()-1)&&!forcedGossip(RUN.fi+1);}
 function canReveal(){return hasRun("reveal");}
 function chooseRoom(i){
   if(!RUN||!RUN.choices||!RUN.choices[i]||!tapOk())return;

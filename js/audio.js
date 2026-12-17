@@ -57,6 +57,7 @@ function openSettings(){
   const row=(ic,name,on,fn)=>`<div class="row" style="align-items:center;margin:8px 0"><span style="flex:1">${ic} ${name}</span><button class="mini ${on?"ok":""}" style="min-width:64px" onclick="${fn};openSettings()">${on?"開":"關"}</button></div>`;
   openModal(`<h3>⚙ 設定</h3>
     ${row("🎵","背景音樂",SAVE.bgm!==false,"toggleBgm()")}
+    <div class="row" style="align-items:center;margin:8px 0"><span>🔉 音樂音量</span><input type="range" min="0" max="100" step="5" value="${BGM_VOL}" oninput="setBgmVol(this.value)" style="flex:1;min-width:0;margin:0 8px"><span id="bgmVolNum" style="min-width:44px;text-align:right">${BGM_VOL}%</span></div>
     ${row("🔊","音效",!SAVE.muted,"toggleMute()")}
     ${row("✦","技能冷卻數字（戰鬥中角色左上角）",SAVE.showCd!==false,"toggleCd()")}
     ${row("💥","戰鬥特效（攻擊、技能、畫面震動；只記在這台裝置）",!document.body.classList.contains("nobfx"),"toggleBfx()")}
@@ -78,14 +79,49 @@ const BGM_KEYS=["main","town","shop","ach","train","run","abyss","story","arena"
 const BOSS_BGM={doomhunter:"boss_hard1",voidlord:"boss_heavy2",fatejudge:"boss_hard2",reaper:"boss_heavy2",abyssking:"boss_hard1",nightemperor:"boss_heavy2",overlord:"boss_heavy1",endwalker:"boss_heavy1"};
 let BGM=null,BGM_READY=false,BGM_STARTED=false,BGM_CUR=null;
 function loadBgm(){
-  BGM_KEYS.forEach(k=>{const a=$("#bgm_"+k);if(a)a.volume=.4;});
+  applyBgmVol();
   window.onYouTubeIframeAPIReady=()=>{
     BGM=new YT.Player("bgmPlayer",{videoId:BGM_ID,
       playerVars:{loop:1,playlist:BGM_ID,controls:1,playsinline:1,rel:0,modestbranding:1},
-      events:{onReady(){BGM_READY=true;BGM.setVolume(35);BGM_CUR=null;syncBgm();}}});
+      events:{onReady(){BGM_READY=true;BGM.setVolume(BGM_VOL);BGM_CUR=null;syncBgm();}}});
   };
   const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s);
 }
+// 背景音樂音量（0～100，預設 20）：記在這台裝置，不進存檔
+let BGM_VOL=20;
+try{const v=localStorage.getItem("jbts_bgmvol");if(v!==null&&v!=="")BGM_VOL=Math.max(0,Math.min(100,+v||0));}catch(e){}
+const BGM_GAIN={}; // iOS 不接受 audio.volume，改走 WebAudio 的音量節點（YouTube 那首在 iOS 上調不了）
+function applyBgmVol(){
+  BGM_KEYS.forEach(k=>{const a=$("#bgm_"+k);if(!a)return;if(BGM_GAIN[k])BGM_GAIN[k].gain.value=BGM_VOL/100;else a.volume=BGM_VOL/100;});
+  if(BGM_READY)BGM.setVolume(BGM_VOL);
+}
+function setBgmVol(v){
+  BGM_VOL=Math.max(0,Math.min(100,+v||0));try{localStorage.setItem("jbts_bgmvol",BGM_VOL);}catch(e){}
+  applyBgmVol();const t=$("#bgmVolNum");if(t)t.textContent=BGM_VOL+"%";
+}
+function hookBgmGain(){ // 要在玩家點擊時呼叫，AudioContext 才能啟動
+  const t=new Audio();t.volume=.5;if(t.volume===.5)return; // 音量可以直接調的裝置不用接
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    BGM_KEYS.forEach(k=>{const a=$("#bgm_"+k);if(!a||BGM_GAIN[k])return;const g=AC.createGain();AC.createMediaElementSource(a).connect(g).connect(AC.destination);BGM_GAIN[k]=g;});
+  }catch(e){}
+  applyBgmVol();
+}
+document.addEventListener("click",()=>{if(AC&&AC.state!=="running")AC.resume().catch(()=>{});},true);
+// 劇情配音、短片播放時暫停背景音樂，播完接回原本的位置
+let BGM_DUCK=false,BGM_TALK_AT=0;
+function isTalking(){
+  const au=[typeof S3V!=="undefined"&&S3V.audio,typeof ENDV!=="undefined"&&ENDV.audio,typeof NPCV!=="undefined"&&NPCV.audio,typeof BOSS_VOICE!=="undefined"&&BOSS_VOICE];
+  return au.some(a=>a&&!a.paused&&!a.ended)||[...document.querySelectorAll("video")].some(v=>!v.paused&&!v.ended&&!v.muted);
+}
+setInterval(()=>{
+  if(isTalking())BGM_TALK_AT=Date.now();
+  const duck=Date.now()-BGM_TALK_AT<1500; // 段落之間的空檔不接回，避免音樂忽大忽小
+  if(duck===BGM_DUCK)return;BGM_DUCK=duck;
+  const a=BGM_CUR&&$("#bgm_"+BGM_CUR);
+  if(a&&a.play){if(duck)a.pause();else a.play().catch(()=>{});}
+  if(BGM_READY&&BGM_CUR==="battle"){if(duck)BGM.pauseVideo();else BGM.playVideo();}
+},250);
 function bgmWant(){
   if(!BGM_STARTED||SAVE.bgm===false)return null;
   if(VIEW==="battle"){
@@ -111,12 +147,12 @@ function bgmWant(){
 function syncBgm(){
   const w=bgmWant();if(w===BGM_CUR)return;BGM_CUR=w;
   BGM_KEYS.forEach(k=>{const a=$("#bgm_"+k);if(!a||!a.play)return;
-    if(w===k){a.currentTime=0;a.play().catch(()=>{});}else a.pause();});
-  if(BGM_READY){if(w==="battle"){BGM.seekTo(0,true);BGM.playVideo();}else BGM.pauseVideo();}
+    if(w===k){a.currentTime=0;if(!BGM_DUCK)a.play().catch(()=>{});}else a.pause();});
+  if(BGM_READY){if(w==="battle"){BGM.seekTo(0,true);if(BGM_DUCK)BGM.pauseVideo();else BGM.playVideo();}else BGM.pauseVideo();}
 }
-function startBgm(){if(BGM_STARTED)return;BGM_STARTED=true;syncBgm();}
+function startBgm(){if(BGM_STARTED)return;BGM_STARTED=true;hookBgmGain();syncBgm();}
 function toggleBgm(){
-  SAVE.bgm=SAVE.bgm===false;save();BGM_STARTED=true;syncBgm();
+  SAVE.bgm=SAVE.bgm===false;save();BGM_STARTED=true;hookBgmGain();syncBgm();
   renderHeader();toast(SAVE.bgm?"🎵 背景音樂：開":"🎵 背景音樂：關");
 }
 

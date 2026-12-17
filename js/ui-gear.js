@@ -44,19 +44,9 @@ function equipTo(id,uid){
   unequip(uid);const o=SAVE.owned[id];o.eq=o.eq||{};o.eq[GEAR[g.base].slot]=uid;
   save();SFX.click();toast(`${CARDS[id].name} 裝備了 ${GEAR[g.base].name}`);
 }
-function takeOff(id,sl){delete SAVE.owned[id].eq[sl];save();showCard(id);render();}
-// 角色卡片上點裝備欄：列出可以穿的裝備（穿在別人身上的也能直接搶過來）
+// 角色卡片上點裝備欄：直接開「角色裝備調整」，停在那個角色的那一欄（可以邊看比較邊換）
 function openSlot(id,sl){
-  const cur=SAVE.owned[id].eq&&SAVE.owned[id].eq[sl];
-  const list=SAVE.gear.filter(g=>GEAR[g.base].slot===sl&&g.uid!==cur).sort(gearSort);
-  const ok=list.filter(g=>canWear(id,g.base)&&lvOk(id,g.base)),no=list.filter(g=>!canWear(id,g.base)),low=list.filter(g=>canWear(id,g.base)&&!lvOk(id,g.base));
-  openModal(`<h3>${CARDS[id].name} 的${SLOTS[sl]} ${clsTag(id)}</h3>
-    ${cur?`<div class="row" style="margin-bottom:8px"><span>目前：<b>${qTag(GEAR[gearById(cur).base].q)}${gearName(gearById(cur))}</b> ${statStr(gearStats(gearById(cur)))}</span><button class="mini" style="margin-left:auto" onclick="takeOff('${id}','${sl}')">卸下</button></div>`:""}
-    <div class="ggrid">${ok.map(g=>gearCard(g,`equipTo('${id}',${g.uid});showCard('${id}');render()`)).join("")||`<span class="dim">沒有可以穿的${SLOTS[sl]}。去「商店」買，或在遠征、競技場打倒敵人掉落。</span>`}</div>
-    ${low.length?`<p class="small" style="color:var(--red)">等級不足（目前 Lv.${lvOf(id)}）：${low.map(g=>`${GEAR[g.base].name}（需 Lv.${GEAR_REQ[GEAR[g.base].q]}）`).join("、")}</p>`:""}
-    ${no.length?`<p class="dim small">職業不符（${no.map(g=>GEAR[g.base].name).join("、")}）</p>`:""}
-    <p class="dim small">穿戴等級：普通／稀有 不限、精良 Lv.5、史詩 Lv.10、傳說 Lv.15。同稀有度穿 2、3 件有套裝效果。</p>
-    <div class="row" style="margin-top:12px"><button onclick="showCard('${id}')">← 返回角色</button></div>`);
+  closeModal();FIT_CHAR=id;FIT_SLOT=sl;FIT_PICK=0;GEAR_MODE="fit";go("gear");
 }
 // 裝備強度（戰力）：把數值（含品質浮動、強化、隨機詞條）加權成一個分數，方便排序比較。
 // 權重：攻擊 3、防禦 3、速度 2.5、生命 0.5、暴擊 1.5、閃避 1.5、吸血 1（每 1% 算 1 點）
@@ -80,7 +70,9 @@ function gearSort(a,b){
   return GEAR_ASC?-d:d;
 }
 function sortBar(){
-  return `<div class="filters sortbar"><span class="small dim" style="align-self:center">排序：</span>${Object.entries(GEAR_SORTS).map(([k,l])=>`<button class="${GEAR_SORT===k?"on":""}" onclick="setGearSort('${k}')">${l}${GEAR_SORT===k?(GEAR_ASC?" ↑":" ↓"):""}</button>`).join("")}<span class="small dim" style="align-self:center;margin-left:8px">部位：</span>${Object.keys(SLOTS).map(k=>{const fit=GEAR_MODE==="fit",on=fit?FIT_SLOT===k:GEAR_TAB===k;return `<button class="${on?"on":""}" onclick="${fit?`fitSlot('${k}')`:`GEAR_TAB=GEAR_TAB==='${k}'?'':'${k}';render()`}">${SLOTS[k]}</button>`;}).join("")}</div>`;
+  const sorts=Object.entries(GEAR_SORTS).map(([k,l])=>`<button class="${GEAR_SORT===k?"on":""}" onclick="setGearSort('${k}')">${l}${GEAR_SORT===k?(GEAR_ASC?" ↑":" ↓"):""}</button>`).join("");
+  const slots=GEAR_MODE==="fit"?"":`<span class="small dim" style="align-self:center;margin-left:8px">部位：</span>${Object.keys(SLOTS).map(k=>`<button class="${GEAR_TAB===k?"on":""}" onclick="GEAR_TAB=GEAR_TAB==='${k}'?'':'${k}';render()">${SLOTS[k]}</button>`).join("")}`;
+  return `<div class="filters sortbar"><span class="small dim" style="align-self:center">排序：</span>${sorts}${slots}</div>`;
 }
 function gearCard(g,onclick){
   const G=GEAR[g.base],w=gearOwner(g.uid);
@@ -188,62 +180,130 @@ function openDex(k){
     <div class="sk"><b>🎁 怎麼取得</b><br>${(ds=>ds.length?ds.map(([Z,d])=>`🥚 恐龍蛋專區${Z.n} ${dinoN(Z)} 關全部通過時有 ${Math.round(d[1]*100)}% 機率掉落（包含在每天 ${Z.daily} 次獎勵內）`).join("<br>"):G.dark?"🐕 暗黑系列・打倒看門狗掉落（首次必掉）":G.off?"尚未開放取得":GET_HOW[G.q])(DINO_ZONES.filter(Z=>Z.open&&Z.drop).map(Z=>[Z,Z.drop.find(x=>x[0]===k)]).filter(x=>x[1]))}${boss?`<br><b class="rEX">掉落自：${MONSTERS[boss].name}</b>`:""}</div>
     <div class="row" style="margin-top:12px">${GEAR_PRICE[G.q]&&!G.off?`<button class="gold" onclick="closeModal();SHOP_TAB='gear';go('shop')">🛒 去商店</button>`:""}<button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
 }
-function fitSel(id){FIT_CHAR=id;FIT_PICK=0;SFX.click();render();}
+let FIT_ALL=false; // 清單預設只列目前角色穿得上的
+function fitSel(id){
+  const el=document.querySelector(".fitchars"),x=el?el.scrollLeft:0;
+  FIT_CHAR=id;FIT_PICK=0;SFX.click();render();
+  const n=document.querySelector(".fitchars");if(n)n.scrollLeft=x;
+}
 function fitSlot(sl){FIT_SLOT=sl;FIT_PICK=0;SFX.click();render();}
 function fitPick(uid){
-  const g=gearById(uid);if(!g)return;
-  if(!canWear(FIT_CHAR,g.base)){toast("職業不符，這個角色不能穿");return;}
-  if(!lvOk(FIT_CHAR,g.base)){toast(`等級不足（需 Lv.${GEAR_REQ[GEAR[g.base].q]}）`);return;}
+  if(!gearById(uid))return;
   FIT_PICK=FIT_PICK===uid?0:uid;SFX.click();render();
 }
 function fitEquip(){if(!FIT_PICK)return;equipTo(FIT_CHAR,FIT_PICK);FIT_PICK=0;render();}
 function fitTakeOff(sl){const o=SAVE.owned[FIT_CHAR];if(o&&o.eq){delete o.eq[sl];save();}FIT_PICK=0;SFX.click();render();}
+// 兩組素質的差異，只列有變動的
+function fitDiff(a,b){
+  return FIT_ROWS.map(([k,l])=>{const d=b[k]-a[k];if(!d)return "";return `<span class="${d>0?"dpos":"dneg"}">${l.split(" ")[0]}${d>0?"▲":"▼"}${Math.abs(d)}${ST_PCT[k]?"%":""}</span>`;}).join(" ");
+}
+function fitWhy(id,g){return !canWear(id,g.base)?"職業不符":!lvOk(id,g.base)?`需 Lv.${GEAR_REQ[GEAR[g.base].q]}`:"";}
+function gearLine(g){const G=GEAR[g.base];return `${qTag(G.q)}<b class="r${G.q}">${G.name}</b>${g.lv?` <b style="color:var(--gold)">+${g.lv}</b>`:""}`;}
+function fitRow(id,eq,cur,g){
+  const sl=FIT_SLOT,isCur=eq[sl]===g.uid,w=gearOwner(g.uid),why=fitWhy(id,g);
+  const diff=isCur?`<span class="dpos">✔ 穿著中</span>`:why?`<span class="dneg">✕ ${why}</span>`:fitDiff(cur,fitStats(id,{...eq,[sl]:g.uid}))||`<span class="dim">素質不變</span>`;
+  return `<div class="frow ${FIT_PICK===g.uid?"sel":""} ${why?"cant":""} ${isCur?"cur":""}" onclick="fitPick(${g.uid})">
+    <div class="gi">${gearImg(g.base)}</div>
+    <div class="fm"><div>${gearLine(g)}</div><div class="small fd">${diff}</div></div>
+    <div class="fr small"><div class="gpow">⚡${gearPower(g)}</div>${w&&w!==id?`<div style="color:var(--gold)">👤${CARDS[w].name}</div>`:""}</div></div>`;
+}
+// 固定在畫面下方的比較列：目前穿的 → 點到的那件
+function fitBar(id,eq,cur){
+  const g=FIT_PICK&&gearById(FIT_PICK);
+  if(!g||GEAR[g.base].slot!==FIT_SLOT){FIT_PICK=0;return "";}
+  const old=gearById(eq[FIT_SLOT]),isCur=eq[FIT_SLOT]===g.uid,why=fitWhy(id,g),w=gearOwner(g.uid);
+  const nw=isCur||why?null:fitStats(id,{...eq,[FIT_SLOT]:g.uid});
+  const side=(label,x)=>`<div class="fcmp"><div class="small dim">${label}</div>${x?`<div>${gearLine(x)}</div><div class="small">${statStr(gearStats(x))}</div>${x.fx&&x.fx.length?`<div class="small gfx">${fxStr(x)}</div>`:""}<div class="small dim">品質 ${x.roll||100}%</div>`:`<div class="dim">（空）</div>`}</div>`;
+  const rows=nw?FIT_ROWS.filter(([k])=>cur[k]!==nw[k]).map(([k,l])=>{const d=nw[k]-cur[k],p=ST_PCT[k]?"%":"";return `<span class="fchg">${l} ${cur[k]}${p} → <b class="${d>0?"dpos":"dneg"}">${nw[k]}${p}</b></span>`;}).join("")||`<span class="dim">素質不變</span>`:"";
+  return `<div class="fitbar">
+    <div class="fcmps">${isCur?side("目前穿著",g):side("目前穿著",old)+side("換成",g)}</div>
+    ${rows?`<div class="small fchgs">${rows}</div>`:""}
+    ${why?`<div class="small dneg">✕ ${CARDS[id].name} ${why}</div>`:""}
+    ${!isCur&&w&&w!==id?`<div class="small" style="color:var(--gold)">👤 ${CARDS[w].name} 穿著中，穿上會從他身上拿走</div>`:""}
+    <div class="row" style="margin-top:6px">${isCur?`<button class="pri" onclick="fitTakeOff('${FIT_SLOT}')">卸下</button>`:`<button class="pri" onclick="fitEquip()" ${why?"disabled":""}>✅ 穿上</button>`}
+      <button onclick="openGear(${g.uid})">🔨 詳情／強化</button><button style="margin-left:auto" onclick="FIT_PICK=0;render()">關閉</button></div></div>`;
+}
 function viewFit(){
   const ids=Object.keys(SAVE.owned);
   if(!ids.length)return `<h2>裝備</h2>${modeToggle()}<p class="dim">還沒有角色。</p>`;
   if(!SAVE.owned[FIT_CHAR])FIT_CHAR=SAVE.team[0]||ids[0];
   const id=FIT_CHAR,o=SAVE.owned[id],eq=o.eq||{},cur=fitStats(id,eq);
   const chars=ids.slice().sort((a,b)=>(SAVE.team.includes(b)?1:0)-(SAVE.team.includes(a)?1:0)||R_ORDER[CARDS[a].r]-R_ORDER[CARDS[b].r]||a.localeCompare(b));
-  const pick=FIT_PICK?gearById(FIT_PICK):null;
-  let nw=null;
-  if(pick&&GEAR[pick.base].slot===FIT_SLOT)nw=fitStats(id,{...eq,[FIT_SLOT]:pick.uid});else FIT_PICK=0;
-  const list=SAVE.gear.filter(g=>GEAR[g.base].slot===FIT_SLOT).sort(gearSort);
-  const pickWho=pick?gearOwner(pick.uid):null;
+  const all=SAVE.gear.filter(g=>GEAR[g.base].slot===FIT_SLOT).sort(gearSort);
+  const list=all.filter(g=>FIT_ALL||!fitWhy(id,g)||eq[FIT_SLOT]===g.uid),hidden=all.length-all.filter(g=>!fitWhy(id,g)||eq[FIT_SLOT]===g.uid).length;
+  const bar=fitBar(id,eq,cur);
+  const mini=c=>{const e=SAVE.owned[c].eq||{};return Object.keys(SLOTS).map(sl=>{const g=gearById(e[sl]);return `<i class="${g?GEAR[g.base].q:""}">${g?gearImg(g.base):""}</i>`;}).join("");};
   return `<h2>裝備</h2>${modeToggle()}
-  <p class="dim small">① 選角色　② 選裝備欄　③ 點倉庫裡的裝備，就能看到<b>穿上之後的素質</b>（綠色▲變強、紅色▼變弱，含套裝加成），確認再穿上。</p>
   <div class="fitchars">${chars.map(c=>`<div class="fchar ${c===id?"on":""}" onclick="fitSel('${c}')"><div class="av">${avatar(c)}</div>
-    <div class="fn">${CARDS[c].name}</div><div class="small dim">Lv.${lvOf(c)}${SAVE.team.includes(c)?" <span style='color:var(--red)'>出戰</span>":""}</div></div>`).join("")}</div>
-  <div class="panel" style="margin-top:10px">
-    <div class="row" style="gap:12px;align-items:center">
-      <div class="av fx-${CARDS[id].r}" style="width:72px;height:72px;border-radius:10px;overflow:hidden;flex-shrink:0">${avatar(id)}</div>
-      <div style="flex:1;min-width:0"><div class="r${CARDS[id].r}">${CARDS[id].r} ${starStr(o.stars,brOf(id))}</div><b style="font-size:17px">${CARDS[id].name}</b>
-        <div>${clsTag(id)} <span class="small dim">Lv.${lvOf(id)}</span></div></div></div>
-    <div style="margin-top:10px"><b class="small">${nw?"裝上之後的素質":"目前素質"}</b>${nw?` <span class="small dim">（含套裝加成）</span>`:""}</div>
-    ${fitStatHtml(cur,nw)}
-    ${nw?`<div class="fitpv"><b>預覽：${qTag(GEAR[pick.base].q)}${gearName(pick)}</b> <span class="small">${statStr(gearStats(pick))}${pick.fx&&pick.fx.length?" "+fxStr(pick):""}</span>
-      ${pickWho&&pickWho!==id?`<div class="small" style="color:var(--gold)">👤 目前 ${CARDS[pickWho].name} 穿著，穿上會從他身上拿走</div>`:""}
-      <div class="row" style="margin-top:8px"><button class="pri" onclick="fitEquip()">✅ 穿上</button><button onclick="FIT_PICK=0;render()">取消</button></div></div>`:""}
+    <div class="fn">${CARDS[c].name}</div><div class="small dim">Lv.${lvOf(c)}${SAVE.team.includes(c)?" <span style='color:var(--red)'>出戰</span>":""}</div><div class="fmini">${mini(c)}</div></div>`).join("")}</div>
+  <div class="fithead">
+    <div class="row" style="align-items:center;gap:8px"><b class="r${CARDS[id].r}">${CARDS[id].name}</b>${clsTag(id)}<span class="small dim">Lv.${lvOf(id)}</span>
+      <button class="mini gold" style="margin-left:auto" onclick="openMove()">⇄ 交給其他角色</button></div>
+    <div class="fslots">${Object.keys(SLOTS).map(sl=>{const g=gearById(eq[sl]);
+      return `<div class="gslot ${g?"has "+GEAR[g.base].q:""} ${FIT_SLOT===sl?"fitsel":""}" onclick="fitSlot('${sl}')"><div class="small dim">${SLOTS[sl]}</div>
+        <div class="gi">${g?gearImg(g.base):"＋"}</div>${g?`<div class="fsn r${GEAR[g.base].q}">${GEAR[g.base].name}${g.lv?" +"+g.lv:""}</div>${lvOk(id,g.base)?"":`<div class="req bad">需 Lv.${GEAR_REQ[GEAR[g.base].q]}</div>`}`:""}</div>`;}).join("")}</div>
+    <div class="small fnow">${FIT_ROWS.filter(([k])=>!ST_PCT[k]||cur[k]).map(([k,l])=>`<span>${l} <b>${cur[k]}${ST_PCT[k]?"%":""}</b></span>`).join("")}</div>
   </div>
-  <div class="gslots" style="margin-top:10px">${Object.keys(SLOTS).map(sl=>{const g=gearById(eq[sl]);
-    return `<div class="gslot ${g?"has "+GEAR[g.base].q:""} ${FIT_SLOT===sl?"fitsel":""}" onclick="fitSlot('${sl}')"><div class="small dim">${SLOTS[sl]}</div>
-      <div class="gi">${g?gearImg(g.base):"＋"}</div>${g?`<b class="r${GEAR[g.base].q}">${qTag(GEAR[g.base].q)}${GEAR[g.base].name}${g.lv?" +"+g.lv:""}</b>${lvOk(id,g.base)?"":`<div class="req bad">需 Lv.${GEAR_REQ[GEAR[g.base].q]}</div>`}`:`<span class="dim small">空</span>`}</div>`;}).join("")}${lockedSlotsHtml()}</div>
   ${setHtml(id)}
-  ${eq[FIT_SLOT]?`<div class="row" style="margin-top:6px"><button class="mini" onclick="fitTakeOff('${FIT_SLOT}')">卸下目前的${SLOTS[FIT_SLOT]}</button></div>`:""}
-  <h3 style="margin-top:14px">📦 倉庫・${SLOTS[FIT_SLOT]}（${list.length} 件）</h3>${sortBar()}
-  <div class="ggrid">${list.map(g=>{
-    const G=GEAR[g.base],can=canWear(id,g.base),lok=lvOk(id,g.base),worn=gearOwner(g.uid),isCur=eq[FIT_SLOT]===g.uid;
-    const note=isCur?`<div class="small" style="color:var(--green)">✔ ${CARDS[id].name} 穿著中</div>`:worn?`<div class="small" style="color:var(--gold)">👤 ${CARDS[worn].name} 穿著</div>`:"";
-    const why=!can?"職業不符":!lok?`需 Lv.${GEAR_REQ[G.q]}`:"";
-    return `<div class="fitgear ${FIT_PICK===g.uid?"sel":""} ${why?"cant":""}">${gearCard(g,`fitPick(${g.uid})`)}${note}${why?`<div class="small" style="color:var(--red)">✕ ${why}</div>`:""}</div>`;}).join("")||`<span class="dim">倉庫裡沒有${SLOTS[FIT_SLOT]}。去「商店」買，或打倒敵人掉落。</span>`}</div>`;
+  <div class="row" style="margin-top:10px;align-items:center"><b>📦 ${SLOTS[FIT_SLOT]}（${list.length} 件）</b>
+    ${hidden||FIT_ALL?`<button class="mini" style="margin-left:auto" onclick="FIT_ALL=!FIT_ALL;render()">${FIT_ALL?"隱藏穿不了的":`顯示穿不了的（${hidden}）`}</button>`:""}</div>
+  ${sortBar()}
+  <div class="flist">${list.map(g=>fitRow(id,eq,cur,g)).join("")||`<span class="dim">沒有 ${CARDS[id].name} 穿得上的${SLOTS[FIT_SLOT]}。去「商店」買，或打倒敵人掉落。</span>`}</div>
+  ${bar?`<div class="fitpad"></div>${bar}`:""}`;
+}
+/* ----- 整套交給其他角色：搬過去，或兩人互換 ----- */
+let MV={to:"",swap:false,off:{}};
+function openMove(to){
+  const from=FIT_CHAR;
+  if(to===undefined){MV={to:"",swap:false,off:{}};}else MV.to=to;
+  const src=SAVE.owned[from].eq||{};
+  if(!MV.to){
+    const others=Object.keys(SAVE.owned).filter(c=>c!==from).sort((a,b)=>(SAVE.team.includes(b)?1:0)-(SAVE.team.includes(a)?1:0)||R_ORDER[CARDS[a].r]-R_ORDER[CARDS[b].r]);
+    return openModal(`<h3>⇄ ${CARDS[from].name} 的裝備要交給誰？</h3>
+      <div class="fitchars wrap">${others.map(c=>`<div class="fchar" onclick="openMove('${c}')"><div class="av">${avatar(c)}</div><div class="fn">${CARDS[c].name}</div><div class="small dim">Lv.${lvOf(c)}${SAVE.team.includes(c)?" <span style='color:var(--red)'>出戰</span>":""}</div></div>`).join("")||`<span class="dim">沒有其他角色</span>`}</div>
+      <div class="row" style="margin-top:10px"><button onclick="closeModal()">取消</button></div>`);
+  }
+  const b=MV.to,dst=SAVE.owned[b].eq||{},plan=movePlan(from,b);
+  const stat=(c,oldEq,newEq)=>`<div class="small" style="margin-top:4px"><b>${CARDS[c].name}</b>　${fitDiff(fitStats(c,oldEq),fitStats(c,newEq))||`<span class="dim">素質不變</span>`}</div>`;
+  const cell=(g,who)=>g?`${gearLine(g)}${fitWhy(who,g)?` <span class="dneg">✕${fitWhy(who,g)}</span>`:""}`:`<span class="dim">空</span>`;
+  openModal(`<h3>⇄ ${CARDS[from].name} → ${CARDS[b].name}</h3>
+    <div class="filters" style="margin-top:0"><button class="${MV.swap?"":"on"}" onclick="MV.swap=false;openMove(MV.to)">搬過去</button><button class="${MV.swap?"on":""}" onclick="MV.swap=true;openMove(MV.to)">兩人互換</button></div>
+    <p class="dim small">${MV.swap?"勾選的欄位，兩人的裝備對調。":`勾選的欄位搬給 ${CARDS[b].name}；${CARDS[b].name} 原本那件放回倉庫。`}</p>
+    ${Object.keys(SLOTS).map(sl=>{const x=gearById(src[sl]),y=gearById(dst[sl]),ok=plan.ok[sl];
+      if(!x&&!(MV.swap&&y))return "";
+      return `<label class="mvrow ${ok?"":"cant"}"><input type="checkbox" ${plan.use[sl]?"checked":""} ${ok?"":"disabled"} onchange="MV.off['${sl}']=!this.checked;openMove(MV.to)">
+        <div><div class="small dim">${SLOTS[sl]}</div><div class="small">${cell(x,b)} ${MV.swap?"⇄":"→"} ${cell(y,MV.swap?from:b)}</div></div></label>`;}).join("")||`<p class="dim">${CARDS[from].name} 身上沒有裝備。</p>`}
+    <div class="sk">${stat(from,src,plan.a)}${stat(b,dst,plan.b)}</div>
+    <div class="row" style="margin-top:10px"><button class="pri" onclick="doMove()" ${Object.values(plan.use).some(Boolean)?"":"disabled"}>✅ 確定</button><button onclick="openMove()">← 換人</button><button style="margin-left:auto" onclick="closeModal()">取消</button></div>`);
+}
+// 算出交換後兩人的裝備組合；接手的人穿不上（職業、等級）的欄位不能勾
+function movePlan(from,to){
+  const a={...(SAVE.owned[from].eq||{})},b={...(SAVE.owned[to].eq||{})},ok={},use={};
+  Object.keys(SLOTS).forEach(sl=>{
+    const x=gearById(a[sl]),y=gearById(b[sl]);
+    ok[sl]=MV.swap?!!(x||y)&&(!x||!fitWhy(to,x))&&(!y||!fitWhy(from,y)):!!x&&!fitWhy(to,x);
+    use[sl]=ok[sl]&&!MV.off[sl];
+    if(!use[sl])return;
+    if(x)b[sl]=x.uid;else delete b[sl];
+    if(MV.swap&&y)a[sl]=y.uid;else delete a[sl];
+  });
+  return {a,b,ok,use};
+}
+function doMove(){
+  const from=FIT_CHAR,to=MV.to;if(!SAVE.owned[from]||!SAVE.owned[to]||from===to)return;
+  const p=movePlan(from,to);if(!Object.values(p.use).some(Boolean))return;
+  SAVE.owned[from].eq=p.a;SAVE.owned[to].eq=p.b;
+  save();SFX.click();closeModal();toast(MV.swap?`${CARDS[from].name} 和 ${CARDS[to].name} 互換了裝備`:`裝備交給 ${CARDS[to].name} 了`);
+  FIT_CHAR=to;FIT_PICK=0;render();
 }
 let GEAR_TAB="";
 function viewGear(){return GEAR_MODE==="fit"?viewFit():GEAR_MODE==="dex"?viewDex():viewBag();}
 function viewBag(){
   const list=SAVE.gear.filter(g=>!GEAR_TAB||GEAR[g.base].slot===GEAR_TAB).sort(gearSort);
   return `<h2>裝備</h2>${modeToggle()}
-  <p class="dim small">點裝備可以「強化」或「分解」；要穿到角色身上，到「隊伍」點角色→點裝備欄。武器有職業限制，防具、飾品全職業可用。<br>
+  <p class="dim small">點裝備可以「強化」或「分解」；要穿到角色身上或換給別人，到「角色裝備調整」。武器有職業限制，防具、飾品全職業可用。<br>
   強化：+1～+4 失敗沒有損失；+5～+10 失敗會掉 1 級（裝備不會碎）。🧿保護符可以防止掉級。</p>
-  <div class="row small"><span>💎 突破石 ×${SAVE.charms.stone}</span><span>🧿 保護符 ×${SAVE.charms.protect}</span><span>🍀 幸運符 ×${SAVE.charms.luck}</span><button class="mini gold" style="margin-left:auto" onclick="go('shop')">🛒 去商店</button><button class="mini gold" onclick="openGearSwap()">🔄 換裝</button>
+  <div class="row small"><span>💎 突破石 ×${SAVE.charms.stone}</span><span>🧿 保護符 ×${SAVE.charms.protect}</span><span>🍀 幸運符 ×${SAVE.charms.luck}</span><button class="mini gold" style="margin-left:auto" onclick="go('shop')">🛒 去商店</button><button class="mini gold" onclick="openGearSwap()">🔄 裝備兌換</button>
     <button class="mini" onclick="sellAllGear('R')">💰 一鍵售出 R 裝</button><button class="mini" onclick="sellAllGear('SR')">💰 一鍵售出 SR 裝</button></div>
   ${cardInvHtml()}
   <div class="filters"><button class="${GEAR_TAB?"":"on"}" onclick="GEAR_TAB='';render()">全部（${SAVE.gear.length}）</button>${Object.keys(SLOTS).map(k=>`<button class="${GEAR_TAB===k?"on":""}" onclick="GEAR_TAB='${k}';render()">${SLOTS[k]}</button>`).join("")}</div>
@@ -297,14 +357,14 @@ function openGearSwap(q){
   const t=GSW.q,need=GSWAP_COST[t];
   GSW.pick=GSW.pick.filter(u=>gearById(u));
   const list=SAVE.gear.filter(g=>GEAR[g.base].q===t).sort(gearSort);
-  openModal(`<h3>🔄 換裝</h3>
+  openModal(`<h3>🔄 裝備兌換</h3>
     <div class="row" style="margin-bottom:8px">${Object.keys(GSWAP_COST).map(k=>`<button class="mini ${k===t?"pri":""}" onclick="openGearSwap('${k}')">${k} ×${GSWAP_COST[k]}</button>`).join("")}${bootFuseOpen()?`<button class="mini gold" onclick="openBootFuse()">👢 聖煌之靴 ×${BOOT_FUSE_NEED}</button>`:""}</div>
     <p class="dim small">投入 ${need} 件 ${t} 裝備，換 1 件隨機 ${t} 裝備（完全隨機、不能指定，也可能換到同款）。投入的裝備會消失，強化等級不保留，新裝備從 +0 開始。穿在角色身上的要先卸下。</p>
     <div class="ggrid">${list.map(g=>{const w=gearOwner(g.uid),on=GSW.pick.includes(g.uid);
       return `<div class="${on?"fitgear sel":""}">${gearCard(g,w?`toast('穿在角色身上，先卸下才能換')`:`gswapPick(${g.uid})`)}</div>`;}).join("")||`<span class="dim">沒有 ${t} 裝備</span>`}</div>
     <div class="row" style="margin-top:10px"><b style="margin-right:auto;color:${GSW.pick.length===need?"var(--gold)":"inherit"}">已選 ${GSW.pick.length}/${need}</b>
       <button onclick="GSW.pick=[];openGearSwap()">清除</button>
-      <button class="pri" onclick="doGearSwap()" ${GSW.pick.length===need?"":"disabled"}>換裝</button><button onclick="closeModal()">關閉</button></div>`);
+      <button class="pri" onclick="doGearSwap()" ${GSW.pick.length===need?"":"disabled"}>兌換</button><button onclick="closeModal()">關閉</button></div>`);
 }
 function gswapPick(uid){
   const i=GSW.pick.indexOf(uid);
@@ -319,8 +379,8 @@ function doGearSwap(){
   const g=addGear(rollGear(t));
   SAVE.gear=SAVE.gear.filter(x=>!GSW.pick.includes(x.uid)||x===g);GSW.pick=[];
   save();SFX.click();render();
-  openModal(`<h3>🔄 換裝完成</h3><div class="ggrid">${gearCard(g,`openGear(${g.uid})`)}</div>
-    <div class="row" style="margin-top:12px"><button class="pri" onclick="openGearSwap()">繼續換裝</button><button onclick="closeModal()">關閉</button></div>`);
+  openModal(`<h3>🔄 兌換完成</h3><div class="ggrid">${gearCard(g,`openGear(${g.uid})`)}</div>
+    <div class="row" style="margin-top:12px"><button class="pri" onclick="openGearSwap()">繼續兌換</button><button onclick="closeModal()">關閉</button></div>`);
 }
 // 聖煌之靴合成（已開放給所有玩家）：投入 3 雙聖煌之靴，換 1 雙新的聖煌之靴（詞條重新抽，抽法與掉落完全相同）
 const BOOT_FUSE_BASE="holyboots",BOOT_FUSE_NEED=3;
@@ -331,7 +391,7 @@ function openBootFuse(){
   BFU=BFU.filter(u=>gearById(u));
   const list=SAVE.gear.filter(g=>g.base===BOOT_FUSE_BASE).sort(gearSort);
   openModal(`<h3>👢 聖煌之靴合成</h3>
-    <div class="row" style="margin-bottom:8px"><button class="mini" onclick="openGearSwap()">← 回換裝</button></div>
+    <div class="row" style="margin-bottom:8px"><button class="mini" onclick="openGearSwap()">← 回裝備兌換</button></div>
     <p class="dim small">投入 ${BOOT_FUSE_NEED} 雙聖煌之靴，換 1 雙新的聖煌之靴：基礎數值不變，品質浮動與詞條會重新抽（機率跟掉落的新鞋完全一樣，不會比較好也不會比較差）。投入的鞋子會消失，強化等級不保留。穿在角色身上的要先卸下。</p>
     <div class="ggrid">${list.map(g=>{const w=gearOwner(g.uid),on=BFU.includes(g.uid);
       return `<div class="${on?"fitgear sel":""}">${gearCard(g,w?`toast('穿在角色身上，先卸下才能合成')`:`bootFusePick(${g.uid})`)}</div>`;}).join("")||`<span class="dim">沒有聖煌之靴</span>`}</div>

@@ -510,9 +510,9 @@ Object.assign(MONSTERS,{
         use(B,u,t){blog(B,`🤡 「${nm(t)}，你的結尾，我來寫。」`,"bad");hit(B,u,t,3.0);}}],
     passive:{name:"最後一幕",desc:"他不會倒下。"}}
 });
-function s3c25After(){
-  const C=CH();
-  const mi=RUN.party.find(m=>m.id==="mi"&&m.alive);
+function s3c25After(dry){ // dry：只回傳場景文字給檔案室回顧用，不推進遠征
+  const C=dry?null:CH();
+  const mi=dry?null:RUN.party.find(m=>m.id==="mi"&&m.alive);
   const scenes=[];
   const kill=()=>{if(mi){mi.alive=false;mi.left=true;}RUN.party=RUN.party.filter(m=>m.id!=="mi");}; // 米死亡：永久離隊，不復活
   const toNext=(i)=>()=>{if(i===1)kill();const s=scenes[i];setScene(C.bossLoc,s.title,s.lines,s.opts(i));if(s.vid)RUN.scene.video=s3Vids(C,...s.vid);render();};
@@ -551,6 +551,7 @@ function s3c25After(){
   ],opts:i=>[{label:"⬆ 離開後台",cls:"pri",act(){
     endRun(true,["你們走出了後台。身後，最後一面鏡子裡，沒有任何人。","第三季的下一幕，已經開始了。"]);
   }}]});
+  if(dry)return scenes;
   toNext(0)();
 }
 Object.assign(S3_CH[9],{
@@ -799,8 +800,8 @@ Object.assign(MONSTERS,{
         use(B,u){blog(B,"🪑 兩把空椅子靜靜地立著，整座大殿，安靜得讓人發冷。","bad");foes(B,u).forEach(t=>{hit(B,u,t,.7,{noSpread:true});if(t.alive)buff(B,t,"atk",-2,2);});}}],
     passive:{name:"無人入座",desc:"受到的傷害-3；倒下一次，會以35%生命重新站起。"}}
 });
-function s3c30After(){
-  const C=CH(),scenes=[];
+function s3c30After(dry){
+  const C=dry?null:CH(),scenes=[];
   const toNext=i=>()=>{const s=scenes[i];setScene(C.bossLoc,s.title,s.lines,s.opts(i));if(s.vid)RUN.scene.video=s3Vids(C,...s.vid);render();};
   const one=(label)=>i=>[{label,cls:"pri",act:toNext(i+1)}];
   scenes.push({title:"🪑 王座",lines:[
@@ -838,6 +839,7 @@ function s3c30After(){
   ],opts:i=>[{label:"⬆ 起身，走向光",cls:"pri",act(){
     endRun(true,["你們走出了王城，走進了天亮。","第三季結束。……但有人，還在等你們回去。"]);
   }}]});
+  if(dry)return scenes;
   toNext(0)();
 }
 Object.assign(S3_CH[14],{

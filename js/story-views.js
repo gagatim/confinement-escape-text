@@ -32,6 +32,11 @@ function viewStoryLore(){
       ${kinds.map(([k,l])=>has(k,i)?`<div class="kingrow"><div class="small dim">${l}</div>${KING_TALK[k][i].map(p=>`<p>${p}</p>`).join("")}</div>`:`<div class="kingrow dim small">🔒 ${l}：還沒有聽見</div>`).join("")}
       ${cl>i&&C.story?`<div class="kingrow bossst"><div class="small dim">📜 ${MONSTERS[C.boss].name}的故事</div>${C.story.map(p=>`<p>${p}</p>`).join("")}</div>`:`<div class="kingrow dim small">🔒 📜 ${MONSTERS[C.boss].name}的故事：通關這一章後解鎖</div>`}
     </details>`;}).join("");
+  const s3=s3Open()?`<h3 style="margin-top:18px">🎬 第三季回顧</h3>
+  <p class="dim small">第 16～30 章。通關哪一章，就能在這裡重看那一章的劇情、短片和小道消息。</p>
+  ${S3_CH.map((C,k)=>s3Done()>k
+    ?`<details class="lorech" ontoggle="s3Recap(this,${k})"><summary><b>第 ${k+16} 章　${C.icon} ${C.name}</b> <span class="small dim">・📜</span></summary><div></div></details>`
+    :`<details class="lorech"><summary><b>第 ${k+16} 章　${C.icon} ${C.name}</b> <span class="small dim">🔒</span></summary><div class="kingrow dim small">🔒 通關這一章後解鎖</div></details>`).join("")}`:"";
   return `<h2>👑 故事</h2>
   <div class="panel row" style="gap:14px;align-items:center">
     <div class="npcav big"><img class="avimg" src="images/npc/king.webp" alt="" onerror="this.outerHTML='<span class=emo>👑</span>'"></div>
@@ -49,7 +54,24 @@ function viewStoryLore(){
       ${C.story?`<div class="kingrow bossst"><div class="small dim">📜 ${MONSTERS[C.boss].name}的故事</div>${C.story.map(p=>`<p>${p}</p>`).join("")}</div>`:""}`:`<div class="kingrow dim small">🔒 通關這一章後解鎖</div>`}
     </details>`;}).join("")}`:""}
   <details class="lorech"><summary><b>🕳 無盡深淵</b> <span class="small dim">${seen.a0?"1/1":"0/1"}</span></summary>
-    ${seen.a0?`<div class="kingrow">${KING_TALK.abyss[0].map(p=>`<p>${p}</p>`).join("")}</div>`:`<div class="kingrow dim small">🔒 進入無盡深淵後解鎖</div>`}</details>`;
+    ${seen.a0?`<div class="kingrow">${KING_TALK.abyss[0].map(p=>`<p>${p}</p>`).join("")}</div>`:`<div class="kingrow dim small">🔒 進入無盡深淵後解鎖</div>`}</details>${s3}`;
+}
+/* ---- 第三季回顧：展開那一章才放內容（短片不必一次全部載入） ---- */
+function s3Recap(el,k){
+  const box=el.lastElementChild;if(!el.open||box.innerHTML||s3Done()<=k)return;
+  const C=S3_CH[k],K=S3_FIRST_CH+k;
+  const row=(label,lines,vids)=>(lines&&lines.length)||(vids&&vids.length)?`<div class="kingrow"><div class="small dim">${label}</div>${vids&&vids.length?sceneVideos(vids):""}${(lines||[]).filter(Boolean).map(p=>`<p>${p}</p>`).join("")}</div>`:"";
+  const king=t=>row("👑 老國王",(KING_TALK[t]||{})[K]);
+  const after={9:s3c25After,14:s3c30After}[k];
+  box.innerHTML=row("🚪 進入這一章",C.intro("一件物品"),s3Vids(C,...(C.vidIntro||["a"])))+king("intro")
+    +Object.values(C.midStory||{}).map((S,i)=>row(`📖 ${S.name||"途中"}`,S.lines,i?[]:s3Vids(C,"b"))).join("")
+    +king("boss")
+    +row("⚔️ 魔王之前",C.bossLines.concat(C.bossIntro),k===12?s3Vids(C,"d"):[])
+    +(C.story?row(`📜 ${MONSTERS[C.boss].name}的故事`,C.story):"")
+    +(after?after(true).map(s=>row(s.title,s.lines,s.vid?s3Vids(C,...s.vid):[])).join("")
+      :row("🏁 通關之後",[C.escape],s3Vids(C,"c",...(k===12?[]:["d"]))))
+    +king("end")
+    +(C.gossip||[]).map(g=>row(`💬 ${g.title}`,g.lines)).join("");
 }
 
 const CH=()=>CHAPTERS[RUN.ch];

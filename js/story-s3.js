@@ -23,6 +23,7 @@ const S3_FIRST=[600,650,700,750,800,850,900,950,1000,1050,1100,1150,1200,1250,15
 // 敵人強度比照第 15 章（eq:14）再乘上 pw；全部比第 15 章魔王更強，越後面越強
 const S3_BPW=[0.9998,0.9579,0.9576,0.999,0.9188,0.957,0.9567,0.9981,0.9979,1.043,1.0924,1.0922,1.1466,1.0918,1.1292]; // 魔王專用的攻擊倍率修正：讓魔王攻擊一路遞增（各章魔王基礎屬性不同，單靠章節倍率會中途下降）；只乘在魔王身上，小怪不受影響
 const S3_HPW=[1.02,1.06,1.101,1.141,1.181,1.222,1.262,1.302,1.343,1.383,1.424,1.464,1.504,1.545,1.585]; // 魔王生命的額外倍率，隨章節遞增（第 16 章 ×1.02 → 第 30 章 ×1.585，約 836 → 1300）
+const S3_HPX=3; // 第三季各章最後魔王的生命再乘這個倍數（小怪、第 25 章的必敗戰不受影響）
 const S3_DFLAT=[0,0,1,2,2,1,2,1,0,3,-1,-1,1,0,1]; // 魔王防禦最後直接加減的數值，把防禦補成平順遞增（約 17 → 22）
 const S3_POW=[1.05,1.07,1.09,1.11,1.13,1.15,1.17,1.19,1.21,1.23,1.25,1.27,1.29,1.31,1.35]; // 緩步上升：每章比前一章約強 2%，只有最後一章（第 30 章）多跳一格
 const S3_DEF=[ // [章名, 副標, icon, 小怪, 篇章]
@@ -51,7 +52,7 @@ const S3_CH=S3_DEF.map((d,k)=>{
   ROOM_NAME[first.rooms[0]]="入口";ROOM_EV["入口"]="morgue";
   ROOM_NAME[last.rooms[0]]="魔王前的小桌";ROOM_EV["魔王前的小桌"]="gene";
   ROOM_NAME[last.rooms[1]]="魔王的房間";ROOM_EV["魔王的房間"]="helipad";
-  return {s3:true,s3k:k,name:d[0],sub:d[1],icon:d[2],arc:d[4],eq:14,pw:S3_POW[k],bpw:S3_BPW[k],hpw:S3_HPW[k],dflat:S3_DFLAT[k],minion:d[3],boss:"nameless",
+  return {s3:true,s3k:k,name:d[0],sub:d[1],icon:d[2],arc:d[4],eq:14,pw:S3_POW[k],bpw:S3_BPW[k],hpw:S3_HPW[k]*S3_HPX,dflat:S3_DFLAT[k],minion:d[3],boss:"nameless",
     floors,noSeats:true,mates:["ashen","qing"],veh:"出口",vehIcon:"🚪",
     startLoc:`${pre}1 · 入口`,startTitle:`${d[2]} ${d[0]}`,bossLoc:`第 ${n+15} 章 · 魔王的房間`,bossRoom:"魔王的房間",prepLoc:"魔王前的小桌",
     intro:it=>[`（第 ${n+15} 章「${d[0]}」的旁白還沒寫。）`,`你們在入口摸到了 ${it}。`],

@@ -705,6 +705,8 @@ function playVoiceList(q,force,hint,onDone){
    音效關閉時沒有配音，短片一樣要看完。換場景、離開遠征畫面、進戰鬥時停止。檔案壞掉或載入不了會自動略過，不會卡死。 */
 function s3VoxKey(t){let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h.toString(16).padStart(8,"0");}
 let S3V={scene:null,audio:null,id:0,phase:"done",lock:false,blocked:false,q:[],key:"",seen:{}};
+// 劇情配音整段共用同一個播放器：iPhone 只讓點擊時啟動過的播放器由程式接著播，每句開新的會被擋
+const S3_PLAYER=new Audio();
 function stopS3Voice(){S3V.id++;if(S3V.audio){try{S3V.audio.pause();}catch(e){}S3V.audio=null;}}
 function startS3Voice(){
   const sc=RUN&&RUN.scene,C=RUN&&CHAPTERS[RUN.ch];
@@ -727,9 +729,9 @@ function s3Next(my){
   let adv=false,tm=0;
   const go=()=>{if(adv||S3V.id!==my)return;adv=true;clearTimeout(tm);S3V.q.shift();setTimeout(()=>s3Next(my),450);};
   try{
-    const a=new Audio(`voice/story/s3/${f}.mp3`);S3V.audio=a;a.volume=.95;
-    a.addEventListener("ended",go);a.addEventListener("error",go);
-    a.addEventListener("loadedmetadata",()=>{clearTimeout(tm);tm=setTimeout(go,(a.duration||60)*1000+8000);});
+    const a=S3_PLAYER;a.src=`voice/story/s3/${f}.mp3`;S3V.audio=a;a.volume=.95;
+    a.onended=a.onerror=go;
+    a.onloadedmetadata=()=>{if(S3V.id!==my||adv)return;clearTimeout(tm);tm=setTimeout(go,(a.duration||60)*1000+8000);};
     tm=setTimeout(go,30000);
     const pr=a.play();if(pr&&pr.catch)pr.catch(err=>{if(S3V.id!==my)return;
       if(err&&err.name==="NotAllowedError"){clearTimeout(tm);adv=true;S3V.audio=null;S3V.blocked=true;s3Apply();}else go();}); // 瀏覽器擋住自動播放：給一顆播放鈕

@@ -57,6 +57,7 @@ function viewStoryLore(){
     ${seen.a0?`<div class="kingrow">${KING_TALK.abyss[0].map(p=>`<p>${p}</p>`).join("")}</div>`:`<div class="kingrow dim small">🔒 進入無盡深淵後解鎖</div>`}</details>${s3}`;
 }
 /* ---- 回顧的配音：按一次依序播這一段，再按一次停止；離開頁面、收合章節、關音效、播短片都會停 ---- */
+const RCV_PLAYER=new Audio(); // 整段共用同一個播放器（iPhone 的限制，同劇情配音）
 let RCV={audio:null,btn:null,timer:0};
 function s3RecapStop(){
   clearInterval(RCV.timer);if(RCV.audio){try{RCV.audio.pause();}catch(e){}}
@@ -68,11 +69,12 @@ function s3RecapPlay(btn){
   if(SAVE.muted){toast("音效已關閉，到 ⚙ 設定打開才能播放配音");return;}
   document.querySelectorAll("#view video").forEach(v=>v.pause());
   const q=btn.dataset.vox.split(",");btn.textContent="⏹ 停止";RCV.btn=btn;
+  const my=RCV.id=(s3RecapPlay.n=(s3RecapPlay.n||0)+1); // 停掉再按一次時，上一輪殘留的回呼靠這個擋掉
   const next=()=>{
-    if(RCV.btn!==btn)return;const f=q.shift();if(!f)return s3RecapStop();
-    const a=new Audio(`voice/story/s3/${f}.mp3`);RCV.audio=a;a.volume=.95;
-    let done=false;const go=()=>{if(done)return;done=true;setTimeout(()=>{if(RCV.audio===a)next();},450);};
-    a.addEventListener("ended",go);a.addEventListener("error",go);
+    if(RCV.id!==my)return;const f=q.shift();if(!f)return s3RecapStop();
+    const a=RCV_PLAYER;a.src=`voice/story/s3/${f}.mp3`;RCV.audio=a;a.volume=.95;
+    let done=false;const go=()=>{if(done||RCV.id!==my)return;done=true;setTimeout(next,450);};
+    a.onended=a.onerror=go;
     const pr=a.play();if(pr&&pr.catch)pr.catch(go);
   };
   RCV.timer=setInterval(()=>{const d=btn.closest("details");if(!btn.isConnected||!d||!d.open||SAVE.muted)s3RecapStop();},300);

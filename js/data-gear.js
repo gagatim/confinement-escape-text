@@ -177,12 +177,14 @@ function avatar(id,p2){
 /* ---- 造型（純外觀，不加任何數值）：試用造型限時開放，到期自動回收 ----
    回收有兩道：①領取時記下到期時間，過了就收；②活動從 SKIN_PROMOS 拿掉（版本更新）後，存檔裡該活動的造型也一起收。
    時間以「看過的最晚時間」為準（SAVE.skin.seen），把裝置時間往回調也不會延長試用。 */
-const SKINS={halo:{name:"金色光輪",icon:"🌟",desc:"金色光環＋光芒掃過頭像"},sakura:{name:"櫻花特效",icon:"🌸",desc:"粉色微光＋花瓣飄落"}};
-const SKIN_PROMOS=[{id:"trial1",name:"造型試穿活動",skins:["halo","sakura"],days:3,until:"2026-11-12"}];
+const SKINS={halo:{name:"金色光輪",icon:"🌟",desc:"金色光環＋光芒掃過頭像"},sakura:{name:"櫻花特效",icon:"🌸",desc:"粉色微光＋花瓣飄落"},
+  snow:{name:"聖誕飄雪",icon:"❄️",desc:"冰藍外框＋積雪與雪花"},xmas:{name:"聖誕燈飾",icon:"🎄",desc:"紅綠金外框＋小燈泡閃爍"}};
+const SKIN_PROMOS=[{id:"trial1",name:"造型試穿活動",skins:["halo","sakura"],days:3,until:"2026-11-12"},
+  {id:"xmas26",name:"聖誕限定外框",skins:["snow","xmas"],until:"2026-12-30",fixed:true}]; // fixed：不算天數，until 當天結束時一起回收
 const SKIN_DAY=864e5;
 function skinNow(){const t=Date.now();if(typeof SAVE!=="undefined"&&SAVE&&SAVE.skin){if(t>(SAVE.skin.seen||0))SAVE.skin.seen=t;return SAVE.skin.seen;}return t;}
 function skinOf(id){const k=typeof SAVE!=="undefined"&&SAVE&&SAVE.skin&&SAVE.skin.worn[id];return k&&SAVE.skin.own[k]&&SKINS[k]?k:"";}
-function skinFx(id){const k=CARDS[id]?skinOf(id):"";return k?`<i class="skfx sk-${k}">${k==="sakura"?"<b></b>".repeat(6):""}</i>`:"";}
+function skinFx(id){const k=CARDS[id]?skinOf(id):"";const n={sakura:6,snow:10,xmas:8}[k]||0;return k?`<i class="skfx sk-${k}">${"<b></b>".repeat(n)}</i>`:"";}
 // 回收到期或活動已移除的造型，穿著中的換回預設；回傳被回收的造型名稱
 function skinSweep(){
   if(SAVE&&!SAVE.skin)SAVE.skin={own:{},worn:{},claimed:{},seen:0}; // 從較新版本存檔載入時可能沒有這個欄位
@@ -197,8 +199,9 @@ function skinPromoOpen(){return SKIN_PROMOS.find(p=>!SAVE.skin.claimed[p.id]&&sk
 function claimSkins(pid){
   const p=SKIN_PROMOS.find(x=>x.id===pid);if(!p||SAVE.skin.claimed[pid]||skinPromoOpen()!==p)return;
   const now=skinNow();
-  p.skins.forEach(k=>{SAVE.skin.own[k]={until:now+p.days*SKIN_DAY,src:p.id};});
-  SAVE.skin.claimed[pid]=1;save();SFX.ssr();toast(`已領取 ${p.days} 天試用：${p.skins.map(k=>SKINS[k].name).join("、")}`);render();
+  const until=p.fixed?new Date(p.until+"T23:59:59").getTime():now+p.days*SKIN_DAY;
+  p.skins.forEach(k=>{SAVE.skin.own[k]={until,src:p.id};});
+  SAVE.skin.claimed[pid]=1;save();SFX.ssr();toast(`已領取${p.fixed?"限定":` ${p.days} 天試用`}：${p.skins.map(k=>SKINS[k].name).join("、")}`);render();
 }
 function wearSkin(cid,k){
   if(!SAVE.owned[cid])return;
@@ -210,14 +213,14 @@ function skinLeft(){const es=Object.values(SAVE.skin.own);if(!es.length)return "
   return r<=0?"即將到期":`${Math.floor(r/SKIN_DAY)} 天 ${Math.floor(r%SKIN_DAY/36e5)} 小時`;}
 function skinPanel(){
   const p=skinPromoOpen(),own=Object.keys(SAVE.skin.own);
-  if(p)return `<div class="panel" style="text-align:center"><b>🎁 ${p.name}</b><br><span class="dim small">免費領取 ${p.skins.map(k=>SKINS[k].icon+SKINS[k].name).join("、")}，試用 ${p.days} 天，到期自動回收。純外觀，不影響能力。</span><div class="row" style="justify-content:center;margin-top:6px"><button class="pri" onclick="claimSkins('${p.id}')">領取試用</button></div></div>`;
-  if(own.length)return `<div class="panel small" style="text-align:center">🎨 試用造型剩餘 <b>${skinLeft()}</b>，到角色頁就能替角色換造型。</div>`;
+  if(p)return `<div class="panel" style="text-align:center"><b>🎁 ${p.name}</b><br><span class="dim small">免費領取 ${p.skins.map(k=>SKINS[k].icon+SKINS[k].name).join("、")}，${p.fixed?`使用到 ${p.until.slice(5).replace("-","/")}`:`試用 ${p.days} 天`}，到期自動回收。純外觀，不影響能力。</span><div class="row" style="justify-content:center;margin-top:6px"><button class="pri" onclick="claimSkins('${p.id}')">${p.fixed?"免費領取":"領取試用"}</button></div></div>`;
+  if(own.length)return `<div class="panel small" style="text-align:center">🎨 限時造型剩餘 <b>${skinLeft()}</b>，到角色頁就能替角色換造型。</div>`;
   return "";
 }
 function skinHtml(id){
   const own=Object.keys(SAVE.skin.own);if(!own.length)return "";
   const w=skinOf(id);
-  return `<div class="sk small"><b>🎨 造型（試用，剩 ${skinLeft()}）</b><div class="skrow">
+  return `<div class="sk small"><b>🎨 造型（限時，剩 ${skinLeft()}）</b><div class="skrow">
     <button class="mini ${w?"":"on"}" onclick="wearSkin('${id}','')">預設</button>
     ${own.map(k=>`<button class="mini ${w===k?"on":""}" onclick="wearSkin('${id}','${k}')">${SKINS[k].icon}${SKINS[k].name}</button>`).join("")}
     <button class="mini" style="margin-left:auto" onclick="toggleSkFx('${id}')">${document.body.classList.contains("noskfx")?"開啟":"關閉"}特效動畫</button></div>

@@ -52,6 +52,13 @@ try{if(localStorage.getItem("jbts_noord"))document.body.classList.add("noord");}
 function toggleSx(){const off=document.body.classList.toggle("nosx");try{localStorage.setItem("jbts_nosx",off?"1":"");}catch(e){}try{render();}catch(e){}} // 戰鬥結束時的「結算統計與 MVP」：記在這台裝置，預設開；純顯示
 try{if(localStorage.getItem("jbts_nosx"))document.body.classList.add("nosx");}catch(e){}
 function toggleCd(){SAVE.showCd=SAVE.showCd===false;save();render();} // 技能冷卻數字的顯示開關（預設開）
+// 色系：原色／兩個暖色系；記在這台裝置（不進存檔）
+const THEMES={"":"原色",amber:"燭火",rose:"暮霞"};
+let THEME="";
+function applyTheme(){const c=document.documentElement.classList;Object.keys(THEMES).forEach(k=>{if(k)c.toggle("th-"+k,THEME===k);});}
+function setTheme(k){THEME=k;try{localStorage.setItem("jbts_theme",k);}catch(e){}applyTheme();SFX.click();}
+try{const v=localStorage.getItem("jbts_theme");if(v&&THEMES[v])THEME=v;}catch(e){}
+applyTheme();
 // 右上角 ⚙ 的設定視窗：聲音常駐，戰鬥畫面與按鈕外觀預設收合；切換後視窗重開，狀態馬上更新
 const SET_OPEN={}; // 哪些分類目前展開（重開視窗時維持）
 function openSettings(){
@@ -61,6 +68,7 @@ function openSettings(){
     ${row("🎵","背景音樂",SAVE.bgm!==false,"toggleBgm()")}
     <div class="row" style="align-items:center;margin:8px 0"><span>🔉 音樂音量</span><input type="range" min="0" max="100" step="5" value="${BGM_VOL}" oninput="setBgmVol(this.value)" style="flex:1;min-width:0;margin:0 8px"><span id="bgmVolNum" style="min-width:44px;text-align:right">${BGM_VOL}%</span></div>
     ${row("🔊","音效",!SAVE.muted,"toggleMute()")}
+    <div class="row" style="align-items:center;margin:8px 0;gap:6px"><span style="flex:1">🎨 色系</span>${Object.entries(THEMES).map(([k,l])=>`<button class="mini ${THEME===k?"pri":""}" onclick="setTheme('${k}');openSettings()">${l}</button>`).join("")}</div>
     ${group("battle","戰鬥畫面",
       row("✦","冷卻數字",SAVE.showCd!==false,"toggleCd()")
       +row("💥","攻擊特效",!document.body.classList.contains("nobfx"),"toggleBfx()")
@@ -69,7 +77,7 @@ function openSettings(){
     ${group("btn","按鈕外觀",
       row("🔘","立體按鈕",document.body.classList.contains("btn3d"),"toggleBtn3d()")
       +row("🫧","半透明按鈕",document.body.classList.contains("btnglass"),"toggleBtnGlass()"))}
-    <p class="dim small" style="margin:10px 0 0">音量、特效與外觀只記在這台裝置。</p>
+    <p class="dim small" style="margin:10px 0 0">音量、色系、特效與外觀只記在這台裝置。</p>
     <div class="row" style="margin-top:12px"><button onclick="closeModal();openGuide(0)">❓ 玩法導引</button><button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
 }
 

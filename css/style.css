@@ -636,6 +636,10 @@ html.th-light .gfx{color:#0a6f8f}
 html.th-light h3{color:#3a464d}
 html.th-light .nexthint{background:linear-gradient(90deg,#fde4df,var(--panel))}
 html.th-light .fl.gas{background:linear-gradient(90deg,#e4f0cf,#d4e8b6)}
+html.th-light nav button.on,html.th-light .filters button.on{color:#a8351f;font-weight:700;background:#fdeceb}
+html.th-light .ratebar{background:#ddd5c3}
+html.th-light .banner{--text:#dde2e8;--dim:#a4adb9;color:#dde2e8}
+html.th-light .banner button:not(.pri):not(.gold){--text:#dde2e8;background:#2a313b;border-color:#4a5563;color:#dde2e8}
 .tdot{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:5px;vertical-align:-.05em;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 html[class*="th-"] body{background:radial-gradient(ellipse at top,var(--glow) 0%,var(--bg) 60%) fixed}
 html[class*="th-"] header{background:var(--head)}

@@ -53,9 +53,9 @@ function toggleSx(){const off=document.body.classList.toggle("nosx");try{localSt
 try{if(localStorage.getItem("jbts_nosx"))document.body.classList.add("nosx");}catch(e){}
 function toggleCd(){SAVE.showCd=SAVE.showCd===false;save();render();} // 技能冷卻數字的顯示開關（預設開）
 // 色系：原色／兩個暖色系；記在這台裝置（不進存檔）
-const THEMES={"":"原色",amber:"燭火",rose:"暮霞",teal:"青綠",navy:"藏青",wine:"酒紅",forest:"森林",violet:"紫晶"};
+const THEMES={"":"原色",amber:"燭火",rose:"暮霞",light:"淺色",teal:"青綠",navy:"藏青",wine:"酒紅",forest:"森林",violet:"紫晶"};
 // 設定裡按鈕前面的小色點（青綠～紫晶參考「主持人 APP」的配色風格，改成深色版）
-const THEME_DOT={"":"#8a94a0",amber:"#c98a3a",rose:"#b8586e",teal:"#218787",navy:"#2b59a8",wine:"#9b2f45",forest:"#47742f",violet:"#6a46b0"};
+const THEME_DOT={"":"#8a94a0",amber:"#c98a3a",rose:"#b8586e",light:"#e9e2d0",teal:"#218787",navy:"#2b59a8",wine:"#9b2f45",forest:"#47742f",violet:"#6a46b0"};
 let THEME="";
 function applyTheme(){const c=document.documentElement.classList;Object.keys(THEMES).forEach(k=>{if(k)c.toggle("th-"+k,THEME===k);});}
 function setTheme(k){THEME=k;try{localStorage.setItem("jbts_theme",k);}catch(e){}applyTheme();SFX.click();}

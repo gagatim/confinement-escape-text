@@ -274,24 +274,45 @@ function viewFit(){
   ${bar?`<div class="fitpad"></div>${bar}`:""}`;
 }
 /* ----- 一鍵最佳裝備：以角色戰力（含套裝）挑每個欄位最好的；不會拿走其他角色身上的裝備 ----- */
-function fitBest(id){
+// 優先素質（最多 3 個，依點選順序＝重要程度）；空的就用「角色戰力」。記在這台裝置上
+const BEST_STATS=["hp","atk","def","spd","crit","steal","dodge","dr"],BEST_W=[3,2,1];
+let BEST_PRI=[];
+try{const v=JSON.parse(localStorage.getItem("jbts_bestpri"));if(Array.isArray(v))BEST_PRI=v.filter(k=>BEST_STATS.includes(k)).slice(0,3);}catch(e){}
+// 每個欄位逐一挑最高分的裝備（跑兩輪，讓套裝效果也算進去）
+function fitSearch(id,score){
   const o=SAVE.owned[id],eq={...(o.eq||{})};
   for(let pass=0;pass<2;pass++)Object.keys(SLOTS).forEach(sl=>{
-    let best=eq[sl]&&!fitWhy(id,gearById(eq[sl]))?eq[sl]:0,bp=best?fitPow(id,eq):-1e9;
+    let best=eq[sl]&&!fitWhy(id,gearById(eq[sl]))?eq[sl]:0,bp=best?score(eq):-1e9;
     SAVE.gear.filter(g=>GEAR[g.base].slot===sl&&!fitWhy(id,g)&&(!gearOwner(g.uid)||gearOwner(g.uid)===id)).forEach(g=>{
-      const p=fitPow(id,{...eq,[sl]:g.uid});if(p>bp){bp=p;best=g.uid;}});
+      const p=score({...eq,[sl]:g.uid});if(p>bp){bp=p;best=g.uid;}});
     if(best)eq[sl]=best;});
   return eq;
 }
+// 優先素質模式：每個素質先算出「單獨追求它」能達到的最大值，再把各項達成的比例依 3:2:1 加權（戰力只拿來分高下）
+function fitBest(id,pri=BEST_PRI){
+  if(!pri.length)return fitSearch(id,eq=>fitPow(id,eq));
+  const ref=pri.map(k=>{const e=fitSearch(id,q=>fitStats(id,q)[k]);return fitStats(id,e)[k];});
+  return fitSearch(id,eq=>{const s=fitStats(id,eq);return pri.reduce((a,k,i)=>a+(ref[i]>0?BEST_W[i]*s[k]/ref[i]:0),0)+fitPow(id,eq)*1e-9;});
+}
+function bestPri(k){
+  const i=BEST_PRI.indexOf(k);
+  if(i>=0)BEST_PRI.splice(i,1);else if(BEST_PRI.length<3)BEST_PRI.push(k);else{toast("最多選 3 個，先取消一個");return;}
+  try{localStorage.setItem("jbts_bestpri",JSON.stringify(BEST_PRI));}catch(e){}
+  SFX.click();openBest();
+}
+function bestClear(){BEST_PRI=[];try{localStorage.setItem("jbts_bestpri","[]");}catch(e){}SFX.click();openBest();}
 function openBest(){
   const id=FIT_CHAR,o=SAVE.owned[id],cur=o.eq||{},nw=fitBest(id);
   const ch=Object.keys(SLOTS).filter(sl=>nw[sl]!==cur[sl]);
-  if(!ch.length)return openModal(`<h3>✨ 一鍵最佳</h3><p class="dim">${CARDS[id].name} 身上已經是目前最好的搭配了。</p><div class="row"><button onclick="closeModal()">關閉</button></div>`);
+  const pick=`<div class="small dim" style="margin-top:6px">最在乎的素質（最多 3 個，<b>先點的最優先</b>；不選就看角色戰力）：</div>
+    <div class="filters" style="margin-top:4px">${BEST_STATS.map(k=>{const i=BEST_PRI.indexOf(k);return `<button class="${i>=0?"on":""}" onclick="bestPri('${k}')">${i>=0?["①","②","③"][i]+" ":""}${stIcon(k)}${ST_LBL[k]}</button>`;}).join("")}${BEST_PRI.length?`<button onclick="bestClear()">清除</button>`:""}</div>`;
+  const rule=BEST_PRI.length?`依 ${BEST_PRI.map(k=>ST_LBL[k]).join("＞")} 的順序，盡量把這些素質拉到最高（第 1、2、3 項的重視程度約 3：2：1）。`:"以角色戰力（含套裝效果）計算。";
+  const head=`<h3>✨ ${CARDS[id].name} 的最佳裝備</h3><p class="dim small">${rule}只用倉庫裡沒人穿的裝備，不會拿走其他角色的。</p>${pick}`;
+  if(!ch.length)return openModal(`${head}<p class="dim">${CARDS[id].name} 身上已經是這個條件下最好的搭配了。</p><div class="row"><button onclick="closeModal()">關閉</button></div>`);
   const dp=fitPow(id,nw)-fitPow(id,cur),sn=setNote(id,cur,nw);
-  openModal(`<h3>✨ ${CARDS[id].name} 的最佳裝備</h3>
-    <p class="dim small">以角色戰力（含套裝效果）計算，只用倉庫裡沒人穿的裝備，不會拿走其他角色的。</p>
+  openModal(`${head}
     ${ch.map(sl=>{const x=gearById(cur[sl]),y=gearById(nw[sl]);return `<div class="mvrow"><div><div class="small dim">${SLOTS[sl]}</div><div class="small">${x?gearLine(x):`<span class="dim">空</span>`} → ${gearLine(y)}</div></div></div>`;}).join("")}
-    <div class="sk">${fitDiff(fitStats(id,cur),fitStats(id,nw))||`<span class="dim">素質不變</span>`}<div class="small">${sn?sn+"　":""}角色戰力 <b class="${dp>0?"dpos":"dneg"}">⚡${dpTxt(dp)}</b></div></div>
+    <div class="sk">${fitDiff(fitStats(id,cur),fitStats(id,nw))||`<span class="dim">素質不變</span>`}<div class="small">${sn?sn+"　":""}角色戰力 <b class="${dp>0?"dpos":dp<0?"dneg":""}">⚡${dpTxt(dp)}</b></div></div>
     <div class="row" style="margin-top:10px"><button class="pri" onclick="doBest()">✅ 全部換上</button><button style="margin-left:auto" onclick="closeModal()">取消</button></div>`);
 }
 function doBest(){

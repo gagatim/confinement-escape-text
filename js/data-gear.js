@@ -128,7 +128,7 @@ function gearImg(base,cls=""){
   const G=GEAR[base];if(!GEAR_IMG.has(base))return G.icon;
   return `<img class="gimg ${cls}" src="images/equipment/${base}.webp" alt="${G.name}" draggable="false" loading="lazy" onerror="this.outerHTML='${G.icon}'">`;
 }
-const ST_LBL={hp:"❤",atk:"⚔",def:"🛡",spd:"💨",crit:"暴擊",steal:"吸血",dodge:"閃避",dr:"減傷",acc:"命中",pen:"穿透",ccres:"控抗"};
+const ST_LBL={hp:"生命",atk:"攻",def:"防",spd:"速",crit:"暴擊",steal:"吸血",dodge:"閃避",dr:"減傷",acc:"命中",pen:"穿透",ccres:"控抗"};
 const ST_PCT={crit:1,steal:1,dodge:1,dr:1,acc:1,pen:1,ccres:1};
 const DR_CAP=30; // 裝備減傷%上限
 // 穿透：攻擊時額外無視對方這個 % 的防禦（上限 PEN_CAP）；控制抗性：被暈眩時有這個 % 的機率完全抵抗（上限 CCRES_CAP）。
@@ -153,10 +153,13 @@ function gearStats(g){
   (g.fx||[]).forEach(f=>o[f.k]=(o[f.k]||0)+f.v);
   return o;
 }
-function statStr(o){return Object.keys(ST_LBL).filter(k=>o[k]).map(k=>ST_PCT[k]?`${ST_LBL[k]}+${o[k]}%`:`${ST_LBL[k]}+${o[k]}`).join(" ");}
+// 數值圖示（樣式在 style.css 的 .sti／.st-*；命中、穿透、控抗沒有圖示，只顯示文字）
+function stIcon(k){return `<span class="sti st-${k}" aria-hidden="true"></span>`;}
+function stChip(k,v){return `<span class="stw">${["acc","pen","ccres"].includes(k)?"":stIcon(k)}<span class="st-${k}">${ST_LBL[k]}</span><b>${v}</b></span>`;}
+function statStr(o){return Object.keys(ST_LBL).filter(k=>o[k]).map(k=>stChip(k,`+${o[k]}${ST_PCT[k]?"%":""}`)).join(" ");}
 // 詞條滿值（該稀有度能骰到的最大值）會用金色閃光標示
 function fxStr(g){const q=GEAR[g.base].q,sl=GEAR[g.base].slot;return (g.fx||[]).map(f=>{
-  const s=`${AFFIX[f.k].n}+${f.v}${AFFIX[f.k].pct?"%":""}`;
+  const s=`${stIcon(f.k)}${AFFIX[f.k].n} +${f.v}${AFFIX[f.k].pct?"%":""}`;
   const top=affixTop(f.k,q,sl);
   if(f.oc)return `<span class="fxoc" style="color:var(--gold)" title="超頻額外詞條（強化轉移會一起轉走）">⚡${s}</span>`;
   if(f.v>affixSpan(f.k,q,sl)[1])return `<span class="fxrare" title="稀有詞條：超過上限 +1">💎${s}</span>`;

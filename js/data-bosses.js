@@ -126,7 +126,7 @@ function openBoss(id){
   const i=BOSS_LIST.indexOf(id),M=MONSTERS[id],r=bossReward(i),n=SAVE.bosses[id]||0,G=GEAR[BOSS_DROP[id]];
   openModal(`<div class="detail"><div class="av"><img src="images/bosses/${id}_1.webp" alt=""></div><div style="flex:1">
     <div class="rEX">支線魔王 ${i+1}／8</div><h2 style="margin:2px 0">${M.name}</h2><div class="small" style="font-style:italic">「${M.quote}」</div>
-    <div class="small">❤${M.hp}（爆氣後再 ${Math.round(M.hp*M.boss2.hp)}）　⚔${M.atk}　🛡${M.def}　💨${M.spd}</div></div></div>
+    <div class="small">${stChip("hp",M.hp)}（爆氣後再 ${Math.round(M.hp*M.boss2.hp)}） ${["atk","def","spd"].map(k=>stChip(k,M[k])).join(" ")}</div></div></div>
     <div class="sk"><b>📜 ${M.name}的故事</b>${BOSS_STORY[id].map(p=>`<p style="margin:6px 0">${p}</p>`).join("")}</div>
     ${skillHtml(M)}
     ${BOSS_MINION[id]?`<div class="sk"><b>🧑‍🤝‍🧑 隨從：${BOSS_MINION[id].name} ×2</b> <span class="dim small">（生命、攻擊、防禦、速度都是魔王的 1/3，開戰時一起出場）</span></div>${skillHtml(MONSTERS[id+"_m"])}`:""}

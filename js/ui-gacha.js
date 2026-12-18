@@ -118,7 +118,7 @@ function confirmBreak(id){
     <p>成功率 <b style="color:var(--gold)">${brRate(b)}%</b>，需要 <b>💎突破石 ×${need}</b>（持有 ${have}）。</p>
     <p class="small">成功：星星回到 <b>1★</b> 重新累積，目前的能力<b>全部保留</b>，另外全能力 <b style="color:var(--gold)">+1.5%</b>（突破後每升 1 星 +2.5%）。<br>
     <span style="color:#ff8a8a">失敗：突破石消失，但<b>不會降星</b>。</span></p>
-    <p class="small">突破 ${b} 5★：❤${cur.maxHp} ⚔${cur.atk} → 突破 ${b+1} 1★：<span style="color:var(--green)">❤${nx.maxHp} ⚔${nx.atk}</span></p>
+    <p class="small">突破 ${b} 5★：${stRow([["hp",cur.maxHp],["atk",cur.atk]])} → 突破 ${b+1} 1★：${stRow([["hp",nx.maxHp],["atk",nx.atk]])}</p>
     <p class="dim small">突破石：商店購買、主線魔王、深淵守門者、練功房掉落。突破越多次，需要的突破石越多、成功率越低（最多 ${BR_MAX} 次）。</p>
     <div class="row"><button class="pri" onclick="doBreak('${id}')" ${have<need?"disabled":""}>✨ 突破（💎×${need}）</button>
     ${have<need?`<button class="gold" onclick="SHOP_TAB='charm';closeModal();go('shop')">🛒 去買突破石</button>`:""}

@@ -155,7 +155,9 @@ function gearStats(g){
 }
 // 數值圖示（樣式在 style.css 的 .sti／.st-*；命中、穿透、控抗沒有圖示，只顯示文字）
 function stIcon(k){return `<span class="sti st-${k}" aria-hidden="true"></span>`;}
-function stChip(k,v){return `<span class="stw">${["acc","pen","ccres"].includes(k)?"":stIcon(k)}<span class="st-${k}">${ST_LBL[k]}</span><b>${v}</b></span>`;}
+const ST_TIP={hp:"生命：歸零就倒下",atk:"攻擊：決定造成的傷害",def:"防禦：每 1 點抵銷 0.7 點受到的傷害",spd:"速度：越高越早行動",crit:"暴擊：攻擊多出的暴擊機率，暴擊傷害 1.5 倍",steal:"吸血：把造成傷害的一部分轉成自己的生命",dodge:"閃避：完全閃過攻擊的機率，上限 50%",dr:"減傷：受到的傷害再減少一定比例，上限 30%",acc:"命中：降低對方的閃避",pen:"穿透：無視對方一部分防禦",ccres:"控抗：抵抗暈眩的機率"};
+function stRow(pairs){return pairs.map(([k,v])=>stChip(k,v)).join(" ");}
+function stChip(k,v){return `<span class="stw" title="${ST_TIP[k]||""}">${["acc","pen","ccres"].includes(k)?"":stIcon(k)}<span class="st-${k}">${ST_LBL[k]}</span><b>${v}</b></span>`;}
 function statStr(o){return Object.keys(ST_LBL).filter(k=>o[k]).map(k=>stChip(k,`+${o[k]}${ST_PCT[k]?"%":""}`)).join(" ");}
 // 詞條滿值（該稀有度能骰到的最大值）會用金色閃光標示
 function fxStr(g){const q=GEAR[g.base].q,sl=GEAR[g.base].slot;return (g.fx||[]).map(f=>{

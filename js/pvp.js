@@ -12,7 +12,7 @@ function viewArena(){
   return `<h2>競技場・第 ${SAVE.arenaTier} 層</h2>
   <p class="dim">地下格鬥場。觀眾席上的看守們正在下注。贏了晉級，獎勵 🪙${arenaReward()}。</p>
   <h3>對手</h3><div class="cardgrid">${ARENA_FOES.map(f=>{const c=CARDS[f.id],s=cardStats(f.id,f.stars,f.scale);
-    return `<div class="ccard ${c.r}" onclick="showFoe('${f.id}')"><div class="av">${avatar(f.id)}</div><div class="nm">${c.name}</div><div class="stars">${starStr(f.stars)}</div><div class="small dim">❤${s.maxHp} ⚔${s.atk}</div></div>`;}).join("")}</div>
+    return `<div class="ccard ${c.r}" onclick="showFoe('${f.id}')"><div class="av">${avatar(f.id)}</div><div class="nm">${c.name}</div><div class="stars">${starStr(f.stars)}</div><div class="small">${stRow([["hp",s.maxHp],["atk",s.atk]])}</div></div>`;}).join("")}</div>
   <h3>你的隊伍</h3><div class="cardgrid">${SAVE.team.map(id=>cardTile(id,`showCard('${id}')`)).join("")||"<span class='dim'>尚未編隊</span>"}</div>
   <div class="row" style="margin-top:14px"><button class="pri" onclick="startArena()" ${SAVE.team.length?"":"disabled"}>⚔ 開戰</button>
   <button onclick="genArenaFoes();render()">換一批對手</button></div>`;

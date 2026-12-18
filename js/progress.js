@@ -56,7 +56,7 @@ function viewTrain(){
   <div class="panel">
     <div class="row"><b>選擇關卡</b><span class="dim small">（已解鎖到第 ${top} 關／共 ${TRAIN_MAX} 關）</span></div>
     <div class="filters">${Array.from({length:top},(_,i)=>i+1).map(i=>`<button class="${i===TRAIN_SEL?"on":""}" onclick="TRAIN_SEL=${i};render()">${i}${i<=best?"✓":""}</button>`).join("")}</div>
-    <div class="small">第 ${TRAIN_SEL} 關：${TRAIN_SEL<3?2:3} 隻怪物（每隻約 ❤${ss.maxHp} ⚔${ss.atk}）</div>
+    <div class="small">第 ${TRAIN_SEL} 關：${TRAIN_SEL<3?2:3} 隻怪物（每隻約 ${stRow([["hp",ss.maxHp],["atk",ss.atk]])}）</div>
     <div class="small" style="color:var(--gold)">勝利：每名參戰角色經驗 +${r.exp}・🪙${r.gold}・10% 機率掉裝備</div>
     <div class="small dim">戰敗沒有懲罰；倒下的角色經驗減半。</div>
   </div>
@@ -141,8 +141,8 @@ function viewDino(){
     <p>連續 <b>${N}</b> 關，每關 <b>${DINO_EGGS}</b> 顆恐龍蛋。打完一關<b>馬上接著下一關</b>，中間不會回血，也不能換人。</p>
     <ul class="dim small" style="padding-left:18px;margin:0">
       <li>恐龍蛋血很厚、傷害很低，考驗隊伍的持久力。</li>
-      <li>每顆約 ❤${s.maxHp} ⚔${s.atk} 🛡${dinoBaseDef(1+o)+z.pas(1).v}（第 1 關）→ ❤${e.maxHp} ⚔${e.atk} 🛡${dinoBaseDef(N+o)+z.pas(N).v}（第 ${N} 關）。防禦含被動「厚實蛋殼」（${z.pasTxt}）。</li>
-      ${z.boss?`<li>最後一關（第 ${N} 關）有魔王「${MONSTERS[z.boss].name}」：${MONSTERS[z.boss].emoji} ❤${MONSTERS[z.boss].hp} ⚔${MONSTERS[z.boss].atk} 🛡${MONSTERS[z.boss].def} ⚡${MONSTERS[z.boss].spd}，帶 ${DINO_EGGS-1} 顆恐龍蛋一起出現。技能「${MONSTERS[z.boss].skill.name}」：${MONSTERS[z.boss].skill.desc}被動「${MONSTERS[z.boss].passive.name}」：${MONSTERS[z.boss].passive.desc}</li>`:""}
+      <li>每顆約 ${stRow([["hp",s.maxHp],["atk",s.atk],["def",dinoBaseDef(1+o)+z.pas(1).v]])}（第 1 關）→ ${stRow([["hp",e.maxHp],["atk",e.atk],["def",dinoBaseDef(N+o)+z.pas(N).v]])}（第 ${N} 關）。防禦含被動「厚實蛋殼」（${z.pasTxt}）。</li>
+      ${z.boss?`<li>最後一關（第 ${N} 關）有魔王「${MONSTERS[z.boss].name}」：${MONSTERS[z.boss].emoji} ${stRow(["hp","atk","def","spd"].map(k=>[k,MONSTERS[z.boss][k]]))}，帶 ${DINO_EGGS-1} 顆恐龍蛋一起出現。技能「${MONSTERS[z.boss].skill.name}」：${MONSTERS[z.boss].skill.desc}被動「${MONSTERS[z.boss].passive.name}」：${MONSTERS[z.boss].passive.desc}</li>`:""}
       ${z.soon?`<li>📅 ${z.soon}。</li>`:""}
       <li>全隊倒下就結束；戰敗沒有懲罰，也沒有獎勵。</li>
       <li>每天最多挑戰 <b>${z.tries}</b> 次（今天還剩 <b>${dinoTriesLeft(zi)}</b> 次；一開打就算一次，戰敗也算，用完就不能再挑戰）。</li>

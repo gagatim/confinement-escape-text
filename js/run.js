@@ -1169,7 +1169,7 @@ function viewRun(){
     return `<div class="member ${m.alive?"":"deadm"}"><div class="mav">${avatar(m.id)}</div><div class="mi">
       <b style="color:${m.ally?"var(--gold)":"var(--sideA)"}">${m.ally?"🤝 ":""}${m.name}</b> <span class="stars">${"★".repeat(m.stars)}</span>
       <div class="hpbar ${pct>50?"hi":""}"><i style="width:${pct}%"></i><span>${m.hp}/${m.maxHp}</span></div>
-      <div class="dim">⚔${cardStats(m.id,m.stars,m.scale,m.br||0).atk+memberAtk(m)} ${m.weapon?ITEMS[m.weapon].icon:""} ${m.bonus.def?"🛡+"+m.bonus.def:""}</div>
+      <div class="dim">${stChip("atk",cardStats(m.id,m.stars,m.scale,m.br||0).atk+memberAtk(m))} ${m.weapon?ITEMS[m.weapon].icon:""} ${m.bonus.def?"🛡+"+m.bonus.def:""}</div>
       ${m.ally?`<div class="trust"><i style="width:${clamp(m.trust,0,100)}%;background:${m.trust<40?"var(--red)":"var(--gold)"}"></i></div><div class="dim">信任 ${m.trust}</div>`:""}
     </div>${r.sel!=null&&m.alive&&r.active?`<button class="mini gold" onclick="applyOutItem(${i})">使用</button>`:""}</div>`;}).join("");
   const side=`<div class="panel">

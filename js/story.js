@@ -146,7 +146,7 @@ function confirmEvolve(){
   if(SAVE.run||RUN){toast("遠征中無法進化，請先結束遠征");return;}
   openModal(`<h3>🆙 肥宅進化</h3><div class="detail"><div class="av fx-SSR">${avatar("fatty2")}</div><div style="flex:1">
     <div class="rSSR">SSR</div><h2 style="margin:2px 0">肥宅</h2>
-    <div class="small">❤ ${CARDS.fatty2.hp}　⚔ ${CARDS.fatty2.atk}　🛡 ${CARDS.fatty2.def}　💨 ${CARDS.fatty2.spd}</div></div></div>
+    <div>${stRow(["hp","atk","def","spd"].map(k=>[k,CARDS.fatty2[k]]))}</div></div></div>
     ${skillHtml(CARDS.fatty2)}
     <p class="dim small">SR 肥宅會變成 SSR 肥宅，<b>等級、星數、突破、裝備、果實全部保留</b>，隊伍位置也不變。進化後這張 SR 肥宅會消失，但之後還是可以在招募所抽到 SR 肥宅；SSR 肥宅不進招募池。</p>
     <div class="row"><button class="pri" onclick="evolveFatty()">🆙 進化</button><button onclick="closeModal()" style="margin-left:auto">取消</button></div>`);

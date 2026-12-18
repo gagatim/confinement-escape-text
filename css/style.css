@@ -666,6 +666,7 @@ html[class*="th-"] body.btnglass button:not(.pri):not(.gold):not(.ok){background
 .fpd{font-size:15px}
 .gpow.fpd.dpos{color:var(--green)}
 .gpow.fpd.dneg{color:var(--red)}
+.ccard .stw{font-size:13px}
 .setb,.setb .stw,.panel.small .stw,.sk .stw,.detail .stw{font-size:14px}
 .frow .fd{font-size:15px}
 .fitbar .fcmpt,.fitbar .fchgs{font-size:16px}

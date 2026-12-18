@@ -120,7 +120,7 @@ function showCard(id){
   openModal(`<div class="detail"><div class="av fx-${c.r} ${o&&o.br?brTier(o.br):""}">${avatar(id)}</div><div style="flex:1">
     <div class="r${c.r}">${c.r} ${o?starStr(o.stars,brOf(id)):""}</div><h2 style="margin:2px 0">${c.name}</h2>
     <div>${clsTag(id)} <span class="dim small">${CLASSES[c.cls].desc}</span></div>${o?lvBar(id):""}
-    <div class="small">❤ ${sv("hp",s.maxHp)}　⚔ ${sv("atk",s.atk)}　🛡 ${sv("def",s.def)}　💨 ${sv("spd",s.spd)}</div>
+    <div>${stRow([["hp",sv("hp",s.maxHp)],["atk",sv("atk",s.atk)],["def",sv("def",s.def)],["spd",sv("spd",s.spd)]])}</div>
     ${o?fruitBonusLine(id):""}
     ${o?`<div class="gslots">${Object.keys(SLOTS).map(sl=>{const g=gearById(o.eq&&o.eq[sl]);
       return `<div class="gslot ${g?"has "+GEAR[g.base].q:""}" onclick="openSlot('${id}','${sl}')"><div class="gi">${g?gearImg(g.base):"＋"}</div>${g?`<b class="r${GEAR[g.base].q}">${qTag(GEAR[g.base].q)}${GEAR[g.base].name}${g.lv?" +"+g.lv:""}</b>${lvOk(id,g.base)?"":`<div class="req bad">⚠ 需 Lv.${GEAR_REQ[GEAR[g.base].q]}，未生效</div>`}`:`<span class="dim">${SLOTS[sl]}</span>`}</div>`;}).join("")}${lockedSlotsHtml()}</div>
@@ -469,7 +469,7 @@ function convBlock(id){
   if(RUN&&RUN.active&&RUN.party.some(m=>!m.ally&&m.id===id))return "遠征中";
   return "";
 }
-function convStat(id,stars,lv){const s=cardStats(id,stars,lvMul(lv),brOf(id));return `❤${s.maxHp} ⚔${s.atk}`;}
+function convStat(id,stars,lv){const s=cardStats(id,stars,lvMul(lv),brOf(id));return stRow([["hp",s.maxHp],["atk",s.atk]]);}
 // 轉換後目標的等級、經驗、星數
 function convResult(src,dst){
   const s=SAVE.owned[src],d=SAVE.owned[dst],sl=lvOf(src),dl=lvOf(dst);

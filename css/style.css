@@ -613,6 +613,12 @@ footer.credit a{color:var(--gold)}
 /* 暖色系（⚙ 設定可切換）：只換底色、框線和文字色，稀有度與陣營顏色不動 */
 html.th-amber{--bg:#17100a;--panel:#241a10;--panel2:#302315;--line:#4f3a22;--text:#f3e6d0;--dim:#b39c7c;--hover:#3d2c1a;--head:rgba(23,16,10,.92);--glow:#3a2410;--glass:rgba(58,42,24,.5)}
 html.th-rose{--bg:#180e12;--panel:#27171d;--panel2:#341f27;--line:#57323f;--text:#f6e3e4;--dim:#bd969d;--hover:#432833;--head:rgba(24,14,18,.92);--glow:#43202a;--glass:rgba(66,38,48,.5)}
+html.th-teal{--bg:#0e1517;--panel:#162124;--panel2:#1e2d31;--line:#2f4a4e;--text:#e6ecee;--dim:#9fb0b7;--hover:#284046;--head:rgba(12,46,48,.92);--glow:#0c3234;--glass:rgba(40,64,70,.5)}
+html.th-navy{--bg:#0e1420;--panel:#172033;--panel2:#1f2b42;--line:#34456a;--text:#e4e9f4;--dim:#93a0bd;--hover:#2a3a5a;--head:rgba(14,20,32,.92);--glow:#1a2c52;--glass:rgba(34,50,84,.5)}
+html.th-wine{--bg:#1c0c11;--panel:#2b141b;--panel2:#391b25;--line:#632a3a;--text:#f5e2e5;--dim:#c0919b;--hover:#4a2230;--head:rgba(28,12,17,.92);--glow:#4a1524;--glass:rgba(74,34,48,.5)}
+html.th-forest{--bg:#0f160c;--panel:#182313;--panel2:#212f1b;--line:#3c5530;--text:#e6efdc;--dim:#9bb08c;--hover:#2d4023;--head:rgba(15,22,12,.92);--glow:#1f3a14;--glass:rgba(45,64,35,.5)}
+html.th-violet{--bg:#130e1e;--panel:#1d1530;--panel2:#281d42;--line:#463468;--text:#ece6f7;--dim:#a99bc8;--hover:#36285a;--head:rgba(19,14,30,.92);--glow:#2f1f58;--glass:rgba(54,40,90,.5)}
+.tdot{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:5px;vertical-align:-.05em;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 html[class*="th-"] body{background:radial-gradient(ellipse at top,var(--glow) 0%,var(--bg) 60%) fixed}
 html[class*="th-"] header{background:var(--head)}
 html[class*="th-"] button:hover:not(:disabled):not(.pri):not(.gold):not(.ok){background:var(--hover);border-color:var(--dim)}

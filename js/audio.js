@@ -53,7 +53,9 @@ function toggleSx(){const off=document.body.classList.toggle("nosx");try{localSt
 try{if(localStorage.getItem("jbts_nosx"))document.body.classList.add("nosx");}catch(e){}
 function toggleCd(){SAVE.showCd=SAVE.showCd===false;save();render();} // 技能冷卻數字的顯示開關（預設開）
 // 色系：原色／兩個暖色系；記在這台裝置（不進存檔）
-const THEMES={"":"原色",amber:"燭火",rose:"暮霞"};
+const THEMES={"":"原色",amber:"燭火",rose:"暮霞",teal:"青綠",navy:"藏青",wine:"酒紅",forest:"森林",violet:"紫晶"};
+// 設定裡按鈕前面的小色點（青綠～紫晶參考「主持人 APP」的配色風格，改成深色版）
+const THEME_DOT={"":"#8a94a0",amber:"#c98a3a",rose:"#b8586e",teal:"#218787",navy:"#2b59a8",wine:"#9b2f45",forest:"#47742f",violet:"#6a46b0"};
 let THEME="";
 function applyTheme(){const c=document.documentElement.classList;Object.keys(THEMES).forEach(k=>{if(k)c.toggle("th-"+k,THEME===k);});}
 function setTheme(k){THEME=k;try{localStorage.setItem("jbts_theme",k);}catch(e){}applyTheme();SFX.click();}
@@ -68,7 +70,7 @@ function openSettings(){
     ${row("🎵","背景音樂",SAVE.bgm!==false,"toggleBgm()")}
     <div class="row" style="align-items:center;margin:8px 0"><span>🔉 音樂音量</span><input type="range" min="0" max="100" step="5" value="${BGM_VOL}" oninput="setBgmVol(this.value)" style="flex:1;min-width:0;margin:0 8px"><span id="bgmVolNum" style="min-width:44px;text-align:right">${BGM_VOL}%</span></div>
     ${row("🔊","音效",!SAVE.muted,"toggleMute()")}
-    <div class="row" style="align-items:center;margin:8px 0;gap:6px"><span style="flex:1">🎨 色系</span>${Object.entries(THEMES).map(([k,l])=>`<button class="mini ${THEME===k?"pri":""}" onclick="setTheme('${k}');openSettings()">${l}</button>`).join("")}</div>
+    <div class="row" style="align-items:center;margin:8px 0;gap:6px"><span style="flex:1">🎨 色系</span>${Object.entries(THEMES).map(([k,l])=>`<button class="mini ${THEME===k?"pri":""}" onclick="setTheme('${k}');openSettings()"><i class="tdot" style="background:${THEME_DOT[k]}"></i>${l}</button>`).join("")}</div>
     ${group("battle","戰鬥畫面",
       row("✦","冷卻數字",SAVE.showCd!==false,"toggleCd()")
       +row("💥","攻擊特效",!document.body.classList.contains("nobfx"),"toggleBfx()")

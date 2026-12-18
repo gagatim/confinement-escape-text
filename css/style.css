@@ -618,6 +618,24 @@ html.th-navy{--bg:#0e1420;--panel:#172033;--panel2:#1f2b42;--line:#34456a;--text
 html.th-wine{--bg:#1c0c11;--panel:#2b141b;--panel2:#391b25;--line:#632a3a;--text:#f5e2e5;--dim:#c0919b;--hover:#4a2230;--head:rgba(28,12,17,.92);--glow:#4a1524;--glass:rgba(74,34,48,.5)}
 html.th-forest{--bg:#0f160c;--panel:#182313;--panel2:#212f1b;--line:#3c5530;--text:#e6efdc;--dim:#9bb08c;--hover:#2d4023;--head:rgba(15,22,12,.92);--glow:#1f3a14;--glass:rgba(45,64,35,.5)}
 html.th-violet{--bg:#130e1e;--panel:#1d1530;--panel2:#281d42;--line:#463468;--text:#ece6f7;--dim:#a99bc8;--hover:#36285a;--head:rgba(19,14,30,.92);--glow:#2f1f58;--glass:rgba(54,40,90,.5)}
+/* 淺色版（參考主持人 APP 的米色底＋青綠）：文字用的亮色（金、藍、綠…）改深，避免在淺底看不清楚 */
+html.th-light{color-scheme:light;--bg:#f4f1ea;--panel:#fffdf8;--panel2:#ece7d9;--line:#d9d3c4;--text:#1f2a30;--dim:#5f6b72;--hover:#e3dcc8;--head:rgba(244,241,234,.95);--glow:#fffaf0;--glass:rgba(255,253,248,.65);
+  --red:#c2412d;--gold:#a8680a;--purple:#7a45d6;--blue:#1f6fd0;--green:#2a7d49;--gas:#4d8a1c;--sideA:#1f6fd0;--sideB:#c23c3c}
+html.th-light .st-hp{color:#d6457a}html.th-light .st-atk{color:#d8392c}html.th-light .st-def{color:#2b6fd0}html.th-light .st-spd{color:#1f9a4a}
+html.th-light .st-crit{color:#a8680a}html.th-light .st-steal{color:#c2307c}html.th-light .st-dodge{color:#0e8f89}html.th-light .st-dr{color:#8a6d2b}
+html.th-light button:hover:not(:disabled){border-color:#9aa3a8;background:var(--hover)}
+html.th-light button.pri{background:#c2412d;border-color:#c2412d;color:#fff}
+html.th-light button.pri:hover:not(:disabled){background:#a8351f}
+html.th-light button.gold{background:#f6e3b4;border-color:var(--gold);color:#5a3b00}
+html.th-light button.ok{background:#d6ecd9;border-color:var(--green);color:#16422a}
+html.th-light header{border-bottom:3px solid #e08a1e}
+html.th-light #modal{background:rgba(31,42,48,.55)}
+html.th-light .fitbar{background:#fffdf8;box-shadow:0 -6px 24px rgba(0,0,0,.2)}
+html.th-light .rEX{color:#0a7f8a;text-shadow:none}html.th-light .rUR{color:#c2184f;text-shadow:none}html.th-light .rN{color:#6b7580}
+html.th-light .gfx{color:#0a6f8f}
+html.th-light h3{color:#3a464d}
+html.th-light .nexthint{background:linear-gradient(90deg,#fde4df,var(--panel))}
+html.th-light .fl.gas{background:linear-gradient(90deg,#e4f0cf,#d4e8b6)}
 .tdot{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:5px;vertical-align:-.05em;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 html[class*="th-"] body{background:radial-gradient(ellipse at top,var(--glow) 0%,var(--bg) 60%) fixed}
 html[class*="th-"] header{background:var(--head)}
@@ -676,3 +694,18 @@ html[class*="th-"] body.btnglass button:not(.pri):not(.gold):not(.ok){background
 .setb,.setb .stw,.panel.small .stw,.sk .stw,.detail .stw{font-size:14px}
 .frow .fd{font-size:15px}
 .fitbar .fcmpt,.fitbar .fchgs{font-size:16px}
+/* 第三季回顧：每一段依類型上色、可以收合；老國王用引言樣式 */
+.segbar{display:flex;gap:6px;margin-top:6px}
+.seg{margin-top:8px;padding:2px 10px 6px;border-left:3px solid var(--line);border-radius:0 8px 8px 0;background:rgba(255,255,255,.03)}
+.seg>summary{cursor:pointer;font-size:13px;color:var(--dim);padding:5px 0;list-style-position:inside}
+.seg>.mini{margin:2px 0 8px}
+.seg p{margin:0 0 10px;font-size:15px;line-height:1.85}
+.seg p.dlg{margin-left:.5em;padding-left:.7em;border-left:2px solid var(--line)}
+.seg.king{border-left-color:#c9a23a;background:rgba(245,196,81,.08)}
+.seg.king>summary{color:#c9a23a}
+.seg.boss,.seg.story{border-left-color:var(--red);background:rgba(229,72,77,.06)}
+.seg.end{border-left-color:var(--green);background:rgba(63,208,122,.06)}
+.seg.gossip{border-left-color:var(--blue);background:rgba(74,163,255,.06)}
+.seg video{max-height:180px!important}
+.kav{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}
+@media (max-width:600px){.lorech{padding:6px 8px}.seg{padding:2px 8px 6px}}

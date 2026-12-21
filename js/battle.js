@@ -147,6 +147,7 @@ function hit(B,a,t,mult,o={}){
   if(!o.pierce&&t.gx&&t.gx.dr)d*=1-Math.min(DR_CAP,t.gx.dr)/100;
   if(t.id==="veteran"&&t.hp<=t.maxHp*.35)d-=4;
   if(t.id==="babydragon"&&!t.flags.p2)d*=1-Math.min(.2,.05*B.units.filter(x=>x.side===t.side&&x.alive&&x.id.startsWith("dinoegg")).length); // 寶貝龍「護蛋本能」：每有 1 顆活著的蛋，傷害 −5%（最多 −20%）；變身後失效
+  if(t.id==="magistrate")d*=.85; // 法官被動「法不容情」：受到的傷害 −15%
   if(t.id==="icemage")d*=.85; // 冰霜葉被動「能量外套」：實際受到的傷害 −15%
   d=Math.max(1,Math.round(d));
   if(t.id==="bomb"&&!o.counter&&rnd()<.25){
@@ -173,6 +174,7 @@ function hit(B,a,t,mult,o={}){
   if(t.hp<=0)handleDeath(B,t,a);
   else if(!o.counter&&a.alive&&a!==t){
     if(t.id==="tamer"&&rnd()<.25){blog(B,`🐕 獵犬撲向 ${nm(a)}！`);hit(B,t,a,1,{fixed:3,counter:true});}
+    else if(t.id==="magistrate"&&rnd()<.3){blog(B,`🔨 ${nm(t)}：「法不容情。」反手一槌。`);hit(B,t,a,1.3,{counter:true});} // 法官被動「法不容情」：30% 反擊 1.3 倍
     else if(t.st.counter>0){blog(B,`${nm(t)} 反擊！`);hit(B,t,a,.8,{counter:true});}
   }
   return d;

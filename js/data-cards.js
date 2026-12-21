@@ -41,6 +41,13 @@ const CARDS={
         mates(B,u).filter(m=>m!==u).forEach(m=>buff(B,m,"atk",Math.max(1,Math.round(stat(m,"atk")*.1)),2));blog(B,`${nm(u)} 吐出一口泛著綠光的毒沫。`);}},
     passive:{name:"毒傷",desc:"自己攻擊時（普通攻擊與技能），使目標中毒：每回合受到自己攻擊力15%的傷害（至少1點），持續2回合（技能施放時因術士加成多1點）。毒傷不受防禦與減傷影響，不會疊加（取最強），可被淨化解除。"}},
 
+  // 法官（暫名）：預計中的新 SSR 坦克，劇情角色（story:true），通關主線第 27 章後才會進招募池（gachaCh:27）（已開放）
+  // 被動「法不容情」寫在戰鬥引擎（hit：受到傷害 −15%、30% 反擊 1.3 倍）
+  magistrate:{name:"法官",r:"SSR",story:true,gachaCh:27,hp:46,atk:5,def:5,spd:2,
+    skill:{name:"肅靜",cd:3,t:"enemy",kind:"dmg",desc:"法槌一落，全場鴉雀無聲。對1名敵人造成1.2倍攻擊傷害（受對方防禦影響），並使其攻擊力-50%（2回合，至少-1）；目標是魔王時，改為攻擊力-30%。",
+      use(B,u,t){blog(B,`🔨 ${nm(u)} 的法槌重重落下：「肅靜！」`);hit(B,u,t,1.2);if(t.alive){const p=isBossUnit(t)?.3:.5;buff(B,t,"atk",-Math.max(1,Math.round(stat(t,"atk")*p)),2);}}},
+    passive:{name:"法不容情",desc:"受到的傷害-15%；被攻擊時有30%機率反擊，造成1.3倍攻擊傷害。"}},
+
   // 冰霜葉（暫名）：新 SSR 術士，有兩個主動技能，已開放取得（進招募池、合成、熔煉）。想先封住就加回 off:1（只在圖鑑展示，不算收藏數）
   icemage:{name:"冰霜葉",r:"SSR",hp:30,atk:7,def:2,spd:2,
     skills:[
@@ -321,7 +328,9 @@ const JUNK_IDS=Object.keys(JUNK),JUNK_PRICE=1;
 const junkCount=()=>JUNK_IDS.reduce((a,k)=>a+((SAVE.junk&&SAVE.junk[k])||0),0);
 const storyOn=id=>!!CARDS[id].story;
 // 抽卡實際用的池子：一般角色＋已解鎖（通關到 gachaCh 章）的劇情角色。合成、熔煉的結果池不含劇情角色
-function gachaPool(r){return POOL[r].concat(Object.keys(CARDS).filter(id=>CARDS[id].story&&CARDS[id].r===r&&SAVE.prog.cleared>=CARDS[id].gachaCh));}
+// 主線已通關到第幾章（第 1～15 章看 cleared，第 16～30 章是第三季，15＋prog.s3）
+function mainCleared(){return SAVE.prog.cleared>=ABYSS?ABYSS+(SAVE.prog.s3||0):SAVE.prog.cleared;}
+function gachaPool(r){const mc=mainCleared();return POOL[r].concat(Object.keys(CARDS).filter(id=>CARDS[id].story&&!CARDS[id].off&&CARDS[id].r===r&&mc>=CARDS[id].gachaCh));}
 const CARD_IDS=Object.keys(CARDS).filter(id=>!CARDS[id].story&&!CARDS[id].off); // 招募池內的角色（不含劇情角色、尚未開放的角色）
 const hasCardOrEvo=(own,id)=>!!own[id]||(id==="fatty"&&!!own.fatty2); // 肥宅進化成 SSR 後，仍算收集到肥宅
 const ownedCount=()=>CARD_IDS.filter(id=>hasCardOrEvo(SAVE.owned,id)).length;
@@ -344,7 +353,7 @@ const CARD_CLS={
   gambler:"warrior",scavenger:"ranger",trucker:"tank",bartender:"support",herbalist:"support",runner:"assassin",chef:"support",
   survivor:"tank",diver:"assassin",miner:"warrior",mediocre:"warrior",courier:"support",gourmet:"tank",climber:"assassin",
   hacker:"mage",tycoon:"mage",lucky:"ranger",arsonist:"mage",sentinel:"tank",janitor:"support",detective:"ranger",
-  ashen:"warrior",qing:"support",fatty2:"tank",diviner:"mage",venomfrog:"mage",icemage:"mage",master:"support",tianye:"assassin"
+  ashen:"warrior",qing:"support",fatty2:"tank",magistrate:"tank",diviner:"mage",venomfrog:"mage",icemage:"mage",master:"support",tianye:"assassin"
 };
 Object.keys(CARDS).forEach(id=>CARDS[id].cls=CARD_CLS[id]||"warrior");
 const clsOf=u=>CARDS[u.id]?CARDS[u.id].cls:null;

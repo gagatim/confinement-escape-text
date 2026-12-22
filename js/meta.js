@@ -397,9 +397,10 @@ async function uploadSave(manual,force){
   catch(e){SYNC_MSG="上傳失敗："+authErr(e);glog("❌CLOUD",e&&e.code||e);if(manual)toast(authErr(e));}
 }
 // 開遊戲時：之前登入過就自動恢復登入並同步
+let ACCT_CHECKED=false; // 開遊戲的自動登入有沒有結果了
 function bootAcct(){
   let had=null;try{had=localStorage.getItem(ACCT_KEY);}catch(e){}
   if(!had||location.protocol==="file:")return;
-  fbAuth().then(a=>a.onAuthStateChanged(u=>{if(u){setAcct(u);pullCloud(false);}else{ACCT=null;renderHeader();}})).catch(e=>glog("❌ACCT",e&&e.code||e));
+  fbAuth().then(a=>a.onAuthStateChanged(u=>{ACCT_CHECKED=true;if(u){setAcct(u);pullCloud(false);}else{ACCT=null;renderHeader();}})).catch(e=>{ACCT_CHECKED=true;glog("❌ACCT",e&&e.code||e);});
 }
 

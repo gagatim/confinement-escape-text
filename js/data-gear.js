@@ -215,6 +215,10 @@ function seededGear(base,key){
   try{return addGear(base);}finally{rnd=real;}
 }
 function giftNeedLogin(p){
+  // 之前登入過、自動登入還沒跑完：不是沒登入，請玩家稍等
+  let had=null;try{had=localStorage.getItem(ACCT_KEY);}catch(e){}
+  if(had&&!ACCT_CHECKED&&location.protocol!=="file:")return openModal(`<h3>${giftImg(44)} ${p.name}</h3><p>帳號連線中，請稍等幾秒再試。</p>
+    <div class="row"><button class="pri" onclick="openGearGift()">再試一次</button><button style="margin-left:auto" onclick="closeModal()">關閉</button></div>`);
   openModal(`<h3>${giftImg(44)} ${p.name}</h3><p>要先<b>登入帳號</b>才能領取。</p>
     <div class="row"><button class="pri" onclick="openAccount()">👤 登入／註冊</button><button style="margin-left:auto" onclick="closeModal()">下次再領</button></div>`);
 }

@@ -47,6 +47,7 @@ function equipTo(id,uid){
 // 角色卡片上點裝備欄：直接開「角色裝備調整」，停在那個角色的那一欄（可以邊看比較邊換）
 function openSlot(id,sl){
   closeModal();FIT_CHAR=id;FIT_SLOT=sl;FIT_PICK=0;TEAM_OPEN=true;GEAR_MODE="fit";go("gear");
+  const n=FIT_VIEW==="team"&&document.querySelector(".trow.open");if(n)n.scrollIntoView({block:"start"}); // 全隊總覽：捲到展開的那一列
 }
 // 裝備強度（戰力）：把數值（含品質浮動、強化、隨機詞條）加權成一個分數，方便排序比較。
 // 權重：攻擊 3、防禦 3、速度 2.5、生命 0.5、暴擊 1.5、閃避 1.5、吸血 1（每 1% 算 1 點）

@@ -742,3 +742,4 @@ html[class*="th-"] body.btnglass button:not(.pri):not(.gold):not(.ok){background
 .tslots .gslot .gi .gimg{width:34px;height:34px}
 .giftimg{object-fit:contain;vertical-align:middle}
 .frow.brow.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.trow{scroll-margin-top:70px} /* 捲過去時不要被上方導覽列蓋住 */

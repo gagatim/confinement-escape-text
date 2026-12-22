@@ -151,8 +151,8 @@ const SELL_PRICE={R:3,SR:10,SSR:30};
 // 碎片：只有遣散 SSR 角色（含重複卡）才會有；R、SR 不再產生碎片
 const SHARD_SELL={R:0,SR:0,SSR:5};
 const SHARD_NEW={R:25,SR:80,SSR:200},SHARD_STAR={R:8,SR:25,SSR:70};
-// 補 1★ 的碎片價格：阿燼、晴（不能合成、熔煉的劇情角色）比一般 SSR 便宜
-const SHARD_STAR_CHEAP={ashen:50,qing:50};
+// 補 1★ 的碎片價格：阿燼、晴、法官（不能合成、熔煉的劇情角色）比一般 SSR 便宜
+const SHARD_STAR_CHEAP={ashen:50,qing:50,magistrate:50};
 const starShard=id=>SHARD_STAR_CHEAP[id]||SHARD_STAR[CARDS[id].r];
 const SHARD_NAME={R:"R 碎片",SR:"SR 碎片",SSR:"SSR 碎片"};
 function sellBlock(id){

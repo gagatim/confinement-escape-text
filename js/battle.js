@@ -26,7 +26,7 @@ const deadMates=(B,u)=>B.units.filter(x=>x.side===u.side&&!x.alive&&!(x.flags&&x
 function stat(u,k){
   let v=u[k]+(u.perm[k]||0);
   u.buffs.forEach(b=>{if(b.k===k)v+=b.v;});
-  if(k==="atk"&&u.id==="berserker"&&u.hp<u.maxHp/2)v+=Math.round(u.atk*.04);
+  if(k==="atk"&&u.id==="berserker"&&u.hp<u.maxHp/2)v+=Math.round(u.atk*.08);
   if(k==="atk"&&u.id==="warden"&&u.hp<u.maxHp/2)v+=3;
   if(k==="atk"&&(u.id==="reclaimer"||u.id==="accountant")&&u.hp<u.maxHp/2)v+=Math.max(2,Math.round(u.atk*.12));
   if(k==="atk"&&u.id==="ashen"&&hasBond(u,"qing"))v+=Math.max(1,Math.round(u.atk*.04)); // 羈絆「名冊合照」
@@ -149,6 +149,7 @@ function hit(B,a,t,mult,o={}){
   if(t.id==="babydragon"&&!t.flags.p2)d*=1-Math.min(.2,.05*B.units.filter(x=>x.side===t.side&&x.alive&&x.id.startsWith("dinoegg")).length); // 寶貝龍「護蛋本能」：每有 1 顆活著的蛋，傷害 −5%（最多 −20%）；變身後失效
   if(t.id==="magistrate")d*=.85; // 法官被動「法不容情」：受到的傷害 −15%
   if(t.id==="icemage")d*=.85; // 冰霜葉被動「能量外套」：實際受到的傷害 −15%
+  if(t.id==="yeh")d*=.8; // 零號被動「第一個進去的人」：受到的傷害 −20%
   d=Math.max(1,Math.round(d));
   if(t.id==="bomb"&&!o.counter&&rnd()<.25){
     const half=Math.floor(d/2);d-=half;
@@ -207,7 +208,7 @@ function handleDeath(B,t,killer){
   if(t.flags&&t.flags.noRevive){finishDeath(B,t,killer);return;}
   const pm=B.units.find(x=>x.side===t.side&&x.alive&&x.id==="paramedic"&&x!==t);
   if(pm&&!B.flags["pm"+t.side]){B.flags["pm"+t.side]=1;t.hp=1;blog(B,`🚑 ${nm(pm)} 的黃金十分鐘！${nm(t)} 撐住了最後一口氣。`,"big");return;}
-  if(t.id==="exorcist"&&!t.flags.revived){t.flags.revived=1;t.hp=Math.ceil(t.maxHp*.3);t.perm.def=(t.perm.def||0)+15;blog(B,`${nm(t)} 的臨終祝禱生效，從死亡中歸來！（本場防禦+15）`,"big");fx(B,t,"復活","heal");return;}
+  if(t.id==="exorcist"&&!t.flags.revived){t.flags.revived=1;t.hp=Math.ceil(t.maxHp*.33);t.perm.def=(t.perm.def||0)+15;blog(B,`${nm(t)} 的臨終祝禱生效，從死亡中歸來！（本場防禦+15）`,"big");fx(B,t,"復活","heal");return;}
   if(DEF(t.id).boss2&&!t.flags.p2){
     const b2=DEF(t.id).boss2;t.flags.p2=1;t.hp=Math.ceil(t.maxHp*b2.hp);t.st={};t.buffs=t.buffs.filter(b=>b.v>0);
     t.perm.atk=(t.perm.atk||0)+Math.round(t.atk*b2.atk);t.perm.spd=(t.perm.spd||0)+b2.spd;t.cds.fill(0);
@@ -498,7 +499,7 @@ function doAction(B,u,a){
   B.aim=a.type==="attack"||(a.type==="skill"&&skillsOf(u.id)[a.i||0].t==="enemy")?a.target:null; // 這次行動指定的單體目標（護主用）
   if(a.type==="attack"){if(a.target){hit(B,u,a.target,1);
     if(u.id==="watchdog"&&u.flags.frenzy&&u.alive){const t2=a.target.alive?a.target:aiFoe(B,u);if(t2){B.aim=t2;blog(B,`🐕 ${nm(u)} 又咬了一口！`,"bad");hit(B,u,t2,1);}} // 看門狗激動模式：普通攻擊連打兩下
-    if(u.id==="diviner"&&a.target.alive)poison(B,a.target,5,3);if(u.id==="venomfrog"&&a.target.alive)poison(B,a.target,Math.max(1,Math.round(stat(u,"atk")*.15)),2);}} // 占卜師、毒蛙被動「毒傷」（技能的毒寫在技能裡）
+    if(u.id==="diviner"&&a.target.alive)poison(B,a.target,6,3);if(u.id==="venomfrog"&&a.target.alive)poison(B,a.target,Math.max(1,Math.round(stat(u,"atk")*.15)),2);}} // 占卜師、毒蛙被動「毒傷」（技能的毒寫在技能裡）
   else if(a.type==="skill"){
     const si=a.i||0,sk=skillsOf(u.id)[si];
     blog(B,`✦ ${nm(u)} 發動【${sk.name}】`);fx(B,u,sk.name,"sk");castFx(B,u);

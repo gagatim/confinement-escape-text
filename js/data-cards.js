@@ -11,12 +11,12 @@ const CARDS={
   exorcist:{name:"還魂師",r:"SSR",hp:29,atk:5,def:2,spd:4,
     skill:{name:"安魂儀式",cd:5,t:"none",kind:"heal",desc:"有隊友倒下時：復活其中最大生命最高的1名，復活後恢復40%最大生命。沒人倒下時：全體隊友各恢復12%最大生命（至少4）。",
       use(B,u){const d=deadMates(B,u);if(d.length){const t=d.sort((a,b)=>b.maxHp-a.maxHp)[0];revive(B,t,.4);blog(B,`${nm(u)} 吟唱安魂曲，${nm(t)} 從暗影中歸來！`,"big");}else mates(B,u).forEach(m=>heal(B,m,Math.max(4,Math.round(m.maxHp*.12))));}},
-    passive:{name:"臨終祝禱",desc:"每場戰鬥，自己第一次倒下時會立刻復活，恢復30%最大生命，並防禦+15（本場）。每場只會觸發1次。"}},
+    passive:{name:"臨終祝禱",desc:"每場戰鬥，自己第一次倒下時會立刻復活，恢復33%最大生命，並防禦+15（本場）。每場只會觸發1次。"}},
   butcher:{name:"屠夫",r:"SSR",hp:32,atk:7,def:1,spd:3,
     skill:{name:"屠宰",cd:3,t:"enemy",kind:"dmg",desc:"對1名敵人造成2.2倍攻擊傷害（受對方防禦影響）。",use(B,u,t){hit(B,u,t,2.2);}},
     passive:{name:"鮮血盛宴",desc:"造成傷害時（普通攻擊與技能），恢復該傷害30%的生命（至少1）。"}},
   shade:{name:"暗影使者",r:"SSR",hp:26,atk:7,def:0,spd:6,
-    skill:{name:"暗影突襲",cd:3,t:"enemy",kind:"dmg",desc:"對1名敵人造成1.6倍攻擊傷害，無視對方防禦與防禦架勢；施放後自己獲得1次閃避，可以躲掉下一次受到的攻擊（無視防禦、固定傷害的攻擊閃不掉）。",use(B,u,t){hit(B,u,t,1.6,{pierce:true});u.st.evade=(u.st.evade||0)+1;}},
+    skill:{name:"暗影突襲",cd:3,t:"enemy",kind:"dmg",desc:"對1名敵人造成1.7倍攻擊傷害，無視對方防禦與防禦架勢；施放後自己獲得1次閃避，可以躲掉下一次受到的攻擊（無視防禦、固定傷害的攻擊閃不掉）。",use(B,u,t){hit(B,u,t,1.7,{pierce:true});u.st.evade=(u.st.evade||0)+1;}},
     passive:{name:"暗影共鳴",desc:"場上任何其他角色（敵我皆算）倒下時，自己恢復5%最大生命（至少1），並攻擊永久+3%（至少+1，本場）。"}},
   vampire:{name:"吸血鬼",r:"SSR",hp:30,atk:6,def:1,spd:4,
     skill:{name:"血宴",cd:3,t:"none",kind:"dmg",desc:"對全體敵人各造成1.3倍攻擊傷害（受對方防禦影響）。",
@@ -25,13 +25,13 @@ const CARDS={
   berserker:{name:"狂戰士",r:"SSR",hp:37,atk:7,def:0,spd:4,
     skill:{name:"狂暴旋風",cd:3,t:"none",kind:"dmg",desc:"對全體敵人各造成1.38倍攻擊傷害（受對方防禦影響）；施放後自己失去0.5%最大生命（至少1點），但生命最低會留在1，不會因此倒下。",
       use(B,u){foes(B,u).forEach(t=>hit(B,u,t,1.38));u.hp=Math.max(1,u.hp-Math.max(1,Math.round(u.maxHp*.005)));}},
-    passive:{name:"嗜殺",desc:"自己生命低於最大生命一半時，攻擊提高4%（依自身基礎攻擊計算）；回到一半以上就恢復原狀。"}},
+    passive:{name:"嗜殺",desc:"自己生命低於最大生命一半時，攻擊提高8%（依自身基礎攻擊計算）；回到一半以上就恢復原狀。"}},
   // 占卜師（暫名）：新 SSR 術士，已開放取得（進招募池、合成、熔煉）。想先封住就加回 off:1（只在圖鑑展示，不算收藏數）
   diviner:{name:"占卜師",r:"SSR",hp:28,atk:6,def:1,spd:5,
     skill:{name:"厄運宣告",cd:3,t:"enemy",kind:"dmg",desc:"對1名敵人造成1.45倍攻擊傷害（受對方防禦影響；術士加成後約1.74倍），並標記2回合：該敵人受到的傷害+15%；同時使全體敵人攻擊-10%（2回合，每人至少-1）。",
-      use(B,u,t){hit(B,u,t,1.45);if(t.alive){t.st.curse=2;fx(B,t,"厄運","sk");poison(B,t,5,3);}
+      use(B,u,t){hit(B,u,t,1.45);if(t.alive){t.st.curse=2;fx(B,t,"厄運","sk");poison(B,t,6,3);}
         foes(B,u).forEach(x=>{if(x.alive)buff(B,x,"atk",-Math.max(1,Math.round(stat(x,"atk")*.1)),2);});blog(B,`${nm(u)} 翻開書頁：「你的運氣，到此為止。」`);}},
-    passive:{name:"毒傷",desc:"自己攻擊時（普通攻擊與技能），使目標中毒：每回合受到5點傷害，持續3回合（技能施放時因術士加成為6點）。毒傷不受防禦與減傷影響，不會疊加（取最強），可被淨化解除。"}},
+    passive:{name:"毒傷",desc:"自己攻擊時（普通攻擊與技能），使目標中毒：每回合受到6點傷害，持續3回合（技能施放時因術士加成為7點）。毒傷不受防禦與減傷影響，不會疊加（取最強），可被淨化解除。"}},
 
   // 毒蛙（暫名）：預計中的新 SSR 術士。off:1＝尚未開放取得（不進招募池、不進合成熔煉、不算收藏數），只在圖鑑展示；開放時拿掉 off 即可
   venomfrog:{name:"毒蛙",r:"SSR",off:1,hp:30,atk:6,def:1,spd:4,
@@ -182,8 +182,8 @@ const CARDS={
     passive:{name:"洞察",desc:"遠征中可看見未知房間的事件；對標記目標暴擊率+30%。"}},
   // 劇情角色（story:true）：通關第 gachaCh 章後才會進招募池；不能合成、熔煉、遣散，也不能當「轉換」的來源；故事線裡以劇情隊友的身分加入遠征
   ashen:{name:"阿燼",r:"SSR",story:true,gachaCh:15,hp:36,atk:7,def:1,spd:4,
-    skill:{name:"撿回來的刀",cd:3,t:"enemy",kind:"dmg",desc:"對1名敵人造成2.0倍攻擊傷害（受對方防禦影響）；自己生命低於50%時，改為2.6倍。",
-      use(B,u,t){const low=u.hp<u.maxHp*.5;if(low)blog(B,`${nm(u)} 握緊了劍：「……還沒結束。」`);hit(B,u,t,low?2.6:2.0);}},
+    skill:{name:"撿回來的刀",cd:3,t:"enemy",kind:"dmg",desc:"對1名敵人造成2.0倍攻擊傷害（受對方防禦影響）；自己生命低於60%時，改為2.6倍。",
+      use(B,u,t){const low=u.hp<u.maxHp*.6;if(low)blog(B,`${nm(u)} 握緊了劍：「……還沒結束。」`);hit(B,u,t,low?2.6:2.0);}},
     passive:{name:"我不會丟下你",desc:"隊友生命低於35%時，被攻擊有40%機率改由阿燼代為承受，代受的傷害為原本的60%；每代受1次，攻擊永久+6%（至少+1），本場最多疊3次。羈絆「名冊合照」：與晴同時在場時，阿燼的攻擊+4%。"}},
   qing:{name:"晴",r:"SSR",story:true,gachaCh:15,hp:28,atk:4,def:1,spd:4,
     skill:{name:"唸出名字",cd:4,t:"none",kind:"heal",desc:"全體隊友各恢復22.5%最大生命（至少5），並解除中毒與減益。",

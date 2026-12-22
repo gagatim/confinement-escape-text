@@ -203,7 +203,7 @@ function skinSweep(){
 function skinPromoOpen(){return SKIN_PROMOS.find(p=>!SAVE.skin.claimed[p.id]&&skinNow()<=new Date(p.until+"T23:59:59").getTime());}
 /* ---- 限時裝備禮包：期限內每個存檔領一次，從前五位支線魔王的專屬裝備挑一件。
    用 addGear 產生，所以品質、詞條的機率跟打魔王掉落完全一樣。領過記在 SAVE.gifts ---- */
-const GEAR_GIFTS=[{id:"xmas26boss",name:"聖誕魔王裝備禮包",from:"2026-12-24",until:"2027-01-21",bosses:5}]; // bosses：BOSS_LIST 的前幾位
+const GEAR_GIFTS=[{id:"xmas26boss",name:"聖誕魔王裝備禮包",from:"2026-12-24",until:"2027-01-21",bosses:5,gold:30000}]; // bosses：BOSS_LIST 的前幾位
 function gearGiftOpen(){return GEAR_GIFTS.find(p=>!(SAVE.gifts||{})[p.id]&&skinNow()>=new Date(p.from+"T00:00:00").getTime()&&skinNow()<=new Date(p.until+"T23:59:59").getTime());}
 const giftImg=size=>`<img class="giftimg" src="images/events/gift.webp" alt="禮盒" draggable="false" style="width:${size}px;height:${size}px" onerror="this.outerHTML='🎁'">`;
 // 禮包的品質和詞條由「帳號＋禮包代號」決定：同一個帳號不管怎麼讀舊存檔，開出來都一樣；
@@ -224,13 +224,13 @@ function giftNeedLogin(p){
 }
 function gearGiftPanel(){
   const p=gearGiftOpen();if(!p)return "";
-  return `<div class="panel" style="text-align:center">${giftImg(120)}<br><b>${p.name}</b><br><span class="dim small">前 ${p.bosses} 位魔王的專屬 EX 裝備任選一件，需登入帳號領取，限領一次，${p.until.slice(5).replace("-","/")} 截止。</span><div class="row" style="justify-content:center;margin-top:6px"><button class="pri" onclick="openGearGift()">打開禮包</button></div></div>`;
+  return `<div class="panel" style="text-align:center">${giftImg(120)}<br><b>${p.name}</b><br><span class="dim small">前 ${p.bosses} 位魔王的專屬 EX 裝備任選一件，再加 🪙${p.gold.toLocaleString()}。需登入帳號領取，限領一次，${p.until.slice(5).replace("-","/")} 截止。</span><div class="row" style="justify-content:center;margin-top:6px"><button class="pri" onclick="openGearGift()">打開禮包</button></div></div>`;
 }
 function openGearGift(pick){
   const p=gearGiftOpen();if(!p){toast("禮包已經領過或已截止");render();return;}
   if(!ACCT)return giftNeedLogin(p);
   const list=BOSS_LIST.slice(0,p.bosses).map(b=>({b,k:BOSS_DROP[b]})),[lo,hi]=GEAR_ROLL.EX;
-  openModal(`<h3>${giftImg(44)} ${p.name}</h3><p class="dim small">選一件。品質 ${lo}%～${hi}% 和 3 條隨機詞條在領取時才決定，機率跟打魔王掉落一樣；結果跟著帳號固定，重讀存檔也不會改變。穿戴需要 Lv.${GEAR_REQ.EX}。</p>
+  openModal(`<h3>${giftImg(44)} ${p.name}</h3><p class="dim small">選一件，領取時一起拿到 <b style="color:var(--gold)">🪙${p.gold.toLocaleString()}</b>。品質 ${lo}%～${hi}% 和 3 條隨機詞條在領取時才決定，機率跟打魔王掉落一樣；結果跟著帳號固定，重讀存檔也不會改變。穿戴需要 Lv.${GEAR_REQ.EX}。</p>
     ${list.map(({b,k})=>{const G=GEAR[k];return `<div class="frow brow EX ${pick===k?"sel":""}" onclick="openGearGift('${k}')"><div class="gi">${gearImg(k)}</div>
       <div class="fm"><div>${qTag(G.q)}<b class="r${G.q}">${G.name}</b></div><div class="small">${statStr(G.st)}</div><div class="small dim">${SLOTS[G.slot]}・${gearCls(k)}・${MONSTERS[b].name}</div></div></div>`;}).join("")}
     <div class="row" style="margin-top:10px"><button class="pri" onclick="claimGearGift('${pick||""}')" ${pick?"":"disabled"}>${pick?`✅ 領取 ${GEAR[pick].name}`:"請先選一件"}</button><button style="margin-left:auto" onclick="closeModal()">下次再選</button></div>`);
@@ -239,10 +239,10 @@ function claimGearGift(k){
   const p=gearGiftOpen();if(!p||!BOSS_LIST.slice(0,p.bosses).some(b=>BOSS_DROP[b]===k))return;
   if(!ACCT)return giftNeedLogin(p);
   (SAVE.gifts=SAVE.gifts||{})[p.id]=1;
-  const g=seededGear(k,p.id+":"+ACCT.uid);save();SFX.ssr();render();
+  const g=seededGear(k,p.id+":"+ACCT.uid);SAVE.gold=Math.min(5000000,SAVE.gold+p.gold);save();SFX.ssr();render(); // 5000000＝存檔檢查的金條上限
   openModal(`<h3>🎁 領取成功</h3><div class="bigicon fx-EX" style="margin:6px 0">${gearImg(k)}</div>
     <h2 style="text-align:center;margin:4px 0" class="rEX">${GEAR[k].name}</h2>
-    <p style="text-align:center">${statStr(gearStats(g))}${g.fx.length?`<br><span class="gfx">${fxStr(g)}</span>`:""}<br><span class="dim small">品質 ${g.roll}%</span></p>
+    <p style="text-align:center">${statStr(gearStats(g))}${g.fx.length?`<br><span class="gfx">${fxStr(g)}</span>`:""}<br><span class="dim small">品質 ${g.roll}%</span><br><b style="color:var(--gold)">＋🪙${p.gold.toLocaleString()}</b></p>
     <div class="row"><button class="pri" onclick="openGear(${g.uid})">查看／裝備</button><button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
 }
 function claimSkins(pid){

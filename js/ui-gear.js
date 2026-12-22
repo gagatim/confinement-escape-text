@@ -46,7 +46,7 @@ function equipTo(id,uid){
 }
 // 角色卡片上點裝備欄：直接開「角色裝備調整」，停在那個角色的那一欄（可以邊看比較邊換）
 function openSlot(id,sl){
-  closeModal();FIT_CHAR=id;FIT_SLOT=sl;FIT_PICK=0;GEAR_MODE="fit";go("gear");
+  closeModal();FIT_CHAR=id;FIT_SLOT=sl;FIT_PICK=0;TEAM_OPEN=true;GEAR_MODE="fit";go("gear");
 }
 // 裝備強度（戰力）：把數值（含品質浮動、強化、隨機詞條）加權成一個分數，方便排序比較。
 // 權重：攻擊 3、防禦 3、速度 2.5、生命 0.5、暴擊 1.5、閃避 1.5、吸血 1（每 1% 算 1 點）
@@ -117,7 +117,7 @@ function fitStatHtml(cur,nw){
   return `<div class="statgrid">${FIT_ROWS.map(([k,l])=>{
     const pct=ST_PCT[k]?"%":"",c=cur[k],n=nw?nw[k]:c,d=n-c;
     if(ST_PCT[k]&&!c&&!n)return "";
-    return `<div class="stcell"><span class="dim small">${l}</span><b>${n}${pct}</b>${nw&&d?`<span class="${d>0?"dpos":"dneg"} small">${d>0?"▲+":"▼"}${d}${pct}</span>`:""}</div>`;}).join("")}</div>`;
+    return `<div class="stcell"><span class="dim small">${l}</span><b>${n}${pct}</b>${nw&&d?`<span class="${d>0?"dpos":"dneg"} small">${d>0?"▲+":"▼"}${Math.abs(d)}${pct}</span>`:""}</div>`;}).join("")}</div>`;
 }
 
 /* ===== 裝備圖鑑：35 件裝備全部展示（沒拿過的也看得到），點開看詳細資料與取得方式 ===== */
@@ -243,34 +243,100 @@ function fitBar(id,eq,cur){
     <div class="row" style="margin-top:6px">${isCur?`<button class="pri" onclick="fitTakeOff('${FIT_SLOT}')">卸下</button>`:`<button class="pri" onclick="fitEquip()" ${why?"disabled":""}>✅ 穿上</button>`}
       <button onclick="openGear(${g.uid})">🔨 詳情／強化</button><button style="margin-left:auto" onclick="FIT_PICK=0;render()">關閉</button></div></div>`;
 }
-function viewFit(){
-  const ids=Object.keys(SAVE.owned);
-  if(!ids.length)return `<h2>裝備</h2>${modeToggle()}<p class="dim">還沒有角色。</p>`;
-  if(!SAVE.owned[FIT_CHAR])FIT_CHAR=SAVE.team[0]||ids[0];
-  const id=FIT_CHAR,o=SAVE.owned[id],eq=o.eq||{},cur=fitStats(id,eq);
-  const chars=ids.slice().sort((a,b)=>(SAVE.team.includes(b)?1:0)-(SAVE.team.includes(a)?1:0)||R_ORDER[CARDS[a].r]-R_ORDER[CARDS[b].r]||a.localeCompare(b));
+/* ----- 四種版面（清單／格子／全隊總覽／紙娃娃）：素質、穿脫、比較列都共用，只有排列方式不同。選擇記在這台裝置上 ----- */
+const FIT_VIEWS={list:"📋 清單",grid:"🔲 格子",team:"👥 全隊總覽",doll:"🧍 紙娃娃"};
+let FIT_VIEW="list",TEAM_OPEN=false;
+try{const v=localStorage.getItem("jbts_fitview");if(FIT_VIEWS[v])FIT_VIEW=v;}catch(e){}
+function setFitView(k){FIT_VIEW=k;FIT_PICK=0;TEAM_OPEN=false;try{localStorage.setItem("jbts_fitview",k);}catch(e){}SFX.click();render();}
+function viewBar(){return `<div class="filters fviews"><span class="small dim" style="align-self:center">版面：</span>${Object.entries(FIT_VIEWS).map(([k,l])=>`<button class="${FIT_VIEW===k?"on":""}" onclick="setFitView('${k}')">${l}</button>`).join("")}</div>`;}
+// 角色排序：出戰的在前，再依稀有度
+function fitChars(){return Object.keys(SAVE.owned).sort((a,b)=>(SAVE.team.includes(b)?1:0)-(SAVE.team.includes(a)?1:0)||R_ORDER[CARDS[a].r]-R_ORDER[CARDS[b].r]||a.localeCompare(b));}
+function charStrip(id){
+  const mini=c=>{const e=SAVE.owned[c].eq||{};return Object.keys(SLOTS).map(sl=>{const g=gearById(e[sl]);return `<i class="${g?GEAR[g.base].q:""}">${g?gearImg(g.base):""}</i>`;}).join("");};
+  return `<div class="fitchars">${fitChars().map(c=>`<div class="fchar ${c===id?"on":""}" onclick="fitSel('${c}')"><div class="av">${avatar(c)}</div>
+    <div class="fn">${CARDS[c].name}</div><div class="small dim">Lv.${lvOf(c)}${SAVE.team.includes(c)?" <span style='color:var(--red)'>出戰</span>":""}</div><div class="fmini">${mini(c)}</div></div>`).join("")}</div>`;
+}
+function fitActions(){return `<button class="mini" style="margin-left:auto" onclick="openBest()">✨ 一鍵最佳</button><button class="mini gold" onclick="openMove()">⇄ 交給其他角色</button>`;}
+function fitSlotBtn(id,eq,sl){
+  const g=gearById(eq[sl]);
+  return `<div class="gslot ${g?"has "+GEAR[g.base].q:""} ${FIT_SLOT===sl?"fitsel":""}" onclick="fitSlot('${sl}')"><div class="small dim">${SLOTS[sl]}</div>
+    <div class="gi">${g?gearImg(g.base):"＋"}</div>${g?`<div class="fsn r${GEAR[g.base].q}">${GEAR[g.base].name}${g.lv?" +"+g.lv:""}</div>${lvOk(id,g.base)?"":`<div class="req bad">需 Lv.${GEAR_REQ[GEAR[g.base].q]}</div>`}`:""}</div>`;
+}
+function fitNow(cur){return `<div class="small fnow">${FIT_ROWS.filter(([k])=>!ST_PCT[k]||cur[k]).map(([k,l])=>`<span>${l} <b>${cur[k]}${ST_PCT[k]?"%":""}</b></span>`).join("")}</div>`;}
+// 格子版的一格：圖示、稀有度、強化等級、戰力升降
+function fitTile(id,eq,g,dp){
+  const G=GEAR[g.base],isCur=eq[FIT_SLOT]===g.uid,w=gearOwner(g.uid),why=fitWhy(id,g);
+  const foot=isCur?`<span class="dpos">✔ 穿著</span>`:why?`<span class="dneg">✕ ${why}</span>`:`<b class="${dp>0?"dpos":dp<0?"dneg":""}">${dpTxt(dp)}</b>`;
+  return `<div class="ftile ${G.q} ${FIT_PICK===g.uid?"sel":""} ${why?"cant":""} ${isCur?"cur":""}" onclick="fitPick(${g.uid})" title="${G.name}">
+    <span class="tq r${G.q}">${G.q}</span>${g.lv?`<span class="tlv">+${g.lv}</span>`:""}<div class="gi">${gearImg(g.base)}</div>
+    <div class="small">${foot}</div>${w&&w!==id?`<div class="twho">👤${CARDS[w].name}</div>`:""}</div>`;
+}
+// 目前欄位的裝備清單（含標題、隱藏開關、排序）；tiles=true 排成格子
+function fitItems(id,eq,cur,tiles){
   const all=SAVE.gear.filter(g=>GEAR[g.base].slot===FIT_SLOT).sort(gearSort);
   const curP=fitPow(id,eq),gain={};all.forEach(g=>{gain[g.uid]=fitWhy(id,g)?-1e9:eq[FIT_SLOT]===g.uid?0:fitPow(id,{...eq,[FIT_SLOT]:g.uid})-curP;});
   const list=all.filter(g=>FIT_ALL||!fitWhy(id,g)||eq[FIT_SLOT]===g.uid),hidden=all.length-all.filter(g=>!fitWhy(id,g)||eq[FIT_SLOT]===g.uid).length;
   if(GEAR_SORT==="power")list.sort((a,b)=>(GEAR_ASC?-1:1)*(gain[b.uid]-gain[a.uid])||gearSort(a,b));
-  const bar=fitBar(id,eq,cur);
-  const mini=c=>{const e=SAVE.owned[c].eq||{};return Object.keys(SLOTS).map(sl=>{const g=gearById(e[sl]);return `<i class="${g?GEAR[g.base].q:""}">${g?gearImg(g.base):""}</i>`;}).join("");};
-  return `<h2>裝備</h2>${modeToggle()}
-  <div class="fitchars">${chars.map(c=>`<div class="fchar ${c===id?"on":""}" onclick="fitSel('${c}')"><div class="av">${avatar(c)}</div>
-    <div class="fn">${CARDS[c].name}</div><div class="small dim">Lv.${lvOf(c)}${SAVE.team.includes(c)?" <span style='color:var(--red)'>出戰</span>":""}</div><div class="fmini">${mini(c)}</div></div>`).join("")}</div>
-  <div class="fithead">
-    <div class="row" style="align-items:center;gap:8px"><b class="r${CARDS[id].r}">${CARDS[id].name}</b>${clsTag(id)}<span class="small dim">Lv.${lvOf(id)}</span>
-      <button class="mini" style="margin-left:auto" onclick="openBest()">✨ 一鍵最佳</button><button class="mini gold" onclick="openMove()">⇄ 交給其他角色</button></div>
-    <div class="fslots">${Object.keys(SLOTS).map(sl=>{const g=gearById(eq[sl]);
-      return `<div class="gslot ${g?"has "+GEAR[g.base].q:""} ${FIT_SLOT===sl?"fitsel":""}" onclick="fitSlot('${sl}')"><div class="small dim">${SLOTS[sl]}</div>
-        <div class="gi">${g?gearImg(g.base):"＋"}</div>${g?`<div class="fsn r${GEAR[g.base].q}">${GEAR[g.base].name}${g.lv?" +"+g.lv:""}</div>${lvOk(id,g.base)?"":`<div class="req bad">需 Lv.${GEAR_REQ[GEAR[g.base].q]}</div>`}`:""}</div>`;}).join("")}</div>
-    <div class="small fnow">${FIT_ROWS.filter(([k])=>!ST_PCT[k]||cur[k]).map(([k,l])=>`<span>${l} <b>${cur[k]}${ST_PCT[k]?"%":""}</b></span>`).join("")}</div>
-  </div>
-  ${setHtml(id)}
-  <div class="row" style="margin-top:10px;align-items:center"><b>📦 ${SLOTS[FIT_SLOT]}（${list.length} 件）</b>
+  const items=list.map(g=>tiles?fitTile(id,eq,g,gain[g.uid]):fitRow(id,eq,cur,g,gain[g.uid])).join("");
+  return `<div class="row" style="margin-top:10px;align-items:center"><b>📦 ${SLOTS[FIT_SLOT]}（${list.length} 件）</b>
     ${hidden||FIT_ALL?`<button class="mini" style="margin-left:auto" onclick="FIT_ALL=!FIT_ALL;render()">${FIT_ALL?"隱藏穿不了的":`顯示穿不了的（${hidden}）`}</button>`:""}</div>
   ${sortBar(true)}
-  <div class="flist">${list.map(g=>fitRow(id,eq,cur,g,gain[g.uid])).join("")||`<span class="dim">沒有 ${CARDS[id].name} 穿得上的${SLOTS[FIT_SLOT]}。去「商店」買，或打倒敵人掉落。</span>`}</div>
+  ${items?`<div class="${tiles?"ftiles":"flist"}">${items}</div>`:`<span class="dim">沒有 ${CARDS[id].name} 穿得上的${SLOTS[FIT_SLOT]}。去「商店」買，或打倒敵人掉落。</span>`}`;
+}
+// 清單版與格子版：上方角色列＋固定的欄位區
+function fitClassic(id,eq,cur,tiles){
+  return `${charStrip(id)}
+  <div class="fithead">
+    <div class="row" style="align-items:center;gap:8px"><b class="r${CARDS[id].r}">${CARDS[id].name}</b>${clsTag(id)}<span class="small dim">Lv.${lvOf(id)}</span>${fitActions()}</div>
+    <div class="fslots">${Object.keys(SLOTS).map(sl=>fitSlotBtn(id,eq,sl)).join("")}</div>
+    ${fitNow(cur)}
+  </div>
+  ${setHtml(id)}
+  ${fitItems(id,eq,cur,tiles)}`;
+}
+// 紙娃娃版：大頭像在中間，欄位圍在兩側；點裝備時下方素質直接預覽
+function fitDoll(id,eq,cur){
+  const sls=Object.keys(SLOTS),half=Math.ceil(sls.length/2),pick=gearById(FIT_PICK);
+  const nw=pick&&GEAR[pick.base].slot===FIT_SLOT&&!fitWhy(id,pick)?fitStats(id,{...eq,[FIT_SLOT]:pick.uid}):null;
+  const col=l=>`<div class="dcol">${l.map(sl=>fitSlotBtn(id,eq,sl)).join("")}</div>`;
+  return `${charStrip(id)}
+  <div class="panel doll">
+    <div class="row" style="align-items:center;gap:8px"><b class="r${CARDS[id].r}">${CARDS[id].name}</b>${clsTag(id)}<span class="small dim">Lv.${lvOf(id)}</span>${fitActions()}</div>
+    <div class="dstage">${col(sls.slice(0,half))}
+      <div class="dmid"><div class="av fx-${CARDS[id].r}">${avatar(id)}</div><div class="gpow">⚡ 戰力 ${fitPow(id,eq)}</div></div>
+      ${col(sls.slice(half))}</div>
+    ${fitStatHtml(cur,nw)}
+  </div>
+  ${setHtml(id)}
+  ${fitItems(id,eq,cur,true)}`;
+}
+// 全隊總覽版：一個角色一列，點某一格就在那一列下面展開可換的裝備
+function teamPick(c,sl){
+  const same=TEAM_OPEN&&FIT_CHAR===c&&FIT_SLOT===sl;
+  TEAM_OPEN=!same;FIT_CHAR=c;FIT_SLOT=sl;FIT_PICK=0;SFX.click();render();
+  const n=!same&&document.querySelector(".trow.open");if(n)n.scrollIntoView({block:"start"});
+}
+function fitTeam(){
+  return `<p class="small dim">點任一格就能換裝，再點一次收起來。</p>${fitChars().map(c=>{
+    const eq=SAVE.owned[c].eq||{},open=TEAM_OPEN&&c===FIT_CHAR;
+    return `<div class="trow ${open?"open":""}">
+      <div class="thead"><div class="av">${avatar(c)}</div><b class="r${CARDS[c].r}">${CARDS[c].name}</b><span class="small dim">Lv.${lvOf(c)}${SAVE.team.includes(c)?" <span style='color:var(--red)'>出戰</span>":""}</span><span class="small gpow">⚡${fitPow(c,eq)}</span></div>
+      <div class="tslots">${Object.keys(SLOTS).map(sl=>{const g=gearById(eq[sl]);
+        return `<div class="gslot ${g?"has "+GEAR[g.base].q:""} ${open&&FIT_SLOT===sl?"fitsel":""}" onclick="teamPick('${c}','${sl}')"><div class="gi">${g?gearImg(g.base):"＋"}</div>
+          <div class="fsn ${g?"r"+GEAR[g.base].q:"dim"}">${g?GEAR[g.base].name+(g.lv?" +"+g.lv:""):SLOTS[sl]}</div>${g&&!lvOk(c,g.base)?`<div class="req bad">需 Lv.${GEAR_REQ[GEAR[g.base].q]}</div>`:""}</div>`;}).join("")}</div>
+      ${open?`<div class="row" style="margin-top:8px;align-items:center">${clsTag(c)}${fitActions()}</div>${fitNow(fitStats(c,eq))}${setHtml(c)}${fitItems(c,eq,fitStats(c,eq),false)}`:""}
+    </div>`;}).join("")}`;
+}
+function viewFit(){
+  const ids=Object.keys(SAVE.owned);
+  if(!ids.length)return `<h2>裝備</h2>${modeToggle()}<p class="dim">還沒有角色。</p>`;
+  if(!SAVE.owned[FIT_CHAR])FIT_CHAR=SAVE.team[0]||ids[0];
+  const id=FIT_CHAR,eq=SAVE.owned[id].eq||{},cur=fitStats(id,eq);
+  if(FIT_VIEW==="team"&&!TEAM_OPEN)FIT_PICK=0;
+  const bar=fitBar(id,eq,cur);
+  const body=FIT_VIEW==="team"?fitTeam():FIT_VIEW==="doll"?fitDoll(id,eq,cur):fitClassic(id,eq,cur,FIT_VIEW==="grid");
+  return `<h2>裝備</h2>${modeToggle()}${viewBar()}
+  ${body}
   ${bar?`<div class="fitpad"></div>${bar}`:""}`;
 }
 /* ----- 一鍵最佳裝備：以角色戰力（含套裝）挑每個欄位最好的；不會拿走其他角色身上的裝備 ----- */

@@ -713,3 +713,30 @@ html[class*="th-"] body.btnglass button:not(.pri):not(.gold):not(.ok){background
 .seg video{max-height:180px!important}
 .kav{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}
 @media (max-width:600px){.lorech{padding:6px 8px}.seg{padding:2px 8px 6px}}
+/* 裝備調整的其他版面：格子、紙娃娃、全隊總覽 */
+.ftiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin-top:6px}
+.ftile{position:relative;min-width:0;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:16px 2px 4px;text-align:center;cursor:pointer}
+.ftile.R{border-color:#2c5a86}.ftile.SR{border-color:var(--purple)}.ftile.SSR{border-color:var(--gold)}.ftile.UR{border-color:#ff5e8a}.ftile.EX{border-color:#5ef0ff}
+.ftile.cur{background:rgba(63,208,122,.14)}
+.ftile.sel{outline:3px solid var(--gold);outline-offset:1px;background:rgba(245,196,81,.14)}
+.ftile.cant{opacity:.45}
+.ftile .gi{font-size:30px;line-height:1.3}
+.ftile .gi .gimg{width:48px;height:48px}
+.ftile .tq,.ftile .tlv{position:absolute;top:2px;font-size:11px;font-weight:800}
+.ftile .tq{left:5px}
+.ftile .tlv{right:5px;color:var(--gold)}
+.ftile .twho{font-size:11px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dstage{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;margin:8px 0;align-items:center}
+.dcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.doll .gslot{min-width:0}
+.dmid{text-align:center;min-width:0}
+.dmid .av{width:100%;max-width:240px;aspect-ratio:1;margin:0 auto 6px;border-radius:14px;overflow:hidden}
+.dmid .av .emo{display:flex;align-items:center;justify-content:center;height:100%;font-size:64px}
+.trow{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px;margin:8px 0}
+.trow.open{border-color:var(--gold)}
+.thead{display:flex;align-items:center;gap:8px}
+.thead .av{width:40px;height:40px;flex:0 0 40px;border-radius:8px;overflow:hidden}
+.thead .gpow{margin-left:auto}
+.tslots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.tslots .gslot{min-height:0;min-width:0;padding:4px 2px}
+.tslots .gslot .gi .gimg{width:34px;height:34px}

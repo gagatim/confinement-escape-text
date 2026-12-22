@@ -11,7 +11,7 @@ function glog(type,msg){
 }
 window.addEventListener("error",e=>glog("❌ERROR",`${e.message} (第 ${e.lineno} 行:${e.colno})`));
 window.addEventListener("unhandledrejection",e=>glog("❌ERROR",String(e.reason&&e.reason.stack||e.reason)));
-const rnd=Math.random;
+let rnd=Math.random; // 用 let：限時禮包會暫時換成固定種子的亂數（seededGear）
 const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
 const pick=a=>a[Math.floor(rnd()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};

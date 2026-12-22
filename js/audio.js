@@ -88,7 +88,15 @@ function openSettings(){
 // 戰鬥中與逃出成功的畫面 battle 改播 YouTube 嵌入播放器（不下載音檔）。
 // 瀏覽器規定要使用者點過頁面才能出聲，所以第一次點擊時才開始播
 const BGM_ID="2uGf8-vfFLI";
-const BGM_KEYS=["main","town","shop","ach","train","run","abyss","story","arena","duel","dino","boss_hard1","boss_hard2","boss_heavy1","boss_heavy2"];
+const BGM_KEYS=["main","town","shop","ach","train","run","abyss","story","arena","duel","dino","boss_hard1","boss_hard2","boss_heavy1","boss_heavy2","xmas"];
+// 限時聖誕歌：首頁三首輪播，到 XMAS_END（2027/1/1 0:00，依裝置時間）自動換回原本的主頁音樂
+const XMAS_END=new Date(2027,0,1).getTime();
+const XMAS_SONGS=["music/xmas/xmas1.mp3","music/xmas/xmas2.mp3","music/xmas/xmas3.mp3"];
+let XMAS_I=0;
+function nextXmas(){ // 一首播完接下一首
+  const a=$("#bgm_xmas");XMAS_I=(XMAS_I+1)%XMAS_SONGS.length;a.src=XMAS_SONGS[XMAS_I];
+  if(BGM_CUR==="xmas"&&!BGM_DUCK)a.play().catch(()=>{});
+}
 // 支線八大魔王各自的戰鬥配樂（OpenGameArt MintoDog，CC0）；越後面的魔王越重
 const BOSS_BGM={doomhunter:"boss_hard1",voidlord:"boss_heavy2",fatejudge:"boss_hard2",reaper:"boss_heavy2",abyssking:"boss_hard1",nightemperor:"boss_heavy2",overlord:"boss_heavy1",endwalker:"boss_heavy1"};
 let BGM=null,BGM_READY=false,BGM_STARTED=false,BGM_CUR=null;
@@ -156,12 +164,14 @@ function bgmWant(){
   if(VIEW==="run"&&RUN&&RUN.active)return RUN.ch===ABYSS?"abyss":"run";
   if(VIEW==="story")return "story"; // 老國王的故事頁：莊嚴的合唱曲
   if(VIEW==="gacha"||VIEW==="team"||VIEW==="dex"||VIEW==="gear"||VIEW==="log"||VIEW==="qa"||VIEW==="tips"||VIEW==="plan")return "town"; // 招募、隊伍、裝備、更新說明、Q&A：輕鬆的中世紀風
+  if(VIEW==="home"&&Date.now()<XMAS_END)return "xmas";
   return "main";
 }
 function syncBgm(){
   const w=bgmWant();if(w===BGM_CUR)return;BGM_CUR=w;
   BGM_KEYS.forEach(k=>{const a=$("#bgm_"+k);if(!a||!a.play)return;
-    if(w===k){a.currentTime=0;if(!BGM_DUCK)a.play().catch(()=>{});}else a.pause();});
+    if(w===k){if(k!=="xmas")a.currentTime=0; // 聖誕歌回到首頁時接著播，三首才輪得完
+     if(!BGM_DUCK)a.play().catch(()=>{});}else a.pause();});
   if(BGM_READY){if(w==="battle"){BGM.seekTo(0,true);if(BGM_DUCK)BGM.pauseVideo();else BGM.playVideo();}else BGM.pauseVideo();}
 }
 function startBgm(){if(BGM_STARTED)return;BGM_STARTED=true;hookBgmGain();syncBgm();}

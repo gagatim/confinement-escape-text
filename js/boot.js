@@ -47,7 +47,7 @@ setInterval(()=>{
 },5000);
 render();
 bootAcct();
-loadBgm();
+if(Date.now()>=XMAS_END)$("#xmasCredit").remove();loadBgm();
 document.addEventListener("pointerdown",startBgm,{once:true});
 document.addEventListener("keydown",kbKeydown);
 if(JOIN_CODE)joinRoom(JOIN_CODE);

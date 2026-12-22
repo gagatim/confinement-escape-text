@@ -203,7 +203,7 @@ function skinSweep(){
 function skinPromoOpen(){return SKIN_PROMOS.find(p=>!SAVE.skin.claimed[p.id]&&skinNow()<=new Date(p.until+"T23:59:59").getTime());}
 /* ---- 限時裝備禮包：期限內每個存檔領一次，從前五位支線魔王的專屬裝備挑一件。
    用 addGear 產生，所以品質、詞條的機率跟打魔王掉落完全一樣。領過記在 SAVE.gifts ---- */
-const GEAR_GIFTS=[{id:"xmas26boss",name:"聖誕魔王裝備禮包",from:"2026-12-24",until:"2027-01-21",bosses:5,gold:30000}]; // bosses：BOSS_LIST 的前幾位
+const GEAR_GIFTS=[{id:"xmas26boss",name:"聖誕節活動",from:"2026-12-24",until:"2027-01-21",bosses:5,gold:30000}]; // bosses：BOSS_LIST 的前幾位
 function gearGiftOpen(){return GEAR_GIFTS.find(p=>!(SAVE.gifts||{})[p.id]&&skinNow()>=new Date(p.from+"T00:00:00").getTime()&&skinNow()<=new Date(p.until+"T23:59:59").getTime());}
 const giftImg=size=>`<img class="giftimg" src="images/events/gift.webp" alt="禮盒" draggable="false" style="width:${size}px;height:${size}px" onerror="this.outerHTML='🎁'">`;
 // 禮包的品質和詞條由「帳號＋禮包代號」決定：同一個帳號不管怎麼讀舊存檔，開出來都一樣；

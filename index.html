@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>禁閉逃殺：文字獄</title>
-<link rel="stylesheet" href="css/style.css?v=202612221202">
+<link rel="stylesheet" href="css/style.css?v=202612221644">
 </head>
 <body>
 <div id="app">
@@ -21,6 +21,10 @@
   <footer class="credit">
     <div id="bgmBox"><div id="bgmPlayer"></div></div>
     <div>🎵 背景音樂<br>
+      <span id="xmasCredit">・首頁（聖誕期間，至 12/31）：Music by Kevin MacLeod（<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>），出處 Wikimedia Commons，已轉為 MP3 並調整音量——<br>
+      　<b><a href="https://commons.wikimedia.org/wiki/File:Jingle_Bells_(90bpm)_(Kevin_MacLeod)_(ISRC_USUAN1100187).oga" target="_blank" rel="noopener">Jingle Bells</a></b>（授權 <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>）、
+      <b><a href="https://commons.wikimedia.org/wiki/File:We_Wish_you_a_Merry_Christmas_(Kevin_MacLeod_)_(ISRC_USUAN1100369).oga" target="_blank" rel="noopener">We Wish You a Merry Christmas</a></b>（公眾領域）、
+      <b><a href="https://commons.wikimedia.org/wiki/File:Oh_Holy_Night_(Kevin_MacLeod)_(ISRC_USUAN1100127).oga" target="_blank" rel="noopener">Oh Holy Night</a></b>（授權 <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>）<br></span>
       ・主頁等選單：<b>Ambient Horror Track 01</b> — Music by Cleyton Kauffman（<a href="https://soundcloud.com/cleytonkauffman" target="_blank" rel="noopener">soundcloud.com/cleytonkauffman</a>）・
       出處 <a href="https://opengameart.org/content/ambient-horror-track-01" target="_blank" rel="noopener">OpenGameArt</a>・授權 <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a><br>
       ・遠征探索：<b>Determined Pursuit (epic orchestra loop)</b> — by Emma_MA・
@@ -48,6 +52,7 @@
       右上角 ⚙ 設定裡可以開關背景音樂。<br>
       <button class="mini" style="margin-top:6px" onclick="openStuck()">🐞 遊戲卡住了／回報問題</button></div>
     <audio id="bgm_main" src="music/ambient_horror_track01.ogg" loop preload="auto"></audio>
+    <audio id="bgm_xmas" src="music/xmas/xmas1.mp3" preload="none" onended="nextXmas()"></audio>
     <audio id="bgm_run" src="music/determined_pursuit_loop.ogg" loop preload="none"></audio>
     <audio id="bgm_abyss" src="music/dark_cavern_ambient_002.ogg" loop preload="none"></audio>
     <audio id="bgm_town" src="music/kings_feast_loop.ogg" loop preload="none"></audio>
@@ -67,32 +72,32 @@
 <div id="modal" onclick="if(event.target===this)closeModal()"><div class="mbox" id="mbox"></div></div>
 <div id="gacha"></div>
 <div id="fx"></div>
-<script src="js/util.js?v=202612221202"></script>
-<script src="js/data-cards.js?v=202612221202"></script>
-<script src="js/data-gear.js?v=202612221202"></script>
-<script src="js/save.js?v=202612221202"></script>
-<script src="js/audio.js?v=202612221202"></script>
-<script src="js/ui-core.js?v=202612221202"></script>
-<script src="js/ui-gacha.js?v=202612221202"></script>
-<script src="js/ui-team.js?v=202612221202"></script>
-<script src="js/ui-gear.js?v=202612221202"></script>
-<script src="js/ui-shop.js?v=202612221202"></script>
-<script src="js/talent.js?v=202612221202"></script>
-<script src="js/card.js?v=202612221202"></script>
-<script src="js/progress.js?v=202612221202"></script>
-<script src="js/battle.js?v=202612221202"></script>
-<script src="js/pvp.js?v=202612221202"></script>
-<script src="js/data-bosses.js?v=202612221202"></script>
-<script src="js/meta.js?v=202612221202"></script>
-<script src="js/data-run.js?v=202612221202"></script>
-<script src="js/story.js?v=202612221202"></script>
-<script src="js/story-s3.js?v=202612221202"></script>
-<script src="js/story-s3-gossip.js?v=202612221202"></script>
-<script src="js/story-s3-vox.js?v=202612221202"></script>
-<script src="js/boss-dark.js?v=202612221202"></script>
-<script src="js/docs.js?v=202612221202"></script>
-<script src="js/story-views.js?v=202612221202"></script>
-<script src="js/run.js?v=202612221202"></script>
-<script src="js/boot.js?v=202612221202"></script>
+<script src="js/util.js?v=202612221644"></script>
+<script src="js/data-cards.js?v=202612221644"></script>
+<script src="js/data-gear.js?v=202612221644"></script>
+<script src="js/save.js?v=202612221644"></script>
+<script src="js/audio.js?v=202612221644"></script>
+<script src="js/ui-core.js?v=202612221644"></script>
+<script src="js/ui-gacha.js?v=202612221644"></script>
+<script src="js/ui-team.js?v=202612221644"></script>
+<script src="js/ui-gear.js?v=202612221644"></script>
+<script src="js/ui-shop.js?v=202612221644"></script>
+<script src="js/talent.js?v=202612221644"></script>
+<script src="js/card.js?v=202612221644"></script>
+<script src="js/progress.js?v=202612221644"></script>
+<script src="js/battle.js?v=202612221644"></script>
+<script src="js/pvp.js?v=202612221644"></script>
+<script src="js/data-bosses.js?v=202612221644"></script>
+<script src="js/meta.js?v=202612221644"></script>
+<script src="js/data-run.js?v=202612221644"></script>
+<script src="js/story.js?v=202612221644"></script>
+<script src="js/story-s3.js?v=202612221644"></script>
+<script src="js/story-s3-gossip.js?v=202612221644"></script>
+<script src="js/story-s3-vox.js?v=202612221644"></script>
+<script src="js/boss-dark.js?v=202612221644"></script>
+<script src="js/docs.js?v=202612221644"></script>
+<script src="js/story-views.js?v=202612221644"></script>
+<script src="js/run.js?v=202612221644"></script>
+<script src="js/boot.js?v=202612221644"></script>
 </body>
 </html>

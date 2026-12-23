@@ -389,6 +389,7 @@ footer.credit a{color:var(--gold)}
 .av,.uav{position:relative}
 /* 造型特效（純外觀）：畫在頭像框內側，不會蓋掉突破光框 */
 .skfx{position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:inherit;overflow:hidden}
+:where(:has(>.skfx)){position:relative} /* 任何裝了造型特效的容器都要定位，否則特效會跑到外層（遠征隊伍欄的彩球） */
 .sk-halo{box-shadow:inset 0 0 0 3px #f5c451,inset 0 0 14px 2px rgba(245,196,81,.8);animation:skHalo 2s ease-in-out infinite}
 .sk-halo::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,244,190,.55) 50%,transparent 65%);background-size:250% 100%;animation:skSweep 2.6s ease-in-out infinite}
 @keyframes skHalo{50%{box-shadow:inset 0 0 0 3px #fff3b0,inset 0 0 22px 4px rgba(245,196,81,.95)}}

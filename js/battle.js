@@ -600,7 +600,7 @@ function unitCard(B,u){
     ${cdsOf(u).some(c=>c>0)&&u.alive&&SAVE.showCd!==false?`<div class="cdbadge">✦${cdsOf(u).length>1?cdsOf(u).join("/"):cdsOf(u)[0]}</div>`:""}
     <div class="uname">${cl?`<span title="${cl.name}：${cl.desc}">${cl.icon}</span>`:""}${u.ally?"🤝":""}${(B.coop||B.t2)&&u.pl?`<span class="tag" style="margin-right:3px">${B.t2?(u.pl===B.mySeat?"我":"P"+(+u.pl+1)):u.pl===(B.guest?"B":"A")?"我":"隊友"}</span>`:""}${u.name}${u.br?`<span class="brkname">突破${u.br}</span>`:""}</div>
     <div class="hpbar ${pct>50?"hi":""}"><i style="width:${pct}%"></i><span>${Math.max(0,u.hp)}/${u.maxHp}</span></div>
-    <div class="ustat">${["atk","def","spd"].map(k=>stChip(k,stat(u,k))).join("")}</div>
+    <div class="ustat">⚔${stat(u,"atk")} 🛡${stat(u,"def")} 💨${stat(u,"spd")}</div>
     <div class="ust">${st.join(" ")}</div></div>`;
 }
 function actionPanel(B){

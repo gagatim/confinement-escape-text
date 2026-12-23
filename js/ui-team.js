@@ -320,7 +320,7 @@ function doSynth(){
     <div>${gr.isNew?"NEW!":`重複卡 ×${gr.dupe}（可手動升星）`}</div></div></div>
     <div class="row" style="margin-top:12px"><button class="pri" onclick="openSynth()">繼續合成</button><button onclick="showCard('${id}')">查看角色</button><button onclick="closeModal()">關閉</button></div>`);
 }
-// 合成一次：扣掉投入的星數，給 1 名高一階的隨機角色（60% 優先沒有的）
+// 合成一次：扣掉投入的星數，給 1 名高一階的隨機角色（60% 優先沒有的）；SR 肥宅要通關《肥宅物語》（prog.fatty≥5）後才會出現在合成結果池
 function synthCore(pk,tier){
   if(tier==="N"){
     Object.entries(pk).forEach(([id,n])=>{SAVE.junk[id]-=n;});
@@ -328,7 +328,7 @@ function synthCore(pk,tier){
     return {id,gr:grant(id)};
   }
   Object.entries(pk).forEach(([id,n])=>{const o=SAVE.owned[id],d=Math.min(o.dup||0,n);o.dup=(o.dup||0)-d;o.stars-=n-d;if(o.stars<=0)delete SAVE.owned[id];});
-  const up=SYN_UP[tier],pool=POOL[up].filter(id=>id!=="fatty"),fresh=pool.filter(id=>!SAVE.owned[id]);
+  const up=SYN_UP[tier],pool=POOL[up].filter(id=>id!=="fatty"||(SAVE.prog.fatty||0)>=5),fresh=pool.filter(id=>!SAVE.owned[id]);
   const id=fresh.length&&rnd()<.6?pick(fresh):pick(pool);
   return {id,gr:grant(id)};
 }

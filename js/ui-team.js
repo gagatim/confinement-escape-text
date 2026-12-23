@@ -62,10 +62,12 @@ function presetPanel(){
   return `<details class="panel" style="margin-bottom:10px"${PRESET_OPEN?" open":""} ontoggle="PRESET_OPEN=this.open"><summary style="cursor:pointer"><b>💾 隊伍配置</b> <span class="dim small">記下出戰角色和裝備，一鍵換回</span></summary>
     ${Array.from({length:PRESET_N},(_,i)=>{const p=list[i];
       return `<div class="row" style="margin-top:8px;align-items:center"><b>配置 ${i+1}</b>
-        <span class="small dim" style="flex:1;min-width:120px">${p?p.team.filter(id=>CARDS[id]).map(id=>CARDS[id].name).join("、"):"還沒儲存"}</span>
+        <span class="small dim" style="flex:1;min-width:120px">${p?p.team.map(presetId).filter(id=>CARDS[id]).map(id=>CARDS[id].name).join("、"):"還沒儲存"}</span>
         <button class="mini pri" onclick="applyPreset(${i})" ${p?"":"disabled"}>套用</button><button class="mini" onclick="savePreset(${i})">儲存目前隊伍</button></div>`;}).join("")}</details>`;
 }
 let PRESET_OPEN=false;
+// 肥宅進化後角色代號會從 fatty 換成 fatty2，舊配置要跟著換
+const presetId=id=>id==="fatty"&&!SAVE.owned.fatty&&SAVE.owned.fatty2?"fatty2":id;
 function savePreset(i,sure){
   if(!SAVE.team.length){toast("隊伍是空的");return;}
   SAVE.presets=SAVE.presets||[];
@@ -75,7 +77,9 @@ function savePreset(i,sure){
   SAVE.presets[i]={team:SAVE.team.slice(),eq};save();SFX.click();closeModal();toast(`已儲存到配置 ${i+1}`);render();
 }
 function applyPreset(i){
-  const p=(SAVE.presets||[])[i];if(!p)return;
+  const saved=(SAVE.presets||[])[i];if(!saved)return;
+  const p={team:saved.team.map(presetId),eq:{}};
+  Object.keys(saved.eq).forEach(id=>p.eq[presetId(id)]=saved.eq[id]);
   const team=p.team.filter(id=>SAVE.owned[id]&&!isStored(id)).slice(0,teamMax());
   if(!team.length){toast("這個配置裡的角色都不在了");return;}
   let miss=p.team.length-team.length,lost=0;

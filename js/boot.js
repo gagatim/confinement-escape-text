@@ -48,11 +48,17 @@ setInterval(()=>{
 render();
 bootAcct();
 if(Date.now()>=XMAS_END)$("#xmasCredit").remove();loadBgm();
-if(!SAVE.pulls&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))
-  toast("之前玩過的話：點右上角 👤 登入帳號，或用主頁的「匯入存檔」把進度帶過來");
+// 按「知道了」才會關：新玩家接著看玩法導引
+const needBringSave=()=>!SAVE.pulls&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
+function bringSaveNotice(){
+  openModal(`<h3>📲 之前玩過嗎？</h3><p>從手機主畫面開啟時，有些手機的存檔會和瀏覽器分開，看起來像新遊戲，<b>原本的進度沒有消失</b>。</p>
+    <p>點右上角 👤 登入同一個帳號，或用主頁的「📥 匯入存檔」把進度帶過來。</p>
+    <div class="row"><button class="pri" onclick="closeModal();if(!SAVE.guided)openGuide(0)">知道了</button></div>`);
+}
 document.addEventListener("pointerdown",startBgm,{once:true});
 document.addEventListener("keydown",kbKeydown);
 if(JOIN_CODE)joinRoom(JOIN_CODE);
 else if(SAVE.run){try{resumeRun();}catch(e){glog("❌RESUME",e&&e.stack||e);RUN=null;VIEW="run";render();toast("接續遠征時發生錯誤，已記錄。可以在遠征頁重新繼續或放棄");}}
+else if(needBringSave())bringSaveNotice();
 else if(!SAVE.guided)openGuide(0);
 if(IS_TEST){document.title="【測試版】"+document.title;const d=document.createElement("div");d.textContent="🧪 測試版：存檔只在這個網址有效，不連雲端；數值確認後才會更新正式版";d.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#a33;color:#fff;font-size:12px;text-align:center;padding:2px;pointer-events:none";document.body.appendChild(d);}

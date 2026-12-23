@@ -129,6 +129,17 @@ function loginPanel(){
       return `<div style="flex:1;min-width:84px;padding:6px;border:1px solid ${cur?"var(--gold)":"#444"};border-radius:6px;text-align:center;${got?"opacity:.45":""}">第 ${n} 天<br>${loginTxt(r)}${got?"<br>✅":""}</div>`;}).join("")}</div>
     <div class="dim small" style="margin-top:6px">連續登入才會往下一天，中斷就從第 1 天重新開始；第 7 天領完會回到第 1 天。</div></div>`;
 }
+/* ===== 活動彩蛋專區：主頁的活動影片，之後有新的就往 EGGS 加一筆。點了才開視窗載入影片（背景音樂會自動暫停） ===== */
+const EGGS=[{t:"🎄 聖誕節動畫",src:"videos/xmas2026.mp4"}];
+function eggPanel(){
+  return `<div class="panel"><div class="row" style="align-items:center;gap:8px"><b style="margin-right:auto">🥚 活動彩蛋專區</b>
+    ${EGGS.map((e,i)=>`<button class="gold" onclick="openEgg(${i})">▶ ${e.t}</button>`).join("")}</div></div>`;
+}
+function openEgg(i){
+  const e=EGGS[i];SFX.click();
+  openModal(`<h3>${e.t}</h3><video src="${e.src}" controls autoplay playsinline ${SAVE.muted?"muted":""} style="width:100%;border-radius:12px;display:block;background:#000"></video>
+    <div class="row" style="margin-top:10px"><button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
+}
 function viewHome(){
   const own=Object.keys(SAVE.owned).length,st=SAVE.stats;
   return `<div class="hero"><h1>禁閉逃殺</h1><div class="sub">文 字 獄 ・ 抽 卡 ・ 結 盟 ・ 背 叛</div></div>
@@ -139,6 +150,7 @@ function viewHome(){
   ${loginPanel()}
   ${gearGiftPanel()}
   ${skinPanel()}
+  ${eggPanel()}
   ${(h=>`<div class="nexthint"><span>👉 ${h[0]}</span><button class="pri mini" style="margin-left:auto" onclick="go('${h[1]}')">${h[2]}</button></div>`)(nextHint())}
   <div class="modes">
     <div class="mode" onclick="go('gacha')"><div class="ic">🎴</div><b>招募所</b><p>花金條抽取職業卡。SSR 3.1%・十連保底 SR・60 抽保底 SSR</p></div>

@@ -28,9 +28,13 @@ function go(v){
 }
 let NAV_OPEN=false;
 function toggleNav(){NAV_OPEN=!NAV_OPEN;SFX.click();renderHeader();}
+// 紅點：主頁有還沒領的東西（每日登入、限時外框、限時禮包）
+const homeDot=()=>loginState().ok||!!skinPromoOpen()||!!gearGiftOpen();
 function renderHeader(){
   $("#app").classList.toggle("inbattle",VIEW==="battle"); // 戰鬥中收起導覽列（本來就不能離開），多留空間給戰場
-  $("#nav").innerHTML=NAV.map(([k,l])=>`<button class="${navOf()===k?"on":""}" onclick="go('${k}')">${l}</button>`).join("");
+  const dot=homeDot();
+  $("#nav").innerHTML=NAV.map(([k,l])=>`<button class="${navOf()===k?"on":""}${k==="home"&&dot?" dot":""}" onclick="go('${k}')">${l}</button>`).join("");
+  $("#menuBtn").classList.toggle("dot",dot);
   $("#nav").className=NAV_OPEN?"open":"";
   const cur=NAV.find(([k])=>k===navOf());
   $("#menuBtn").textContent=(NAV_OPEN?"✕ ":"☰ ")+(cur?cur[1]:"選單");

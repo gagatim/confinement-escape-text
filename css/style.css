@@ -34,6 +34,8 @@ header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;bo
 nav{display:flex;gap:6px;flex-wrap:wrap;flex:1}
 nav button{padding:5px 10px;font-size:14px;white-space:nowrap}
 .menuBtn{display:none;white-space:nowrap}
+nav button.dot,.menuBtn.dot{position:relative}
+nav button.dot::after,.menuBtn.dot::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 0 2px var(--bg)}
 nav button.on{border-color:var(--red);color:#fff}
 .wallet{margin-left:auto;font-weight:700;color:var(--gold);white-space:nowrap}
 .muteBtn{padding:4px 8px}

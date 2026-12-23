@@ -48,6 +48,8 @@ setInterval(()=>{
 render();
 bootAcct();
 if(Date.now()>=XMAS_END)$("#xmasCredit").remove();loadBgm();
+if(!SAVE.pulls&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))
+  toast("之前玩過的話：點右上角 👤 登入帳號，或用主頁的「匯入存檔」把進度帶過來");
 document.addEventListener("pointerdown",startBgm,{once:true});
 document.addEventListener("keydown",kbKeydown);
 if(JOIN_CODE)joinRoom(JOIN_CODE);

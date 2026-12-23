@@ -52,16 +52,52 @@ function sellJunk(id){
   if(!n)return;
   SAVE.gold+=n*JUNK_PRICE;save();SFX.click();toast(`遣散白卡 ${n} 張，🪙+${n*JUNK_PRICE}`);render();
 }
-let TEAM_CLS="";
+let TEAM_CLS="",TEAM_R="";
+function setTeamR(k){TEAM_R=k;SFX.click();render();}
+const rarityFilter=()=>`<div class="filters">${["","SSR","SR","R"].map(k=>`<button class="${TEAM_R===k?"on":""}" onclick="setTeamR('${k}')">${k||"全部稀有度"}</button>`).join("")}</div>`;
+/* ---- 隊伍配置：記下出戰角色和各自的裝備，之後一鍵換回來。存在存檔裡的 SAVE.presets ---- */
+const PRESET_N=3;
+function presetPanel(){
+  const list=SAVE.presets||[];
+  return `<details class="panel" style="margin-bottom:10px"${PRESET_OPEN?" open":""} ontoggle="PRESET_OPEN=this.open"><summary style="cursor:pointer"><b>💾 隊伍配置</b> <span class="dim small">記下出戰角色和裝備，一鍵換回</span></summary>
+    ${Array.from({length:PRESET_N},(_,i)=>{const p=list[i];
+      return `<div class="row" style="margin-top:8px;align-items:center"><b>配置 ${i+1}</b>
+        <span class="small dim" style="flex:1;min-width:120px">${p?p.team.filter(id=>CARDS[id]).map(id=>CARDS[id].name).join("、"):"還沒儲存"}</span>
+        <button class="mini pri" onclick="applyPreset(${i})" ${p?"":"disabled"}>套用</button><button class="mini" onclick="savePreset(${i})">儲存目前隊伍</button></div>`;}).join("")}</details>`;
+}
+let PRESET_OPEN=false;
+function savePreset(i,sure){
+  if(!SAVE.team.length){toast("隊伍是空的");return;}
+  SAVE.presets=SAVE.presets||[];
+  if(SAVE.presets[i]&&!sure)return openModal(`<h3>覆蓋配置 ${i+1}？</h3><p class="dim">原本記下的隊伍和裝備會換成目前的。</p>
+    <div class="row"><button class="pri" onclick="savePreset(${i},true)">覆蓋</button><button onclick="closeModal()">取消</button></div>`);
+  const eq={};SAVE.team.forEach(id=>eq[id]={...(SAVE.owned[id].eq||{})});
+  SAVE.presets[i]={team:SAVE.team.slice(),eq};save();SFX.click();closeModal();toast(`已儲存到配置 ${i+1}`);render();
+}
+function applyPreset(i){
+  const p=(SAVE.presets||[])[i];if(!p)return;
+  const team=p.team.filter(id=>SAVE.owned[id]&&!isStored(id)).slice(0,teamMax());
+  if(!team.length){toast("這個配置裡的角色都不在了");return;}
+  let miss=p.team.length-team.length,lost=0;
+  // 先把當時空著的欄位清掉，再一件件穿回去；裝備已經不在或穿不了的欄位維持現狀
+  team.forEach(id=>{const o=SAVE.owned[id];o.eq=o.eq||{};Object.keys(o.eq).forEach(sl=>{if(!(p.eq[id]||{})[sl])delete o.eq[sl];});});
+  team.forEach(id=>Object.entries(p.eq[id]||{}).forEach(([sl,uid])=>{
+    const g=gearById(uid);
+    if(!g||GEAR[g.base].slot!==sl||!canWear(id,g.base)||!lvOk(id,g.base)){lost++;return;}
+    unequip(uid);SAVE.owned[id].eq[sl]=uid;}));
+  SAVE.team=team;save();SFX.click();
+  toast(`已套用配置 ${i+1}${miss?`，${miss} 名角色無法出戰`:""}${lost?`，${lost} 件裝備穿不上`:""}`);render();
+}
 function clsFilter(cur,fn){
   return `<div class="filters"><button class="${cur?"":"on"}" onclick="${fn}('')">全部</button>${Object.keys(CLASSES).map(k=>`<button class="${cur===k?"on":""}" onclick="${fn}('${k}')">${CLASSES[k].icon}${CLASSES[k].name}</button>`).join("")}</div>`;
 }
 function setTeamCls(k){TEAM_CLS=k;render();}
 function viewTeam(){
-  const ids=teamSorted(sortedIds().filter(id=>(SHOW_LOCKED||SAVE.owned[id])&&(!TEAM_CLS||CARDS[id].cls===TEAM_CLS)));
+  const ids=teamSorted(sortedIds().filter(id=>(SHOW_LOCKED||SAVE.owned[id])&&(!TEAM_CLS||CARDS[id].cls===TEAM_CLS)&&(!TEAM_R||CARDS[id].r===TEAM_R)));
   return `<div class="row" style="align-items:baseline;gap:6px 14px"><h2 style="margin-right:0">出戰隊伍</h2>${fiveTip()}</div>
   <div class="teamslots ${teamMax()>3?"five":""}">${Array.from({length:teamMax()},(_,i)=>i).map(i=>{const id=SAVE.team[i];return id?cardTile(id,`showCard('${id}')`,"",true):`<div class="slot">空位</div>`;}).join("")}</div>
   <p class="dim small">點卡片查看技能、加入或移出隊伍。遠征與競技場都使用這支隊伍。不要的角色可以在卡片裡「遣散」換金條（R 🪙3／SR 🪙10／SSR 🪙30，每星計算），或用「合成」把 <b>5 張 N 白卡</b>換成 1 名 R、6★ 份的 R 換成 1 名 SR、6★ 份的 SR 換成 1 名 SSR，或用「熔煉」把 2 名同稀有度角色熔成 1 名同稀有度的其他角色（等級、星數、突破取較低的）。</p>
+  ${presetPanel()}
   ${storePanel()}
   ${shardPanel()}
   ${junkPanel()}
@@ -75,6 +111,7 @@ function viewTeam(){
   <button class="mini" onclick="sellAllR()">💰 一鍵遣散 R 卡</button>
   <label class="small"><input type="checkbox" ${SHOW_LOCKED?"checked":""} onchange="SHOW_LOCKED=this.checked;render()"> 顯示未獲得</label></div>
   ${clsFilter(TEAM_CLS,"setTeamCls")}
+  ${rarityFilter()}
   ${TEAM_CLS?`<p class="small dim" style="margin:0 0 8px">${CLASSES[TEAM_CLS].icon}${CLASSES[TEAM_CLS].name}：${CLASSES[TEAM_CLS].desc}</p>`:""}
   <div class="filters sortbar"><span class="small dim" style="align-self:center">排序：</span>${Object.entries(TEAM_SORTS).map(([k,l])=>`<button class="${TEAM_SORT===k?"on":""}" onclick="setTeamSort('${k}')">${l}</button>`).join("")}</div>
   <p class="small dim" style="margin:0 0 8px">⚡戰力只算素質和裝備，不含技能效果。</p>

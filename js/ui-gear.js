@@ -85,10 +85,12 @@ function fxMark(g){
   const rare=fx.some(f=>!f.oc&&f.v>affixSpan(f.k,q,sl)[1]),max=fx.some(f=>{const t=affixTop(f.k,q,sl);return !f.oc&&t&&f.v===t;});
   return `${rare?` <span title="有稀有詞條">💎</span>`:""}${max?` <span title="有滿值詞條">🌟</span>`:""}`;
 }
+const lockMark=g=>g.lock?` <span title="已上鎖">🔒</span>`:""; // 上鎖的裝備不能分解、一鍵售出、拿去兌換或合成
+function toggleGearLock(uid){const g=gearById(uid);if(!g)return;if(g.lock)delete g.lock;else g.lock=1;save();SFX.click();openGear(uid);render();}
 function gearCard(g,onclick){
   const G=GEAR[g.base],w=gearOwner(g.uid);
   return `<div class="gcard ${G.q} ${g.lv>=ENH_OC?"oc20":""}" onclick="${onclick}">${g.lv>=ENH_OC?`<span class="ocb">⚡超頻</span>`:""}${g.lv?`<span class="lv ${g.lv>=ENH_MAX?"max":g.lv>=7?"hi":""}">+${g.lv}</span>`:""}<div class="gi">${gearImg(g.base)}</div>
-    <div class="gn r${G.q}">${qTag(G.q)}${G.name}${fxMark(g)}</div><div class="small">${statStr(gearStats(g))}</div>${!GEAR_SIMPLE&&g.fx&&g.fx.length?`<div class="gfx">${fxStr(g)}</div>`:""}
+    <div class="gn r${G.q}">${qTag(G.q)}${G.name}${fxMark(g)}${lockMark(g)}</div><div class="small">${statStr(gearStats(g))}</div>${!GEAR_SIMPLE&&g.fx&&g.fx.length?`<div class="gfx">${fxStr(g)}</div>`:""}
     ${GEAR_SIMPLE?"":`<div class="small dim">${GQ_NAME[G.q]}・${SLOTS[G.slot]}・${gearCls(g.base)} ${reqTag(null,g.base)}</div>`}<div class="small gpow">⚡ 強度 ${gearPower(g)}${GEAR_SIMPLE?"":`・品質 ${g.roll||100}%`}</div>${w?`<div class="who">👤 ${CARDS[w].name}</div>`:""}</div>`;
 }
 
@@ -97,7 +99,7 @@ function bagRow(g){
   const G=GEAR[g.base],w=gearOwner(g.uid);
   return `<div class="frow brow ${G.q}" onclick="openGear(${g.uid})">
     <div class="gi">${gearImg(g.base)}</div>
-    <div class="fm"><div>${gearLine(g)}${fxMark(g)}${g.lv>=ENH_OC?` <span class="small" style="color:#ff8fab">⚡超頻</span>`:""}</div><div class="small">${statStr(gearStats(g))}</div>${!GEAR_SIMPLE&&g.fx&&g.fx.length?`<div class="small gfx">${fxStr(g)}</div>`:""}
+    <div class="fm"><div>${gearLine(g)}${fxMark(g)}${lockMark(g)}${g.lv>=ENH_OC?` <span class="small" style="color:#ff8fab">⚡超頻</span>`:""}</div><div class="small">${statStr(gearStats(g))}</div>${!GEAR_SIMPLE&&g.fx&&g.fx.length?`<div class="small gfx">${fxStr(g)}</div>`:""}
       ${GEAR_SIMPLE?"":`<div class="small dim">${SLOTS[G.slot]}・${gearCls(g.base)} ${reqTag(null,g.base)}</div>`}</div>
     <div class="fr small"><div class="gpow">⚡${gearPower(g)}</div>${GEAR_SIMPLE?"":`<div class="dim">品質 ${g.roll||100}%</div>`}${w?`<div style="color:var(--green)">👤${CARDS[w].name}</div>`:""}</div></div>`;
 }
@@ -447,7 +449,7 @@ function viewGear(){return GEAR_MODE==="fit"?viewFit():GEAR_MODE==="dex"?viewDex
 function viewBag(){
   const list=SAVE.gear.filter(g=>!GEAR_TAB||GEAR[g.base].slot===GEAR_TAB).sort(gearSort);
   return `<h2>裝備</h2>${modeToggle()}
-  <details class="small dim" style="margin:6px 0"><summary style="cursor:pointer">❓ 倉庫說明</summary>點裝備可以「強化」或「分解」；要穿到角色身上或換給別人，到「角色裝備調整」。武器有職業限制，防具、飾品全職業可用。<br>
+  <details class="small dim" style="margin:6px 0"><summary style="cursor:pointer">❓ 倉庫說明</summary>點裝備可以「強化」「分解」或「上鎖」（上鎖的不會被分解、一鍵售出或拿去兌換）；要穿到角色身上或換給別人，到「角色裝備調整」。武器有職業限制，防具、飾品全職業可用。<br>
   強化：+1～+4 失敗沒有損失；+5～+10 失敗會掉 1 級（裝備不會碎）。🧿保護符可以防止掉級。</details>
   <div class="row small"><span>💎 突破石 ×${SAVE.charms.stone}</span><span>🧿 保護符 ×${SAVE.charms.protect}</span><span>🍀 幸運符 ×${SAVE.charms.luck}</span><button class="mini gold" style="margin-left:auto" onclick="go('shop')">🛒 去商店</button><button class="mini gold" onclick="openGearSwap()">🔄 裝備兌換</button>
     <button class="mini" onclick="sellAllGear('R')">💰 一鍵售出 R 裝</button><button class="mini" onclick="sellAllGear('SR')">💰 一鍵售出 SR 裝</button></div>
@@ -473,24 +475,26 @@ function openGear(uid){
       <button class="pri" onclick="openEnhance(${uid})" ${g.lv>=enhCap(g)?"disabled":""}>🔨 強化${g.lv>=enhCap(g)?"（已滿）":""}</button>
       ${canXfer(g)?`<button onclick="openXfer(${uid})">🔁 強化轉移</button>`:""}
       ${w?`<button onclick="unequip(${uid});save();openGear(${uid});render()">卸下</button>`:""}
-      <button onclick="confirmGearSell(${uid})">💰 分解（🪙+${sell}）</button>
+      <button onclick="toggleGearLock(${uid})">${g.lock?"🔓 解除上鎖":"🔒 上鎖"}</button>
+      <button onclick="confirmGearSell(${uid})" ${g.lock?"disabled":""}>💰 分解（🪙+${sell}）</button>
       <button style="margin-left:auto" onclick="closeModal()">關閉</button></div>
     ${cands.length?`<div class="sk"><b>👤 裝備給</b><div class="row" style="margin-top:6px">${cands.map(id=>`<button class="mini" onclick="equipTo('${id}',${uid});openGear(${uid});render()">${CARDS[id].name}</button>`).join("")}</div></div>`:""}`);
 }
 function confirmGearSell(uid){
   const g=gearById(uid),p=GEAR_SELL[GEAR[g.base].q]+Math.min(g.lv,ENH_MAX)*4;
+  if(g.lock){toast("這件裝備上鎖了");return;}
   openModal(`<h3>分解 ${qTag(GEAR[g.base].q)}${gearName(g)}？</h3><p class="dim">裝備會消失，換得 🪙${p}。</p>
     <div class="row"><button class="pri" onclick="sellGear(${uid})">分解</button><button onclick="openGear(${uid})">取消</button></div>`);
 }
 function sellGear(uid){
-  const g=gearById(uid);if(!g)return;const p=GEAR_SELL[GEAR[g.base].q]+Math.min(g.lv,ENH_MAX)*4;
+  const g=gearById(uid);if(!g||g.lock)return;const p=GEAR_SELL[GEAR[g.base].q]+Math.min(g.lv,ENH_MAX)*4;
   unequip(uid);SAVE.gear=SAVE.gear.filter(x=>x!==g);SAVE.gold+=p;save();closeModal();toast(`分解完成，🪙+${p}`);render();
 }
 // 一鍵售出：同品質、沒穿在角色身上、沒強化過（+0）的裝備全部分解
 function sellAllGear(q,go){
-  const list=SAVE.gear.filter(g=>GEAR[g.base].q===q&&!g.lv&&!gearOwner(g.uid)),p=list.length*GEAR_SELL[q];
+  const list=SAVE.gear.filter(g=>GEAR[g.base].q===q&&!g.lv&&!g.lock&&!gearOwner(g.uid)),p=list.length*GEAR_SELL[q];
   if(!list.length){toast(`沒有可以售出的 ${q} 裝備`);return;}
-  if(!go)return openModal(`<h3>一鍵售出 ${q} 裝備？</h3><p class="dim">會分解 ${list.length} 件沒穿在角色身上、沒強化過的 ${q} 裝備，共換得 🪙${p}。</p>
+  if(!go)return openModal(`<h3>一鍵售出 ${q} 裝備？</h3><p class="dim">會分解 ${list.length} 件沒穿在角色身上、沒強化過、沒上鎖的 ${q} 裝備，共換得 🪙${p}。</p>
     <div class="row"><button class="pri" onclick="sellAllGear('${q}',true)">售出</button><button onclick="closeModal()">取消</button></div>`);
   const ids=new Set(list.map(g=>g.uid));
   SAVE.gear=SAVE.gear.filter(g=>!ids.has(g.uid));SAVE.gold+=p;save();closeModal();toast(`售出 ${list.length} 件，🪙+${p}`);render();
@@ -507,7 +511,7 @@ function openGearSwap(q){
     <div class="row" style="margin-bottom:8px">${Object.keys(GSWAP_COST).map(k=>`<button class="mini ${k===t?"pri":""}" onclick="openGearSwap('${k}')">${k} ×${GSWAP_COST[k]}</button>`).join("")}${bootFuseOpen()?`<button class="mini gold" onclick="openBootFuse()">👢 聖煌之靴 ×${BOOT_FUSE_NEED}</button>`:""}</div>
     <p class="dim small">投入 ${need} 件 ${t} 裝備，換 1 件隨機 ${t} 裝備（完全隨機、不能指定，也可能換到同款）。投入的裝備會消失，強化等級不保留，新裝備從 +0 開始。穿在角色身上的要先卸下。</p>
     <div class="ggrid">${list.map(g=>{const w=gearOwner(g.uid),on=GSW.pick.includes(g.uid);
-      return `<div class="${on?"fitgear sel":""}">${gearCard(g,w?`toast('穿在角色身上，先卸下才能換')`:`gswapPick(${g.uid})`)}</div>`;}).join("")||`<span class="dim">沒有 ${t} 裝備</span>`}</div>
+      return `<div class="${on?"fitgear sel":""}">${gearCard(g,g.lock?`toast('上鎖中，先解除上鎖才能換')`:w?`toast('穿在角色身上，先卸下才能換')`:`gswapPick(${g.uid})`)}</div>`;}).join("")||`<span class="dim">沒有 ${t} 裝備</span>`}</div>
     <div class="row" style="margin-top:10px"><b style="margin-right:auto;color:${GSW.pick.length===need?"var(--gold)":"inherit"}">已選 ${GSW.pick.length}/${need}</b>
       <button onclick="GSW.pick=[];openGearSwap()">清除</button>
       <button class="pri" onclick="doGearSwap()" ${GSW.pick.length===need?"":"disabled"}>兌換</button><button onclick="closeModal()">關閉</button></div>`);
@@ -521,7 +525,7 @@ function gswapPick(uid){
 }
 function doGearSwap(){
   const t=GSW.q,gs=GSW.pick.map(gearById).filter(Boolean);
-  if(gs.length!==GSWAP_COST[t]||gs.some(g=>GEAR[g.base].q!==t||gearOwner(g.uid)))return;
+  if(gs.length!==GSWAP_COST[t]||gs.some(g=>GEAR[g.base].q!==t||g.lock||gearOwner(g.uid)))return;
   const g=addGear(rollGear(t));
   SAVE.gear=SAVE.gear.filter(x=>!GSW.pick.includes(x.uid)||x===g);GSW.pick=[];
   save();SFX.click();render();
@@ -540,7 +544,7 @@ function openBootFuse(){
     <div class="row" style="margin-bottom:8px"><button class="mini" onclick="openGearSwap()">← 回裝備兌換</button></div>
     <p class="dim small">投入 ${BOOT_FUSE_NEED} 雙聖煌之靴，換 1 雙新的聖煌之靴：基礎數值不變，品質浮動與詞條會重新抽（機率跟掉落的新鞋完全一樣，不會比較好也不會比較差）。投入的鞋子會消失，強化等級不保留。穿在角色身上的要先卸下。</p>
     <div class="ggrid">${list.map(g=>{const w=gearOwner(g.uid),on=BFU.includes(g.uid);
-      return `<div class="${on?"fitgear sel":""}">${gearCard(g,w?`toast('穿在角色身上，先卸下才能合成')`:`bootFusePick(${g.uid})`)}</div>`;}).join("")||`<span class="dim">沒有聖煌之靴</span>`}</div>
+      return `<div class="${on?"fitgear sel":""}">${gearCard(g,g.lock?`toast('上鎖中，先解除上鎖才能合成')`:w?`toast('穿在角色身上，先卸下才能合成')`:`bootFusePick(${g.uid})`)}</div>`;}).join("")||`<span class="dim">沒有聖煌之靴</span>`}</div>
     <div class="row" style="margin-top:10px"><b style="margin-right:auto;color:${BFU.length===BOOT_FUSE_NEED?"var(--gold)":"inherit"}">已選 ${BFU.length}/${BOOT_FUSE_NEED}</b>
       <button onclick="BFU=[];openBootFuse()">清除</button>
       <button class="pri" onclick="doBootFuse()" ${BFU.length===BOOT_FUSE_NEED?"":"disabled"}>合成</button><button onclick="closeModal()">關閉</button></div>`);
@@ -555,7 +559,7 @@ function bootFusePick(uid){
 function doBootFuse(sure){
   if(!bootFuseOpen())return;
   const gs=BFU.map(gearById).filter(Boolean);
-  if(gs.length!==BOOT_FUSE_NEED||gs.some(g=>g.base!==BOOT_FUSE_BASE||gearOwner(g.uid)))return;
+  if(gs.length!==BOOT_FUSE_NEED||gs.some(g=>g.base!==BOOT_FUSE_BASE||g.lock||gearOwner(g.uid)))return;
   const enh=gs.filter(g=>g.lv>0);
   if(enh.length&&!sure){
     return openModal(`<h3>⚠️ 有已強化的鞋子</h3>

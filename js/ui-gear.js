@@ -72,13 +72,24 @@ function gearSort(a,b){
 }
 function sortBar(fit){
   const sorts=Object.entries(GEAR_SORTS).map(([k,l])=>`<button class="${GEAR_SORT===k?"on":""}" onclick="setGearSort('${k}')">${fit&&k==="power"?"提升":l}${GEAR_SORT===k?(GEAR_ASC?" ↑":" ↓"):""}</button>`).join("");
-  return `<div class="filters sortbar"><span class="small dim" style="align-self:center">排序：</span>${sorts}</div>`;
+  return `<div class="filters sortbar"><span class="small dim" style="align-self:center">排序：</span>${sorts}<button class="${GEAR_SIMPLE?"on":""}" style="margin-left:auto" onclick="toggleGearSimple()">${GEAR_SIMPLE?"✓ ":""}簡化清單</button></div>`;
+}
+// 簡化清單：只列合計素質（gearStats 本來就含詞條），不重複列詞條、品質、部位、職業；點開詳情看得到完整資料。記在這台裝置上
+let GEAR_SIMPLE=false;
+try{GEAR_SIMPLE=localStorage.getItem("jbts_gsimple")==="1";}catch(e){}
+function toggleGearSimple(){GEAR_SIMPLE=!GEAR_SIMPLE;try{localStorage.setItem("jbts_gsimple",GEAR_SIMPLE?"1":"0");}catch(e){}SFX.click();render();}
+// 簡化清單下，名稱旁保留好詞條的記號：💎 稀有詞條、🌟 滿值詞條
+function fxMark(g){
+  if(!GEAR_SIMPLE)return "";
+  const q=GEAR[g.base].q,sl=GEAR[g.base].slot,fx=g.fx||[];
+  const rare=fx.some(f=>!f.oc&&f.v>affixSpan(f.k,q,sl)[1]),max=fx.some(f=>{const t=affixTop(f.k,q,sl);return !f.oc&&t&&f.v===t;});
+  return `${rare?` <span title="有稀有詞條">💎</span>`:""}${max?` <span title="有滿值詞條">🌟</span>`:""}`;
 }
 function gearCard(g,onclick){
   const G=GEAR[g.base],w=gearOwner(g.uid);
   return `<div class="gcard ${G.q} ${g.lv>=ENH_OC?"oc20":""}" onclick="${onclick}">${g.lv>=ENH_OC?`<span class="ocb">⚡超頻</span>`:""}${g.lv?`<span class="lv ${g.lv>=ENH_MAX?"max":g.lv>=7?"hi":""}">+${g.lv}</span>`:""}<div class="gi">${gearImg(g.base)}</div>
-    <div class="gn r${G.q}">${qTag(G.q)}${G.name}</div><div class="small">${statStr(gearStats(g))}</div>${g.fx&&g.fx.length?`<div class="gfx">${fxStr(g)}</div>`:""}
-    <div class="small dim">${GQ_NAME[G.q]}・${SLOTS[G.slot]}・${gearCls(g.base)} ${reqTag(null,g.base)}</div><div class="small gpow">⚡ 強度 ${gearPower(g)}・品質 ${g.roll||100}%</div>${w?`<div class="who">👤 ${CARDS[w].name}</div>`:""}</div>`;
+    <div class="gn r${G.q}">${qTag(G.q)}${G.name}${fxMark(g)}</div><div class="small">${statStr(gearStats(g))}</div>${!GEAR_SIMPLE&&g.fx&&g.fx.length?`<div class="gfx">${fxStr(g)}</div>`:""}
+    ${GEAR_SIMPLE?"":`<div class="small dim">${GQ_NAME[G.q]}・${SLOTS[G.slot]}・${gearCls(g.base)} ${reqTag(null,g.base)}</div>`}<div class="small gpow">⚡ 強度 ${gearPower(g)}${GEAR_SIMPLE?"":`・品質 ${g.roll||100}%`}</div>${w?`<div class="who">👤 ${CARDS[w].name}</div>`:""}</div>`;
 }
 
 // 倉庫清單：一件一行
@@ -86,9 +97,9 @@ function bagRow(g){
   const G=GEAR[g.base],w=gearOwner(g.uid);
   return `<div class="frow brow ${G.q}" onclick="openGear(${g.uid})">
     <div class="gi">${gearImg(g.base)}</div>
-    <div class="fm"><div>${gearLine(g)}${g.lv>=ENH_OC?` <span class="small" style="color:#ff8fab">⚡超頻</span>`:""}</div><div class="small">${statStr(gearStats(g))}</div>${g.fx&&g.fx.length?`<div class="small gfx">${fxStr(g)}</div>`:""}
-      <div class="small dim">${SLOTS[G.slot]}・${gearCls(g.base)} ${reqTag(null,g.base)}</div></div>
-    <div class="fr small"><div class="gpow">⚡${gearPower(g)}</div><div class="dim">品質 ${g.roll||100}%</div>${w?`<div style="color:var(--green)">👤${CARDS[w].name}</div>`:""}</div></div>`;
+    <div class="fm"><div>${gearLine(g)}${fxMark(g)}${g.lv>=ENH_OC?` <span class="small" style="color:#ff8fab">⚡超頻</span>`:""}</div><div class="small">${statStr(gearStats(g))}</div>${!GEAR_SIMPLE&&g.fx&&g.fx.length?`<div class="small gfx">${fxStr(g)}</div>`:""}
+      ${GEAR_SIMPLE?"":`<div class="small dim">${SLOTS[G.slot]}・${gearCls(g.base)} ${reqTag(null,g.base)}</div>`}</div>
+    <div class="fr small"><div class="gpow">⚡${gearPower(g)}</div>${GEAR_SIMPLE?"":`<div class="dim">品質 ${g.roll||100}%</div>`}${w?`<div style="color:var(--green)">👤${CARDS[w].name}</div>`:""}</div></div>`;
 }
 
 /* ===== 角色裝備調整區：看倉庫與角色，預覽穿上之後的素質 ===== */
@@ -233,7 +244,7 @@ function fitBar(id,eq,cur){
   if(!g||GEAR[g.base].slot!==FIT_SLOT){FIT_PICK=0;return "";}
   const old=gearById(eq[FIT_SLOT]),isCur=eq[FIT_SLOT]===g.uid,why=fitWhy(id,g),w=gearOwner(g.uid);
   const nw=isCur||why?null:fitStats(id,{...eq,[FIT_SLOT]:g.uid});
-  const side=(label,x)=>`<div class="fcmp"><div class="small dim">${label}</div>${x?`<div>${gearLine(x)}</div><div class="small">${statStr(gearStats(x))}</div>${x.fx&&x.fx.length?`<div class="small gfx">${fxStr(x)}</div>`:""}<div class="small dim">品質 ${x.roll||100}%</div>`:`<div class="dim">（空）</div>`}</div>`;
+  const side=(label,x)=>`<div class="fcmp"><div class="small dim">${label}</div>${x?`<div>${gearLine(x)}${fxMark(x)}</div><div class="small">${statStr(gearStats(x))}</div>${GEAR_SIMPLE?"":`${x.fx&&x.fx.length?`<div class="small gfx">${fxStr(x)}</div>`:""}<div class="small dim">品質 ${x.roll||100}%</div>`}`:`<div class="dim">（空）</div>`}</div>`;
   const rows=nw?FIT_ROWS.filter(([k])=>cur[k]!==nw[k]).map(([k,l])=>{const d=nw[k]-cur[k],p=ST_PCT[k]?"%":"";return `<tr><td>${l}</td><td>${cur[k]}${p}</td><td>→</td><td><b>${nw[k]}${p}</b></td><td class="${d>0?"dpos":"dneg"}">${d>0?"▲":"▼"}${Math.abs(d)}${p}</td></tr>`;}).join(""):"";
   const dp=nw?fitPow(id,{...eq,[FIT_SLOT]:g.uid})-fitPow(id,eq):0,sn=nw?setNote(id,eq,{...eq,[FIT_SLOT]:g.uid}):"";
   return `<div class="fitbar">

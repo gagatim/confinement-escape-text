@@ -52,10 +52,10 @@ try{if(localStorage.getItem("jbts_noord"))document.body.classList.add("noord");}
 function toggleSx(){const off=document.body.classList.toggle("nosx");try{localStorage.setItem("jbts_nosx",off?"1":"");}catch(e){}try{render();}catch(e){}} // 戰鬥結束時的「結算統計與 MVP」：記在這台裝置，預設開；純顯示
 try{if(localStorage.getItem("jbts_nosx"))document.body.classList.add("nosx");}catch(e){}
 function toggleCd(){SAVE.showCd=SAVE.showCd===false;save();render();} // 技能冷卻數字的顯示開關（預設開）
-// 色系：原色／兩個暖色系；記在這台裝置（不進存檔）
-const THEMES={"":"原色",amber:"燭火",rose:"暮霞",light:"淺色",teal:"青綠",navy:"藏青",wine:"酒紅",forest:"森林",violet:"紫晶"};
-// 設定裡按鈕前面的小色點（青綠～紫晶參考「主持人 APP」的配色風格，改成深色版）
-const THEME_DOT={"":"#8a94a0",amber:"#c98a3a",rose:"#b8586e",light:"#e9e2d0",teal:"#218787",navy:"#2b59a8",wine:"#9b2f45",forest:"#47742f",violet:"#6a46b0"};
+// 色系：原色＋七套深色配色；記在這台裝置（不進存檔）
+const THEMES={"":"原色",rosepine:"松紫",tokyo:"夜藍",mocha:"摩卡",nord:"霧灰",gruvbox:"舊紙",flexoki:"暖黑",kanagawa:"墨色"};
+// 設定裡按鈕前面的小色點
+const THEME_DOT={"":"#8a94a0",rosepine:"#eb6f92",tokyo:"#7aa2f7",mocha:"#cba6f7",nord:"#88c0d0",gruvbox:"#fabd2f",flexoki:"#d14d41",kanagawa:"#e6c384"};
 let THEME="";
 function applyTheme(){const c=document.documentElement.classList;Object.keys(THEMES).forEach(k=>{if(k)c.toggle("th-"+k,THEME===k);});}
 function setTheme(k){THEME=k;try{localStorage.setItem("jbts_theme",k);}catch(e){}applyTheme();SFX.click();}
@@ -70,7 +70,7 @@ function openSettings(){
     ${row("🎵","背景音樂",SAVE.bgm!==false,"toggleBgm()")}
     <div class="row" style="align-items:center;margin:8px 0"><span>🔉 音樂音量</span><input type="range" min="0" max="100" step="5" value="${BGM_VOL}" oninput="setBgmVol(this.value)" style="flex:1;min-width:0;margin:0 8px"><span id="bgmVolNum" style="min-width:44px;text-align:right">${BGM_VOL}%</span></div>
     ${row("🔊","音效",!SAVE.muted,"toggleMute()")}
-    <div class="row" style="align-items:center;margin:8px 0;gap:6px"><span style="flex:1">🎨 色系</span>${Object.entries(THEMES).map(([k,l])=>`<button class="mini ${THEME===k?"pri":""}" onclick="setTheme('${k}');openSettings()"><i class="tdot" style="background:${THEME_DOT[k]}"></i>${l}</button>`).join("")}</div>
+    <div class="row" style="align-items:center;margin:8px 0;gap:6px"><span style="flex-basis:100%">🎨 色系</span>${Object.entries(THEMES).map(([k,l])=>`<button class="mini ${THEME===k?"pri":""}" onclick="setTheme('${k}');openSettings()"><i class="tdot" style="background:${THEME_DOT[k]}"></i>${l}</button>`).join("")}</div>
     ${group("battle","戰鬥畫面",
       row("✦","冷卻數字",SAVE.showCd!==false,"toggleCd()")
       +row("💥","攻擊特效",!document.body.classList.contains("nobfx"),"toggleBfx()")

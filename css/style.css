@@ -611,36 +611,29 @@ footer.credit a{color:var(--gold)}
 .setg summary{cursor:pointer;font-weight:700}
 /* 倉庫一件一行：左框依稀有度上色 */
 .brow.R{border-color:#2c5a86}.brow.SR{border-color:var(--purple)}.brow.SSR{border-color:var(--gold)}.brow.UR{border-color:#ff5e8a}.brow.EX{border-color:#5ef0ff}
-/* 暖色系（⚙ 設定可切換）：只換底色、框線和文字色，稀有度與陣營顏色不動 */
-html.th-amber{--bg:#17100a;--panel:#241a10;--panel2:#302315;--line:#4f3a22;--text:#f3e6d0;--dim:#b39c7c;--hover:#3d2c1a;--head:rgba(23,16,10,.92);--glow:#3a2410;--glass:rgba(58,42,24,.5)}
-html.th-rose{--bg:#180e12;--panel:#27171d;--panel2:#341f27;--line:#57323f;--text:#f6e3e4;--dim:#bd969d;--hover:#432833;--head:rgba(24,14,18,.92);--glow:#43202a;--glass:rgba(66,38,48,.5)}
-html.th-teal{--bg:#0e1517;--panel:#162124;--panel2:#1e2d31;--line:#2f4a4e;--text:#e6ecee;--dim:#9fb0b7;--hover:#284046;--head:rgba(12,46,48,.92);--glow:#0c3234;--glass:rgba(40,64,70,.5)}
-html.th-navy{--bg:#0e1420;--panel:#172033;--panel2:#1f2b42;--line:#34456a;--text:#e4e9f4;--dim:#93a0bd;--hover:#2a3a5a;--head:rgba(14,20,32,.92);--glow:#1a2c52;--glass:rgba(34,50,84,.5)}
-html.th-wine{--bg:#1c0c11;--panel:#2b141b;--panel2:#391b25;--line:#632a3a;--text:#f5e2e5;--dim:#c0919b;--hover:#4a2230;--head:rgba(28,12,17,.92);--glow:#4a1524;--glass:rgba(74,34,48,.5)}
-html.th-forest{--bg:#0f160c;--panel:#182313;--panel2:#212f1b;--line:#3c5530;--text:#e6efdc;--dim:#9bb08c;--hover:#2d4023;--head:rgba(15,22,12,.92);--glow:#1f3a14;--glass:rgba(45,64,35,.5)}
-html.th-violet{--bg:#130e1e;--panel:#1d1530;--panel2:#281d42;--line:#463468;--text:#ece6f7;--dim:#a99bc8;--hover:#36285a;--head:rgba(19,14,30,.92);--glow:#2f1f58;--glass:rgba(54,40,90,.5)}
-/* 淺色版（參考主持人 APP 的米色底＋青綠）：文字用的亮色（金、藍、綠…）改深，避免在淺底看不清楚 */
-html.th-light{color-scheme:light;--bg:#f4f1ea;--panel:#fffdf8;--panel2:#ece7d9;--line:#d9d3c4;--text:#1f2a30;--dim:#5f6b72;--hover:#e3dcc8;--head:rgba(244,241,234,.95);--glow:#fffaf0;--glass:rgba(255,253,248,.65);
-  --red:#c2412d;--gold:#a8680a;--purple:#7a45d6;--blue:#1f6fd0;--green:#2a7d49;--gas:#4d8a1c;--sideA:#1f6fd0;--sideB:#c23c3c}
-html.th-light .st-hp{color:#d6457a}html.th-light .st-atk{color:#d8392c}html.th-light .st-def{color:#2b6fd0}html.th-light .st-spd{color:#1f9a4a}
-html.th-light .st-crit{color:#a8680a}html.th-light .st-steal{color:#c2307c}html.th-light .st-dodge{color:#0e8f89}html.th-light .st-dr{color:#8a6d2b}
-html.th-light button:hover:not(:disabled){border-color:#9aa3a8;background:var(--hover)}
-html.th-light button.pri{background:#c2412d;border-color:#c2412d;color:#fff}
-html.th-light button.pri:hover:not(:disabled){background:#a8351f}
-html.th-light button.gold{background:#f6e3b4;border-color:var(--gold);color:#5a3b00}
-html.th-light button.ok{background:#d6ecd9;border-color:var(--green);color:#16422a}
-html.th-light header{border-bottom:3px solid #e08a1e}
-html.th-light #modal{background:rgba(31,42,48,.55)}
-html.th-light .fitbar{background:#fffdf8;box-shadow:0 -6px 24px rgba(0,0,0,.2)}
-html.th-light .rEX{color:#0a7f8a;text-shadow:none}html.th-light .rUR{color:#c2184f;text-shadow:none}html.th-light .rN{color:#6b7580}
-html.th-light .gfx{color:#0a6f8f}
-html.th-light h3{color:#3a464d}
-html.th-light .nexthint{background:linear-gradient(90deg,#fde4df,var(--panel))}
-html.th-light .fl.gas{background:linear-gradient(90deg,#e4f0cf,#d4e8b6)}
-html.th-light nav button.on,html.th-light .filters button.on{color:#a8351f;font-weight:700;background:#fdeceb}
-html.th-light .ratebar{background:#ddd5c3}
-html.th-light .banner{--text:#dde2e8;--dim:#a4adb9;color:#dde2e8}
-html.th-light .banner button:not(.pri):not(.gold){--text:#dde2e8;background:#2a313b;border-color:#4a5563;color:#dde2e8}
+/* 色系（⚙ 設定可切換）：參考常見的深色配色，底色、框線、文字和重點色整組一起換；稀有度外框不動 */
+html.th-rosepine{--bg:#191724;--panel:#1f1d2e;--panel2:#26233a;--line:#403d52;--text:#e0def4;--dim:#908caa;--red:#eb6f92;--gold:#f6c177;--purple:#c4a7e7;--blue:#9ccfd8;--green:#95c9a9;--sideA:#9ccfd8;--sideB:#eb6f92;--hover:#403d52;--head:rgba(25,23,36,.92);--glow:#26233a;--glass:rgba(38,35,58,.5)}
+html.th-rosepine .st-atk{color:#eb6f92}html.th-rosepine .st-hp{color:color-mix(in srgb,var(--red) 45%,#ff8fc8)}html.th-rosepine .st-def{color:#9ccfd8}html.th-rosepine .st-spd{color:#95c9a9}html.th-rosepine .st-crit{color:#f6c177}html.th-rosepine .st-steal,html.th-rosepine .st-dodge{color:#c4a7e7}html.th-rosepine .st-dr{color:#908caa}
+html.th-tokyo{--bg:#16161e;--panel:#1a1b26;--panel2:#24283b;--line:#3b4261;--text:#c0caf5;--dim:#737aa2;--red:#f7768e;--gold:#e0af68;--purple:#bb9af7;--blue:#7aa2f7;--green:#9ece6a;--sideA:#7aa2f7;--sideB:#f7768e;--hover:#3b4261;--head:rgba(22,22,30,.92);--glow:#24283b;--glass:rgba(36,40,59,.5)}
+html.th-tokyo .st-atk{color:#f7768e}html.th-tokyo .st-hp{color:color-mix(in srgb,var(--red) 45%,#ff8fc8)}html.th-tokyo .st-def{color:#7aa2f7}html.th-tokyo .st-spd{color:#9ece6a}html.th-tokyo .st-crit{color:#e0af68}html.th-tokyo .st-steal,html.th-tokyo .st-dodge{color:#bb9af7}html.th-tokyo .st-dr{color:#737aa2}
+html.th-mocha{--bg:#181825;--panel:#1e1e2e;--panel2:#313244;--line:#45475a;--text:#cdd6f4;--dim:#a6adc8;--red:#f38ba8;--gold:#f9e2af;--purple:#cba6f7;--blue:#89b4fa;--green:#a6e3a1;--sideA:#89b4fa;--sideB:#f38ba8;--hover:#45475a;--head:rgba(24,24,37,.92);--glow:#313244;--glass:rgba(49,50,68,.5)}
+html.th-mocha .st-atk{color:#f38ba8}html.th-mocha .st-hp{color:color-mix(in srgb,var(--red) 45%,#ff8fc8)}html.th-mocha .st-def{color:#89b4fa}html.th-mocha .st-spd{color:#a6e3a1}html.th-mocha .st-crit{color:#f9e2af}html.th-mocha .st-steal,html.th-mocha .st-dodge{color:#cba6f7}html.th-mocha .st-dr{color:#a6adc8}
+html.th-nord{--bg:#2e3440;--panel:#353c4a;--panel2:#3b4252;--line:#4c566a;--text:#eceff4;--dim:#a7b1c2;--red:#d0757e;--gold:#ebcb8b;--purple:#b48ead;--blue:#88c0d0;--green:#a3be8c;--sideA:#88c0d0;--sideB:#d0757e;--hover:#4c566a;--head:rgba(46,52,64,.92);--glow:#3b4252;--glass:rgba(59,66,82,.5)}
+html.th-nord .st-atk{color:#d0757e}html.th-nord .st-hp{color:color-mix(in srgb,var(--red) 45%,#ff8fc8)}html.th-nord .st-def{color:#88c0d0}html.th-nord .st-spd{color:#a3be8c}html.th-nord .st-crit{color:#ebcb8b}html.th-nord .st-steal,html.th-nord .st-dodge{color:#b48ead}html.th-nord .st-dr{color:#a7b1c2}
+html.th-gruvbox{--bg:#1d2021;--panel:#282828;--panel2:#32302f;--line:#504945;--text:#ebdbb2;--dim:#a89984;--red:#fb4934;--gold:#fabd2f;--purple:#d3869b;--blue:#83a598;--green:#b8bb26;--sideA:#83a598;--sideB:#fb4934;--hover:#504945;--head:rgba(29,32,33,.92);--glow:#32302f;--glass:rgba(50,48,47,.5)}
+html.th-gruvbox .st-atk{color:#fb4934}html.th-gruvbox .st-hp{color:color-mix(in srgb,var(--red) 45%,#ff8fc8)}html.th-gruvbox .st-def{color:#83a598}html.th-gruvbox .st-spd{color:#b8bb26}html.th-gruvbox .st-crit{color:#fabd2f}html.th-gruvbox .st-steal,html.th-gruvbox .st-dodge{color:#d3869b}html.th-gruvbox .st-dr{color:#a89984}
+html.th-flexoki{--bg:#100f0f;--panel:#1c1b1a;--panel2:#282726;--line:#403e3c;--text:#cecdc3;--dim:#878580;--red:#d14d41;--gold:#d0a215;--purple:#8b7ec8;--blue:#4385be;--green:#879a39;--sideA:#4385be;--sideB:#d14d41;--hover:#403e3c;--head:rgba(16,15,15,.92);--glow:#282726;--glass:rgba(40,39,38,.5)}
+html.th-flexoki .st-atk{color:#d14d41}html.th-flexoki .st-hp{color:color-mix(in srgb,var(--red) 45%,#ff8fc8)}html.th-flexoki .st-def{color:#4385be}html.th-flexoki .st-spd{color:#879a39}html.th-flexoki .st-crit{color:#d0a215}html.th-flexoki .st-steal,html.th-flexoki .st-dodge{color:#8b7ec8}html.th-flexoki .st-dr{color:#878580}
+html.th-kanagawa{--bg:#16161d;--panel:#1f1f28;--panel2:#2a2a37;--line:#54546d;--text:#dcd7ba;--dim:#938a7c;--red:#e46876;--gold:#e6c384;--purple:#957fb8;--blue:#7e9cd8;--green:#98bb6c;--sideA:#7e9cd8;--sideB:#e46876;--hover:#54546d;--head:rgba(22,22,29,.92);--glow:#2a2a37;--glass:rgba(42,42,55,.5)}
+html.th-kanagawa .st-atk{color:#e46876}html.th-kanagawa .st-hp{color:color-mix(in srgb,var(--red) 45%,#ff8fc8)}html.th-kanagawa .st-def{color:#7e9cd8}html.th-kanagawa .st-spd{color:#98bb6c}html.th-kanagawa .st-crit{color:#e6c384}html.th-kanagawa .st-steal,html.th-kanagawa .st-dodge{color:#957fb8}html.th-kanagawa .st-dr{color:#938a7c}
+html[class*="th-"] button.pri{background:color-mix(in srgb,var(--red) 28%,var(--panel2))}
+html[class*="th-"] button.pri:hover:not(:disabled){background:color-mix(in srgb,var(--red) 40%,var(--panel2))}
+html[class*="th-"] button.gold{background:color-mix(in srgb,var(--gold) 18%,var(--panel2));color:var(--gold)}
+html[class*="th-"] button.ok{background:color-mix(in srgb,var(--green) 20%,var(--panel2))}
+html[class*="th-"] h3{color:var(--text)}
+html[class*="th-"] .logo{text-shadow:none}
+html[class*="th-"] .fitbar{background:var(--panel)}
+html[class*="th-"] .nexthint{background:linear-gradient(90deg,color-mix(in srgb,var(--red) 18%,var(--panel)),var(--panel))}
 .tdot{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:5px;vertical-align:-.05em;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 html[class*="th-"] body{background:radial-gradient(ellipse at top,var(--glow) 0%,var(--bg) 60%) fixed}
 html[class*="th-"] header{background:var(--head)}

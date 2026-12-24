@@ -408,7 +408,7 @@ function rivalGroup(fi){
 function rivalEncounter(ch,L,group,opt={}){
   const where=loc(ch),solo=group.length===1,g=group[0],al=allyMember(),full=RUN.party.filter(m=>m.alive&&!m.story).length>=teamMax()+1;
   const desc=group.map(x=>`${x.name}（${CARDS[x.id].r} ${"★".repeat(x.stars)}）`).join("、");
-  const lines=L.concat([`<div class="row" style="gap:6px;margin:6px 0">${group.map(x=>`<div style="width:56px;height:56px;border-radius:8px;overflow:hidden;border:2px solid var(--sideB)">${avatar(x.id)}</div>`).join("")}</div>`,
+  const lines=L.concat([`<div class="row" style="gap:6px;margin:6px 0">${group.map(x=>`<div style="width:56px;height:56px;border-radius:8px;overflow:hidden;border:2px solid var(--sideB)">${avatar(x.id,false,true)}</div>`).join("")}</div>`,
     `遭遇：<b style="color:var(--sideB)">${desc}</b>`,
     solo?pick(["「別緊張。我也只是想活著出去。」","「……你們有吃的嗎？」","他握著刀，但刀尖朝下。"]):pick(["他們交換了一個眼神，慢慢散開成包圍隊形。","「三個位子，我們剛好三個人。你們懂的。」"])]);
   const bonus=opt.bonus!=null?opt.bonus:opt.peaceful?.2:0,opts=[];
@@ -1166,7 +1166,7 @@ function viewRun(){
   }
   const al=allyMember();
   const party=r.party.map((m,i)=>{const pct=m.hp/m.maxHp*100;
-    return `<div class="member ${m.alive?"":"deadm"}"><div class="mav">${avatar(m.id)}</div><div class="mi">
+    return `<div class="member ${m.alive?"":"deadm"}"><div class="mav">${avatar(m.id,false,m.ally)}</div><div class="mi">
       <b style="color:${m.ally?"var(--gold)":"var(--sideA)"}">${m.ally?"🤝 ":""}${m.name}</b> <span class="stars">${"★".repeat(m.stars)}</span>
       <div class="hpbar ${pct>50?"hi":""}"><i style="width:${pct}%"></i><span>${m.hp}/${m.maxHp}</span></div>
       <div class="dim">${stChip("atk",cardStats(m.id,m.stars,m.scale,m.br||0).atk+memberAtk(m))} ${m.weapon?ITEMS[m.weapon].icon:""} ${m.bonus.def?"🛡+"+m.bonus.def:""}</div>

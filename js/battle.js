@@ -578,7 +578,7 @@ function statsHtml(B){
   return `<div class="sxbox">${a}${b?`<details style="margin-top:6px"><summary class="dim small">敵方統計</summary>${b}</details>`:""}<div class="dim small" style="margin-top:4px">輸出、承傷只算實際扣掉的血量；MVP＝輸出＋治療最高。</div></div>`;
 }
 // 行動順序列：本回合依序的小頭像（灰＝已行動、亮框＝正在行動），後面接「下回合預估」（依目前速度由快到慢，同速以「＝」相連，實際先後隨機）
-function orderChip(u,cls){return `<span class="ochip s${u.side} ${cls||""}" title="${u.name}　速度 ${stat(u,"spd")}"><span class="av">${avatar(u.id)}</span></span>`;}
+function orderChip(B,u,cls){return `<span class="ochip s${u.side} ${cls||""}" title="${u.name}　速度 ${stat(u,"spd")}"><span class="av">${avatar(u.id,false,!skinMine(B,u))}</span></span>`;}
 function orderBarHtml(B){
   if(B.over||!B.order||!B.order.length||document.body.classList.contains("noord"))return ""; // 設定裡可以關掉
   const get=uid=>B.units.find(x=>x.uid===uid&&x.alive);
@@ -586,11 +586,13 @@ function orderBarHtml(B){
   if(!now.length)return "";
   const cur=B.ordPos==null?-1:B.ordPos;
   const next=B.units.filter(u=>u.alive).map(u=>({u,s:stat(u,"spd")})).sort((a,b)=>b.s-a.s||a.u.uid-b.u.uid);
-  const nx=next.map((x,i)=>(i&&next[i-1].s===x.s?`<span class="oeq">＝</span>`:"")+orderChip(x.u,"est")).join("");
-  return `<div class="obar"><span class="olab">本回合</span>${now.map(x=>orderChip(x.u,x.i<cur?"done":x.i===cur?"now":"")).join("")}<span class="olab ng">下回合（預估）</span>${nx}</div>`;
+  const nx=next.map((x,i)=>(i&&next[i-1].s===x.s?`<span class="oeq">＝</span>`:"")+orderChip(B,x.u,"est")).join("");
+  return `<div class="obar"><span class="olab">本回合</span>${now.map(x=>orderChip(B,x.u,x.i<cur?"done":x.i===cur?"now":"")).join("")}<span class="olab ng">下回合（預估）</span>${nx}</div>`;
 }
 
 /* ---- battle view ---- */
+// 這個單位是不是自己的角色（只有自己的角色套造型）
+function skinMine(B,u){if(u.ally)return false;if(B.t2)return u.pl===B.mySeat;if(B.coop)return u.side==="A"&&u.pl===(B.guest?"B":"A");return u.side===(B.mySide||"A");}
 function unitCard(B,u){
   const w=B.wait,tg=w&&w.mode==="target"&&validTargets(B,w.u,w.tt).includes(u);
   const pct=Math.max(0,u.hp/u.maxHp*100),st=[];
@@ -608,7 +610,7 @@ function unitCard(B,u){
   if(u.buffs.some(b=>b.v<0))st.push("▼");
   const d=DEF(u.id),cl=CARDS[u.id]?CLASSES[CARDS[u.id].cls]:null;
   return `<div class="ucard s${u.side} ${CARDS[u.id]?"q-"+CARDS[u.id].r:""} ${d.boss2||d.transform||isS3Boss(u)?"bossu":""} ${is3dUnit(u)?"boss3d":""} ${u.flags&&u.flags.p2?"p2":""} ${u.flags&&u.flags.frenzy?"frenzy":""} ${u.br?brTier(u.br):""} ${u.alive?"":"dead"} ${B.active===u&&!B.over?"active":""} ${tg?"targetable":""}" id="u${u.uid}" onclick="onUnitClick(${u.uid})" title="${skillsOf(u.id).map(k=>k.name+"："+k.desc).join("\n")}\n${pasOf(u,d).name}：${pasOf(u,d).desc}">
-    <div class="uav"${is3dUnit(u)?` style="animation-delay:-${(Date.now()%5000+u.uid*700)/1000}s"`:""}>${avatar(u.id,u.flags&&u.flags.p2)}</div>
+    <div class="uav"${is3dUnit(u)?` style="animation-delay:-${(Date.now()%5000+u.uid*700)/1000}s"`:""}>${avatar(u.id,u.flags&&u.flags.p2,!skinMine(B,u))}</div>
     ${cdsOf(u).some(c=>c>0)&&u.alive&&SAVE.showCd!==false?`<div class="cdbadge">✦${cdsOf(u).length>1?cdsOf(u).join("/"):cdsOf(u)[0]}</div>`:""}
     <div class="uname">${cl?`<span title="${cl.name}：${cl.desc}">${cl.icon}</span>`:""}${u.ally?"🤝":""}${(B.coop||B.t2)&&u.pl?`<span class="tag" style="margin-right:3px">${B.t2?(u.pl===B.mySeat?"我":"P"+(+u.pl+1)):u.pl===(B.guest?"B":"A")?"我":"隊友"}</span>`:""}${u.name}${u.br?`<span class="brkname">突破${u.br}</span>`:""}</div>
     <div class="hpbar ${pct>50?"hi":""}"><i style="width:${pct}%"></i><span>${Math.max(0,u.hp)}/${u.maxHp}</span></div>

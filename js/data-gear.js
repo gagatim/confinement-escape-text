@@ -188,13 +188,13 @@ function qTag(q){return `<span class="qtag r${q}">${q}</span>`;}
 function gearName(g){return `${GEAR[g.base].icon}${GEAR[g.base].name}${g.lv?" +"+g.lv:""}`;}
 function gearCls(base){const c=GEAR[base].cls;return c?c.map(k=>CLASSES[k].icon+CLASSES[k].name).join("／"):"全職業";}
 
-function avatar(id,p2){
+function avatar(id,p2,plain){ // plain：敵人、對手、盟友，不套自己的造型
   if(JUNK[id])return `<img class="avimg" loading="lazy" src="images/avatars/${id}.webp" alt="" draggable="false" onerror="this.outerHTML='<span class=emo>${JUNK[id].emoji}</span>'">`;
   const d=DEF(id);
   if(d.img) return `<img class="avimg" loading="lazy" src="images/bosses/${id}_${p2?2:1}.webp" alt="" draggable="false">`;
   if(d.pic) return `<img class="avimg" loading="lazy" src="images/monsters/${id}${p2&&d.pic2?"_2":""}.webp" alt="" draggable="false" onerror="this.outerHTML='<span class=emo>${d.emoji}</span>'">`;
   if(d.emoji) return `<span class="emo">${p2&&d.emoji2?d.emoji2:d.emoji}</span>`;
-  return `<img class="avimg" loading="lazy" src="images/avatars/${id}.webp" alt="" draggable="false" onerror="this.outerHTML='<span class=emo>${d.name.charAt(0)}</span>'">`+skinFx(id);
+  return `<img class="avimg" loading="lazy" src="images/avatars/${id}.webp" alt="" draggable="false" onerror="this.outerHTML='<span class=emo>${d.name.charAt(0)}</span>'">`+(plain?"":skinFx(id));
 }
 /* ---- 造型（純外觀，不加任何數值）：試用造型限時開放，到期自動回收 ----
    回收有兩道：①領取時記下到期時間，過了就收；②活動從 SKIN_PROMOS 拿掉（版本更新）後，存檔裡該活動的造型也一起收。

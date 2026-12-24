@@ -12,12 +12,12 @@ function viewArena(){
   return `<h2>競技場・第 ${SAVE.arenaTier} 層</h2>
   <p class="dim">地下格鬥場。觀眾席上的看守們正在下注。贏了晉級，獎勵 🪙${arenaReward()}。</p>
   <h3>對手</h3><div class="cardgrid">${ARENA_FOES.map(f=>{const c=CARDS[f.id],s=cardStats(f.id,f.stars,f.scale);
-    return `<div class="ccard ${c.r}" onclick="showFoe('${f.id}')"><div class="av">${avatar(f.id)}</div><div class="nm">${c.name}</div><div class="stars">${starStr(f.stars)}</div><div class="small">${stRow([["hp",s.maxHp],["atk",s.atk]])}</div></div>`;}).join("")}</div>
+    return `<div class="ccard ${c.r}" onclick="showFoe('${f.id}')"><div class="av">${avatar(f.id,false,true)}</div><div class="nm">${c.name}</div><div class="stars">${starStr(f.stars)}</div><div class="small">${stRow([["hp",s.maxHp],["atk",s.atk]])}</div></div>`;}).join("")}</div>
   <h3>你的隊伍</h3><div class="cardgrid">${SAVE.team.map(id=>cardTile(id,`showCard('${id}')`)).join("")||"<span class='dim'>尚未編隊</span>"}</div>
   <div class="row" style="margin-top:14px"><button class="pri" onclick="startArena()" ${SAVE.team.length?"":"disabled"}>⚔ 開戰</button>
   <button onclick="genArenaFoes();render()">換一批對手</button></div>`;
 }
-function showFoe(id){openModal(`<div class="detail"><div class="av">${avatar(id)}</div><div><h2>${DEF(id).name}</h2></div></div>${skillHtml(DEF(id))}<div class="row" style="margin-top:12px"><button onclick="closeModal()">關閉</button></div>`);}
+function showFoe(id){openModal(`<div class="detail"><div class="av">${avatar(id,false,true)}</div><div><h2>${DEF(id).name}</h2></div></div>${skillHtml(DEF(id))}<div class="row" style="margin-top:12px"><button onclick="closeModal()">關閉</button></div>`);}
 function startArena(){
   if(!SAVE.team.length)return;
   const reward=arenaReward();
@@ -49,7 +49,7 @@ function viewDuelLocal(){
   const d=DUEL,cur=DRAFT_ORDER[d.step],taken=d.picks.A.concat(d.picks.B);
   const side=s=>`<div class="panel" style="flex:1;min-width:220px;border-color:${s===cur&&d.step<6?"var(--gold)":"var(--line)"}">
     <b style="color:var(--side${s})">${s==="A"?"玩家一":"玩家二"}</b>
-    <div class="draftside">${d.picks[s].map(id=>`<div class="av">${avatar(id)}</div>`).join("")}</div></div>`;
+    <div class="draftside">${d.picks[s].map(id=>`<div class="av">${avatar(id,false,true)}</div>`).join("")}</div></div>`;
   return `<p class="dim">兩人輪流選角（蛇形順序 1-2-2-1-1-2），所有職業都以 3★ 參戰。選好後輪流操作互毆。</p>
   <div class="row">${side("A")}${side("B")}</div>
   ${d.step<6?`<h3>輪到 <span style="color:var(--side${cur})">${cur==="A"?"玩家一":"玩家二"}</span> 選角</h3>
@@ -434,12 +434,12 @@ function t2Back(){
 function viewT2(){
   const leave=`<button onclick="leaveOnline()">離開房間</button>`,me=NET.seat,own=DUEL.own||{},seats=DUEL.seats||{},tm=DUEL.tm||{};
   const here=k=>k===0||!!seats[k],myT=tm[me];
-  const av=u=>`<div class="ccard ${CARDS[u.id].r}"><div class="av">${avatar(u.id)}</div><div class="nm">${CARDS[u.id].name}</div><div class="small">${u.stars}★${u.br?" 突破"+u.br:""}</div></div>`;
+  const av=(u,plain)=>`<div class="ccard ${CARDS[u.id].r}"><div class="av">${avatar(u.id,false,plain)}</div><div class="nm">${CARDS[u.id].name}</div><div class="small">${u.stars}★${u.br?" 突破"+u.br:""}</div></div>`;
   // 只有自己隊伍的角色看得到；對面隊伍開打前保密，只顯示「已加入／已準備」
   const box=k=>{const x=own[k],mine=tm[k]===myT;
     const st=x?`<span style="color:#7bd88f">✅ 已準備</span>`:`<span class="dim">⏳ 已加入・未準備</span>`;
     return `<div class="panel" style="flex:1;min-width:200px;${k===me?"border-color:var(--gold)":""}"><b>玩家${k+1}${k===0?"（房主）":""}${k===me?"（你）":""}</b>
-      <span class="small" style="margin-left:6px">${st}</span>${x&&mine?`<div class="cardgrid">${sanOwn(x).map(av).join("")}</div>`:x?`<div class="dim small">🔒 角色開打前保密</div>`:""}</div>`;};
+      <span class="small" style="margin-left:6px">${st}</span>${x&&mine?`<div class="cardgrid">${sanOwn(x).map(u=>av(u,k!==me)).join("")}</div>`:x?`<div class="dim small">🔒 角色開打前保密</div>`:""}</div>`;};
   const slot=(t,full)=>`<div class="panel" style="flex:1;min-width:200px;border-style:dashed;text-align:center"><span class="dim">空位</span>
     ${myT!==t&&!DUEL.ownReady&&!full?`<div style="margin-top:6px"><button class="gold" onclick="t2Switch('${t}')">換到 ${t} 隊</button></div>`:""}</div>`;
   const team=t=>{
@@ -619,16 +619,16 @@ function viewOnline(){
   }
   if(DUEL.phase==="own"||(NET.mode==="own"&&DUEL.phase==="battle")){
     const me=NET.side,op=me==="A"?"B":"A",mine=myOwnSpec(),theirs=DUEL.own&&DUEL.own[op];
-    const av=(u,hide)=>`<div class="ccard ${CARDS[u.id].r}"><div class="av">${avatar(u.id)}</div><div class="nm">${CARDS[u.id].name}</div><div class="small">${u.stars}★${u.br?" 突破"+u.br:""}</div></div>`;
+    const av=(u,plain)=>`<div class="ccard ${CARDS[u.id].r}"><div class="av">${avatar(u.id,false,plain)}</div><div class="nm">${CARDS[u.id].name}</div><div class="small">${u.stars}★${u.br?" 突破"+u.br:""}</div></div>`;
     return `<div class="row"><span class="dim">房間 ${NET.code}・養成賽</span><span style="margin-left:auto">${leave}</span></div>
       <h3>你的隊伍</h3><div class="cardgrid">${mine.map(u=>av(u)).join("")}</div>
-      <h3>對手</h3>${theirs?`<div class="cardgrid">${sanOwn(theirs).map(u=>av(u)).join("")}</div>`:`<p class="dim">對手還在準備……</p>`}
+      <h3>對手</h3>${theirs?`<div class="cardgrid">${sanOwn(theirs).map(u=>av(u,true)).join("")}</div>`:`<p class="dim">對手還在準備……</p>`}
       <div class="row" style="margin-top:12px">${DUEL.ownReady?`<span class="dim">已準備，等對手……</span>`:`<button class="pri" onclick="readyOwn()">✅ 準備好了</button>`}</div>
       <p class="dim small">用的是「隊伍」頁編好的角色（最多 3 名）。要換人請先離開房間。</p>`;
   }
   const d=DUEL,cur=DRAFT_ORDER[d.step],me=NET.side,op=me==="A"?"B":"A",taken=d.picks.A.concat(d.picks.B),mine=d.step<6&&cur===me;
   const side=(s,label)=>`<div class="panel" style="flex:1;min-width:200px;border-color:${s===cur&&d.step<6?"var(--gold)":"var(--line)"}">
-    <b>${label}</b><div class="draftside">${d.picks[s].map(id=>`<div class="av" title="${CARDS[id].name}">${avatar(id)}</div>`).join("")}</div></div>`;
+    <b>${label}</b><div class="draftside">${d.picks[s].map(id=>`<div class="av" title="${CARDS[id].name}">${avatar(id,false,true)}</div>`).join("")}</div></div>`;
   return `<div class="row"><span class="dim">房間 ${NET.code}</span><span style="margin-left:auto">${leave}</span></div>
   <div class="row" style="margin-top:8px">${side(me,"你")}${side(op,"對手")}</div>
   ${d.step<6?`<h3>${mine?"輪到 <span style='color:var(--gold)'>你</span> 選角":"等待對手選角……"}</h3>

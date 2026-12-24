@@ -225,11 +225,26 @@ function gearGiftOpen(){return GEAR_GIFTS.find(p=>!(SAVE.gifts||{})[p.id]&&skinN
 const giftImg=size=>`<img class="giftimg" src="images/events/gift.webp" alt="禮盒" draggable="false" style="width:${size}px;height:${size}px" onerror="this.outerHTML='🎁'">`;
 // 禮包的品質和詞條由「帳號＋禮包代號」決定：同一個帳號不管怎麼讀舊存檔，開出來都一樣；
 // 種子不含裝備代號，改選別件也不會重抽。做法是暫時把亂數換成固定種子的版本，再走一般的 addGear，機率不變
-function seededGear(base,key){
+// 固定亂數：同一個字串永遠產生同一串結果
+function prng(key){
   let a=0;for(const c of sigOf(key))a=Math.imul(a^c.charCodeAt(0),2654435761)>>>0;
-  const real=rnd;
-  rnd=()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^(a>>>15),a|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
-  try{return addGear(base);}finally{rnd=real;}
+  return ()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^(a>>>15),a|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
+}
+function withRnd(gen,fn){const real=rnd;rnd=gen;try{return fn();}finally{rnd=real;}}
+function seededGear(base,key){return withRnd(prng(key),()=>addGear(base));}
+/* ---- 防讀檔重抽（強化、裝備箱、魔王掉落）----
+   結果由「存檔種子＋種類＋第幾次」決定，次數記在 SAVE.rolls：讀舊檔時次數跟著退回去，抽出來的還是同一個結果。機率不變。
+   種子寫在存檔裡跟著走（換帳號匯入也一樣）；舊存檔沒有種子：登入時用帳號產生，沒登入用這台裝置固定的種子，重複匯入舊備份不會換一組 */
+function rollSeed(){
+  if(SAVE.seed)return SAVE.seed;
+  if(ACCT)return SAVE.seed=sigOf("seed:"+ACCT.uid);
+  let d="";try{d=localStorage.getItem("jbts_seed")||"";}catch(e){}
+  if(!d){d=sigOf("seed:"+Date.now()+":"+Math.random());try{localStorage.setItem("jbts_seed",d);}catch(e){}}
+  return SAVE.seed=d;
+}
+function seededRoll(key,fn){
+  const R=SAVE.rolls=SAVE.rolls||{},n=R[key]||0;R[key]=n+1;
+  return withRnd(prng(rollSeed()+":"+key+":"+n),fn);
 }
 function giftNeedLogin(p){
   // 之前登入過、自動登入還沒跑完：不是沒登入，請玩家稍等

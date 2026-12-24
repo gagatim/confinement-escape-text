@@ -60,7 +60,7 @@ function buyGear(k){
 }
 function buyBox(k){
   const b=BOXES[k];if(!pay(b.price))return;
-  const q=b.roll(),g=addGear(rollGear(q));save();q==="SSR"||q==="UR"?SFX.ssr():q==="SR"?SFX.sr():SFX.flip();render();
+  const [q,g]=seededRoll("box:"+k,()=>{const q=b.roll();return [q,addGear(rollGear(q))];});save();q==="SSR"||q==="UR"?SFX.ssr():q==="SR"?SFX.sr():SFX.flip();render();
   openModal(`<h3>${boxImg(k,"sm")} 打開${b.name}</h3><div class="bigicon fx-${q}" style="margin:6px 0">${gearImg(g.base)}</div>
     <h2 style="text-align:center;margin:4px 0" class="r${q}">${q}　${GEAR[g.base].name}</h2>
     <p style="text-align:center">${statStr(gearStats(g))}${g.fx.length?`<br><span class="gfx">${fxStr(g)}</span>`:""}<br><span class="dim small">${GQ_NAME[q]}・品質 ${g.roll}%・${SLOTS[GEAR[g.base].slot]}・${gearCls(g.base)}・需 Lv.${GEAR_REQ[q]}</span></p>

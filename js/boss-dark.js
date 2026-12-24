@@ -247,8 +247,8 @@ function beginDark(id){
         SAVE.gold+=r.gold;notes.push(`🪙+${r.gold}`);
         if(first){SAVE.gold+=r.first;SAVE.charms.stone+=r.stone;notes.push(`🏅 首次討伐：🪙+${r.first}、💎突破石 ×${r.stone}`);}
         notes.push(expLine(r.exp,gainExp(ids,r.exp,dead)));
-        const k=DARK_FAKES[id];if(k&&rnd()<DARK_TK_RATE){darkTks()[k]=darkTk(k)+1;notes.push(`🎫 ${darkTkName(k)} +1（共 ${darkTk(k)} 張）`);}
-        DARK_DROP[id].forEach(k=>{if(!first&&rnd()>=DARK_DROP_RATE)return;const g=addGear(k);notes.push(`🎁 <b class="r${GEAR[k].q}">專屬裝備：${gearName(g)}</b>（${statStr(gearStats(g))}${g.fx.length?" "+fxStr(g):""}）`);SFX.ssr();});
+        const k=DARK_FAKES[id];if(k&&seededRoll("tk:"+id,()=>rnd()<DARK_TK_RATE)){darkTks()[k]=darkTk(k)+1;notes.push(`🎫 ${darkTkName(k)} +1（共 ${darkTk(k)} 張）`);}
+        seededRoll("boss:"+id,()=>DARK_DROP[id].forEach(k=>{if(!first&&rnd()>=DARK_DROP_RATE)return;const g=addGear(k);notes.push(`🎁 <b class="r${GEAR[k].q}">專屬裝備：${gearName(g)}</b>（${statStr(gearStats(g))}${g.fx.length?" "+fxStr(g):""}）`);SFX.ssr();}));
         if(i+1<darkShown().length&&SAVE.bosses[id]===darkNeed(i+1))notes.push(`🔓 下一位出現了：<b>${MONSTERS[DARK_LIST[i+1]].name}</b>`);
         if(i+1===DARK_LIST.length&&first)notes.push("🎬 <b>小丑系列全部討伐完成！</b>米的那一幕，你們替她討回來了。");
       }

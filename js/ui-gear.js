@@ -651,6 +651,7 @@ function doEnhance(uid){
   const prot=ENH.protect&&SAVE.charms.protect>0,luck=ENH.luck&&SAVE.charms.luck>0&&g.lv<=LUCK_MAX_LV;
   if(luck)SAVE.charms.luck--;
   const rate=Math.min(100,ENH_RATE[g.lv]+(luck?10:0)),from=g.lv;
+  seededRoll("enh:"+g.uid,()=>{ // 每件裝備分開計次
   if(rnd()*100<rate){g.lv++;ENH.res={ok:true,msg:`✨ 強化成功！+${from} → +${g.lv}`};g.lv>=7?SFX.ssr():SFX.sr();
     if(g.lv===ENH_OC){ // +20：額外增加 1 條隨機詞條（不與現有的重複）；詞條標上 oc:1，強化轉移時會一起轉走
       g.fx=g.fx||[];const [k]=pickAffixKeys(1,g.fx.map(f=>f.k));
@@ -659,6 +660,7 @@ function doEnhance(uid){
   else if(from<4){ENH.res={ok:false,msg:`💥 強化失敗……（+${from}，沒有損失）`};SFX.lose();}
   else if(prot){SAVE.charms.protect--;ENH.res={ok:false,msg:`💥 強化失敗！🧿 保護符碎了，等級保住在 +${from}`};SFX.miss();}
   else{g.lv--;ENH.res={ok:false,msg:`💥 強化失敗！+${from} → +${g.lv}`};SFX.lose();}
+  });
   save();renderHeader();openEnhance(uid);
 }
 

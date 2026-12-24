@@ -177,7 +177,7 @@ function beginBoss(id){
         if(first){SAVE.gold+=r.first;SAVE.charms.stone+=r.stone;notes.push(`🏅 首次討伐：🪙+${r.first}、💎突破石 ×${r.stone}`);}
         notes.push(expLine(r.exp,gainExp(ids,r.exp,dead)));
         const redrop=BOSS_REDROP.includes(id),sure=first||(redrop&&!(SAVE.redrop||{})[id]);
-        if(sure||rnd()<.02){const g=addGear(BOSS_DROP[id]);notes.push(`🎁 <b class="rEX">魔王專屬裝備：${gearName(g)}</b>（${statStr(gearStats(g))}${g.fx.length?" "+fxStr(g):""}）`);SFX.ssr();}
+        seededRoll("boss:"+id,()=>{if(sure||rnd()<.02){const g=addGear(BOSS_DROP[id]);notes.push(`🎁 <b class="rEX">魔王專屬裝備：${gearName(g)}</b>（${statStr(gearStats(g))}${g.fx.length?" "+fxStr(g):""}）`);SFX.ssr();}});
         if(redrop&&sure)(SAVE.redrop=SAVE.redrop||{})[id]=1;
         // 王卡掉落已停用（使用者決定取消）；系統程式碼保留在 card.js，要重開把下一行取消註解
         // {const cn=bcRollDrop(id);if(cn){notes.push(cn);SFX.ssr();}}

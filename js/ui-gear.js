@@ -458,8 +458,8 @@ function viewXfer(){
   const row=g=>{const w=gearOwner(g.uid),q=GEAR[g.base].q,n=xferTargets(g).filter(t=>!xferBlocked(t)).length;
     return `<button class="mini" style="display:block;width:100%;text-align:left;margin:6px 0;padding:8px 10px" onclick="openXfer(${g.uid})">${qTag(q)}${gearName(g)}　<span class="dim small">${SLOTS[GEAR[g.base].slot]}・${w?`👤${CARDS[w].name}・`:""}${n?`可轉給 ${n} 件`:"目前沒有可轉的目標"}・🪙${XFER_COST[q]}</span></button>`;};
   return `<h2>裝備</h2>${modeToggle()}
-  <p class="small dim">把一件裝備的強化等級轉給另一件：同品質、同部位、等級比它低。只有 SR／UR／EX 可以轉出；詞條不會跟著走。</p>
-  ${list.length?list.map(row).join(""):`<p class="dim">目前沒有可以轉出的裝備（需要已強化的 SR／UR／EX）。</p>`}`;
+  <p class="small dim">把一件裝備的強化等級轉給另一件：同品質、同部位、等級比它低。只有 SR／SSR／UR／EX 可以轉出；詞條不會跟著走。</p>
+  ${list.length?list.map(row).join(""):`<p class="dim">目前沒有可以轉出的裝備（需要已強化的 SR／SSR／UR／EX）。</p>`}`;
 }
 function viewBag(){
   const list=SAVE.gear.filter(g=>!GEAR_TAB||GEAR[g.base].slot===GEAR_TAB).sort(gearSort);
@@ -591,8 +591,8 @@ function doBootFuse(sure){
 }
 // 強化：成功率依目前等級遞減；幸運符 +10%；保護符防止失敗時掉級。裝備不會因強化失敗而損毀
 // 強化轉移：只轉強化等級，把一件裝備的強化等級完整轉給同品質、同類型、等級比它低的另一件；來源變 +0，目標原本的等級直接蓋掉。詞條（含超頻額外詞條）都不動
-// 目標身上如果有 ⚡ 超頻額外詞條（oc 標記）就不能當目標。只開放 SR／UR／EX，費用依品質（XFER_COST）
-const XFER_COST={SR:500,UR:500,EX:500};
+// 目標身上如果有 ⚡ 超頻額外詞條（oc 標記）就不能當目標。只開放 SR／SSR／UR／EX，費用依品質（XFER_COST）
+const XFER_COST={SR:500,SSR:500,UR:500,EX:500};
 function canXfer(g){return !!XFER_COST[GEAR[g.base].q]&&g.lv>0;}
 // 目標條件：同品質、同欄位（武器轉武器、防具轉防具…）、等級比來源低
 function xferOk(g,t){return t.uid!==g.uid&&GEAR[t.base].q===GEAR[g.base].q&&GEAR[t.base].slot===GEAR[g.base].slot&&t.lv<g.lv;}
@@ -663,7 +663,7 @@ function doEnhance(uid){
   const rate=Math.min(100,ENH_RATE[g.lv]+(luck?10:0)),from=g.lv;
   seededRoll("enh:"+g.uid,()=>{ // 每件裝備分開計次
   if(rnd()*100<rate){g.lv++;ENH.res={ok:true,msg:`✨ 強化成功！+${from} → +${g.lv}`};g.lv>=7?SFX.ssr():SFX.sr();
-    if(g.lv===ENH_OC){ // +20：額外增加 1 條隨機詞條（不與現有的重複）；詞條標上 oc:1，強化轉移時會一起轉走
+    if(g.lv===ENH_OC&&!(g.fx||[]).some(f=>f.oc)){ // +20：額外增加 1 條隨機詞條（不與現有的重複），每件只送一次；詞條標上 oc:1，強化轉移時留在原裝備
       g.fx=g.fx||[];const [k]=pickAffixKeys(1,g.fx.map(f=>f.k));
       if(k){g.fx.push({k,v:affixRoll(k,GEAR[g.base].q,GEAR[g.base].slot),oc:1});ENH.res.msg+=`<br>⚡ 超頻完成！獲得額外詞條：${fxStr({base:g.base,fx:[g.fx[g.fx.length-1]]})}`;}
       SFX.ssr();}}

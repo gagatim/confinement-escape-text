@@ -592,7 +592,7 @@ function doBootFuse(sure){
 // 強化：成功率依目前等級遞減；幸運符 +10%；保護符防止失敗時掉級。裝備不會因強化失敗而損毀
 // 強化轉移：只轉強化等級，把一件裝備的強化等級完整轉給同品質、同類型、等級比它低的另一件；來源變 +0，目標原本的等級直接蓋掉。詞條（含超頻額外詞條）都不動
 // 目標身上如果有 ⚡ 超頻額外詞條（oc 標記）就不能當目標。只開放 SR／UR／EX，費用依品質（XFER_COST）
-const XFER_COST={SR:1000,UR:1500,EX:2000};
+const XFER_COST={SR:500,UR:500,EX:500};
 function canXfer(g){return !!XFER_COST[GEAR[g.base].q]&&g.lv>0;}
 // 目標條件：同品質、同欄位（武器轉武器、防具轉防具…）、等級比來源低
 function xferOk(g,t){return t.uid!==g.uid&&GEAR[t.base].q===GEAR[g.base].q&&GEAR[t.base].slot===GEAR[g.base].slot&&t.lv<g.lv;}

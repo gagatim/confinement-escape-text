@@ -113,6 +113,7 @@ function bagRow(g){
 let GEAR_MODE="bag",FIT_CHAR="",FIT_SLOT="weapon",FIT_PICK=0;
 function modeToggle(){
   return `<div class="filters" style="margin-top:0"><button class="${GEAR_MODE==="bag"?"on":""}" onclick="GEAR_MODE='bag';render()">📦 倉庫(強化區)</button>
+    <button class="${GEAR_MODE==="xfer"?"on":""}" onclick="GEAR_MODE='xfer';render()">🔁 強化轉移</button>
     <button class="${GEAR_MODE==="fit"?"on":""}" onclick="GEAR_MODE='fit';render()">🧍 角色裝備調整</button>
     <button class="${GEAR_MODE==="dex"?"on":""}" onclick="GEAR_MODE='dex';render()">📖 裝備圖鑑</button></div>`;
 }
@@ -450,7 +451,16 @@ function doMove(){
   FIT_CHAR=to;FIT_PICK=0;render();
 }
 let GEAR_TAB="";
-function viewGear(){return GEAR_MODE==="fit"?viewFit():GEAR_MODE==="dex"?viewDex():viewBag();}
+function viewGear(){return GEAR_MODE==="xfer"?viewXfer():GEAR_MODE==="fit"?viewFit():GEAR_MODE==="dex"?viewDex():viewBag();}
+// 強化轉移分頁：列出所有可以轉出的裝備（規則見下面的 openXfer），點一件再挑目標
+function viewXfer(){
+  const list=SAVE.gear.filter(canXfer).sort((a,b)=>GQ.indexOf(GEAR[b.base].q)-GQ.indexOf(GEAR[a.base].q)||b.lv-a.lv);
+  const row=g=>{const w=gearOwner(g.uid),q=GEAR[g.base].q,n=xferTargets(g).filter(t=>!xferBlocked(t)).length;
+    return `<button class="mini" style="display:block;width:100%;text-align:left;margin:6px 0;padding:8px 10px" onclick="openXfer(${g.uid})">${qTag(q)}${gearName(g)}　<span class="dim small">${SLOTS[GEAR[g.base].slot]}・${w?`👤${CARDS[w].name}・`:""}${n?`可轉給 ${n} 件`:"目前沒有可轉的目標"}・🪙${XFER_COST[q]}</span></button>`;};
+  return `<h2>裝備</h2>${modeToggle()}
+  <p class="small dim">把一件裝備的強化等級轉給另一件：同品質、同部位、等級比它低。只有 SR／UR／EX 可以轉出；詞條不會跟著走。</p>
+  ${list.length?list.map(row).join(""):`<p class="dim">目前沒有可以轉出的裝備（需要已強化的 SR／UR／EX）。</p>`}`;
+}
 function viewBag(){
   const list=SAVE.gear.filter(g=>!GEAR_TAB||GEAR[g.base].slot===GEAR_TAB).sort(gearSort);
   return `<h2>裝備</h2>${modeToggle()}

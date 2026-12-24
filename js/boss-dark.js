@@ -62,8 +62,10 @@ Object.assign(MONSTERS,{
   fakepuppet:{name:"偽木偶獸",emoji:"🎎",emoji2:"🪆",r:"SSR",sureHit:.75,leechRed:0.45,drp:.15,hp:3040,atk:67,def:35,spd:40,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:10},
     quote:"我才是真的。……應該是吧。",
     skills:[
-      {name:"粗製牽絲",cd:3,t:"enemy",kind:"dmg",desc:"造成1.8倍攻擊傷害，目標陷入「控制」（接下來2次行動，每次有50%機率被線操縱、無法操作並普通攻擊隊友）。",
-        use(B,u,t){blog(B,`🎎 打結的粗線纏上了 ${nm(t)}。`,"bad");hit(B,u,t,1.8);if(t.alive)control(B,t,.5,2);}},
+      {name:"粗製牽絲",cd:3,t:"enemy",kind:"dmg",desc:"造成1.8倍攻擊傷害，並用線纏住目標和另外隨機1名敵人（被牽連的人不受傷害），使其陷入「控制」（接下來2次行動，每次有50%機率被線操縱、無法操作並普通攻擊隊友）。",
+        use(B,u,t){blog(B,`🎎 打結的粗線纏上了 ${nm(t)}。`,"bad");hit(B,u,t,1.8);
+          const more=aliveOf(B,u).filter(x=>x!==t&&x.id!=="master").sort((a,b)=>!!a.st.ctrl-!!b.st.ctrl||rnd()-.5).slice(0,1); // 另外牽連 1 人：優先挑還沒被控制的
+          [t,...more].forEach(x=>{if(x.alive)control(B,x,.5,2);});}},
       {name:"穿幫",cd:3,t:"none",kind:"dmg",desc:"對全體敵人各造成1.5倍攻擊傷害，之後被「控制」的敵人立刻被線操縱、普通攻擊隊友一次。",
         when:(B,u)=>aliveOf(B,u).some(x=>x.st.ctrl),
         use(B,u){blog(B,"🎎 線全打結了，連台下的人都被扯著走。","bad");

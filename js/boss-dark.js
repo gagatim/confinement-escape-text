@@ -237,7 +237,7 @@ function openDark(id){
     <div class="sk"><b>💢 爆氣（第二階段）</b><br>第一條命打完後立刻爆氣：生命回復到 ${Math.round(M.boss2.hp*100)}%、攻擊+${Math.round(M.boss2.atk*100)}%、速度+${M.boss2.spd}、解除身上的減益與中毒、技能冷卻 -1。</div>
     <div class="sk"><b>🎁 獎勵</b><br>每次討伐：🪙${r.gold}、經驗 +${r.exp}${n?"":`<br>首次討伐：額外 🪙${r.first}、💎突破石 ×${r.stone}`}<br>${(darkLoot(id)?DARK_DROP[id]:[]).map(k=>`<br>專屬裝備 <b class="r${GEAR[k].q}">${GEAR[k].name}</b>（${GEAR[k].q}・${statStr(GEAR[k].st)}）：首次討伐必掉，之後 ${Math.round(darkRate(id)*100)}% 機率掉落`).join("")}</div>
     ${DARK_DAILY[id]?`<div class="sk"><b>⏳ 今日剩餘挑戰：${darkLeft(id)}／${DARK_DAILY[id]} 次</b> <span class="dim small">開戰就扣次數，輸贏都算；每天 0 點重置。</span></div>`:""}
-    ${DARK_FAKES[id]&&darkLoot(id)?`<div class="sk"><b>🎫 ${darkTkName(DARK_FAKES[id])}</b><br>打贏有 ${Math.round(tkRate(id)*100)}% 機率得到 1 張（目前 ${darkTk(DARK_FAKES[id])} 張），挑戰${MONSTERS[DARK_FAKES[id]].name}要用。</div>`:""}
+    ${DARK_FAKES[id]&&darkLoot(id)?`<div class="sk"><b>🎫 ${darkTkName(DARK_FAKES[id])}</b><br>打贏有 ${Math.round(tkRate(id)*100)}% 機率得到 1 張（目前 ${darkTk(DARK_FAKES[id])} 張），只能用來挑戰${MONSTERS[DARK_FAKES[id]].name}。</div>`:""}
     ${DARK_KINGS.includes(id)?`<div class="sk"><b>🎫 ${darkTkName(id)}：${darkTk(id)} 張</b> <span class="dim small">開戰扣 1 張，輸贏都扣；打贏${MONSTERS[fakeOf(id)].name}有機率取得。</span></div>`:""}
     <div class="row" style="margin-top:12px"><button class="pri" onclick="startDark('${id}')" ${SAVE.team.length&&darkLeft(id)>0&&!darkNoTk(id)?"":"disabled"}>⚔ ${darkLeft(id)<=0?"今天次數用完了":darkNoTk(id)?"沒有通行證":"挑戰"}</button><button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
 }

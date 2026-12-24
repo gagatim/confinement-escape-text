@@ -5,3 +5,13 @@ gm/gm_log.txt
 *firebase-adminsdk*.json
 *serviceAccount*.json
 __pycache__/
+
+# 製作用素材：不放上網站（本機保留）
+職業圖片/
+說書人/
+第三季資料/
+第三季*.docx
+第三季*.md
+主線16-30章企劃.md
+~$*
+素材/

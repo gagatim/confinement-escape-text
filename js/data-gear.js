@@ -214,7 +214,7 @@ const crystalSvg=c=>{
     <path d="M40 8H130M9 42V120" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-opacity=".8" fill="none"/>
     <path d="M22 14Q36 14 36 0Q36 14 50 14Q36 14 36 28Q36 14 22 14ZM205 224Q214 224 214 215Q214 224 223 224Q214 224 214 233Q214 224 205 224Z" fill="#fff"/></svg>`;
 };
-const SKIN_PROMOS=[{id:"crystal1",name:"水晶外框限時領取",skins:["cr_ice","cr_amethyst","cr_amber"],days:10,until:"2027-01-21",test:true}, // test：只有測試帳號領得到；開放時拿掉
+const SKIN_PROMOS=[{id:"crystal1",name:"水晶外框限時領取",skins:["cr_ice","cr_amethyst","cr_amber"],days:10,until:"2027-01-21"},
   {id:"trial1",name:"造型試穿活動",skins:["halo","sakura"],days:3,until:"2026-11-12"},
   {id:"xmas26",name:"聖誕限定外框",skins:["snow","xmas"],until:"2026-12-30",fixed:true}]; // fixed：不算天數，until 當天結束時一起回收
 const SKIN_DAY=864e5;
@@ -231,7 +231,8 @@ function skinSweep(){
   Object.keys(K.worn).forEach(c=>{if(!K.own[K.worn[c]])delete K.worn[c];});
   return gone;
 }
-function skinPromoOpen(){return SKIN_PROMOS.find(p=>(!p.test||s3Test())&&!SAVE.skin.claimed[p.id]&&skinNow()<=new Date(p.until+"T23:59:59").getTime());}
+const skinPromos=()=>SKIN_PROMOS.filter(p=>!SAVE.skin.claimed[p.id]&&skinNow()<=new Date(p.until+"T23:59:59").getTime()); // 目前還能領的活動（可能同時好幾個）
+function skinPromoOpen(){return skinPromos()[0];}
 /* ---- 限時裝備禮包：期限內每個存檔領一次，從前五位支線魔王的專屬裝備挑一件。
    用 addGear 產生，所以品質、詞條的機率跟打魔王掉落完全一樣。領過記在 SAVE.gifts ---- */
 const GEAR_GIFTS=[{id:"xmas26boss",name:"聖誕節活動",from:"2026-12-24",until:"2027-01-21",bosses:5,gold:30000}]; // bosses：BOSS_LIST 的前幾位
@@ -292,7 +293,7 @@ function claimGearGift(k){
     <div class="row"><button class="pri" onclick="openGear(${g.uid})">查看／裝備</button><button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
 }
 function claimSkins(pid){
-  const p=SKIN_PROMOS.find(x=>x.id===pid);if(!p||SAVE.skin.claimed[pid]||skinPromoOpen()!==p)return;
+  const p=SKIN_PROMOS.find(x=>x.id===pid);if(!p||!skinPromos().includes(p))return;
   const now=skinNow();
   const until=p.fixed?new Date(p.until+"T23:59:59").getTime():now+p.days*SKIN_DAY;
   p.skins.forEach(k=>{SAVE.skin.own[k]={until,src:p.id};});
@@ -307,8 +308,8 @@ function wearSkin(cid,k){
 function skinLeft(){const es=Object.values(SAVE.skin.own);if(!es.length)return "";const r=Math.min(...es.map(e=>e.until))-skinNow();
   return r<=0?"即將到期":`${Math.floor(r/SKIN_DAY)} 天 ${Math.floor(r%SKIN_DAY/36e5)} 小時`;}
 function skinPanel(){
-  const p=skinPromoOpen(),own=Object.keys(SAVE.skin.own);
-  if(p)return `<div class="panel" style="text-align:center"><b>🎁 ${p.name}</b><br><span class="dim small">免費領取 ${p.skins.map(k=>SKINS[k].icon+SKINS[k].name).join("、")}，${p.fixed?`使用到 ${p.until.slice(5).replace("-","/")}`:`試用 ${p.days} 天`}，到期自動回收。純外觀，不影響能力。</span><div class="row" style="justify-content:center;margin-top:6px"><button class="pri" onclick="claimSkins('${p.id}')">${p.fixed?"免費領取":"領取試用"}</button></div></div>`;
+  const open=skinPromos(),own=Object.keys(SAVE.skin.own);
+  if(open.length)return open.map(p=>`<div class="panel" style="text-align:center"><b>🎁 ${p.name}</b><br><span class="dim small">免費領取 ${p.skins.map(k=>SKINS[k].icon+SKINS[k].name).join("、")}，${p.fixed?`使用到 ${p.until.slice(5).replace("-","/")}`:`試用 ${p.days} 天`}，到期自動回收。純外觀，不影響能力。</span><div class="row" style="justify-content:center;margin-top:6px"><button class="pri" onclick="claimSkins('${p.id}')">${p.fixed?"免費領取":"領取試用"}</button></div></div>`).join("");
   if(own.length)return `<div class="panel small" style="text-align:center">🎨 限時造型剩餘 <b>${skinLeft()}</b>，到角色頁就能替角色換造型。</div>`;
   return "";
 }

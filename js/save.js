@@ -134,6 +134,7 @@ function validSave(s){
   if(s.prog.s3!=null&&!isInt(s.prog.s3,0,15))return "第三季進度異常";
   if(s.prog.s3day!=null&&!(typeof s.prog.s3day.d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s.prog.s3day.d)&&isInt(s.prog.s3day.n,0,15)))return "第三季每日進度異常";
   if(s.darkday!=null&&!(typeof s.darkday.d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s.darkday.d)&&isInt(s.darkday.n,0,25)))return "暗黑系列每日次數異常";
+  if(s.darkday!=null&&s.darkday.m!=null&&!(typeof s.darkday.m==="object"&&Object.values(s.darkday.m).every(n=>isInt(n,0,100))))return "暗黑系列每日次數異常";
   if(s.darkpity!=null)for(const k in s.darkpity)if(!isInt(s.darkpity[k],0,999))return "暗黑系列保底紀錄異常";
   if(s.fattyCopies!=null&&!isInt(s.fattyCopies,0,99999))return "肥宅卡片數量異常";
   if(s.junk)for(const k in s.junk)if(!isInt(s.junk[k],0,99999))return "白卡數量異常";

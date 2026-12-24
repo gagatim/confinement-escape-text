@@ -45,6 +45,7 @@ let BATTLE_HOME="arena";
 // 畫面出錯時不要整個卡死：記錄錯誤，顯示自救按鈕
 function render(){
   try{const g=skinSweep();if(g.length){save();toast(`限時造型「${g.join("、")}」已到期，已換回預設外觀`);}}catch(e){}
+  try{syncTestSlots();}catch(e){}
   try{renderInner();}
   catch(e){
     glog("❌RENDER",`畫面=${VIEW}：${e&&e.stack||e}`);

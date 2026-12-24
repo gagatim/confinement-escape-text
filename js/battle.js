@@ -81,7 +81,7 @@ function revive(B,u,pct){u.alive=true;u.hp=Math.max(1,Math.ceil(u.maxHp*pct));u.
 function leechK(t){const d=DEF(t.id);return 1-((d&&d.leechRed)||0);}
 const SPLASH_IDS=["reclaimer","editor","nameless"];
 // 支線魔王「激動模式」：這幾位魔王面對 5 人以上的隊伍時啟動（開戰時判斷）：單體攻擊擴散 20%、技能與普通攻擊傷害 +10%
-const FRENZY_IDS=["doomhunter","voidlord","fatejudge","reaper","abyssking","nightemperor","overlord","endwalker","fakenight","watchdog","fakepuppet","puppetbeast","mechdragon","seadragon","clownking"];
+const FRENZY_IDS=["doomhunter","voidlord","fatejudge","reaper","abyssking","nightemperor","overlord","endwalker","fakenight","watchdog","fakepuppet","puppetbeast","fakemech","mechdragon","fakesea","seadragon","fakeclown","clownking"];
 function fattyExp(B,t){ // 肥宅（SSR）被動「LEVEL UP」：被打得越多，本場防禦越高（上限 +25）
   const n=t.flags.fhit=(t.flags.fhit||0)+1,cur=t.perm.def||0;
   const add=2+(n%5===0?2:0),nv=Math.min(25,cur+add);

@@ -47,6 +47,17 @@ const GEAR={
   overlordmantle:{name:"霸主金袍",icon:"🌟",slot:"armor",q:"EX",set:"throne",st:{hp:35,def:7,atk:4}},
   voidterm:{name:"虛空終端",icon:"💠",slot:"acc",q:"EX",st:{atk:5,spd:3,hp:8}},
   abysscrown:{name:"永夜王冠",icon:"👑",slot:"acc",q:"EX",set:"throne",st:{atk:6,hp:14,def:2}},
+  // 小丑系列專屬（測試中，test＝只有測試帳號的圖鑑看得到）
+  knotcap:{name:"打結紙帽",icon:"🎩",slot:"helmet",q:"SR",off:1,dark:1,test:1,st:{hp:7,def:2}},
+  stringhat:{name:"提線禮帽",icon:"🎩",slot:"helmet",q:"SSR",off:1,dark:1,test:1,st:{hp:13,def:3}},
+  tingoggle:{name:"鐵皮護目鏡",icon:"🥽",slot:"helmet",q:"SSR",off:1,dark:1,test:1,st:{hp:10,def:3}},
+  gearhelm:{name:"齒輪護目盔",icon:"⚙️",slot:"helmet",q:"EX",off:1,dark:1,test:1,st:{hp:24,def:5,atk:3}},
+  leakboots:{name:"漏水膠靴",icon:"👢",slot:"boots",q:"UR",off:1,dark:1,test:1,st:{hp:16,atk:4,def:2,spd:4}},
+  tideboots:{name:"潮汐長靴",icon:"👢",slot:"boots",q:"EX",off:1,dark:1,test:1,st:{hp:20,atk:5,def:3,spd:5}},
+  fakeshoes:{name:"山寨尖頭靴",icon:"👞",slot:"boots",q:"EX",off:1,dark:1,test:1,st:{hp:22,atk:5,def:3,spd:6}},
+  fakecap:{name:"山寨丑角帽",icon:"🃏",slot:"helmet",q:"EX",off:1,dark:1,test:1,st:{hp:24,def:4,atk:4}},
+  curtainshoes:{name:"謝幕尖頭靴",icon:"👞",slot:"boots",q:"EX",off:1,dark:1,test:1,st:{hp:26,atk:6,def:4,spd:7}},
+  curtaincap:{name:"謝幕丑角帽",icon:"🃏",slot:"helmet",q:"EX",off:1,dark:1,test:1,st:{hp:30,def:6,atk:5}},
   // 頭部（尚未開放）：off＝不掉落、不上架；欄位還在 LOCKED_SLOTS，圖鑑也不顯示。開放時要把 helmet 搬進 SLOTS、拿掉 off，並把 save.js 的 APP_V 加 1
   woolcap:{name:"舊毛帽",icon:"🧢",slot:"helmet",q:"N",off:1,st:{hp:2}},
   hardhat:{name:"工地安全帽",icon:"👷",slot:"helmet",q:"R",off:1,st:{hp:4,def:1}},

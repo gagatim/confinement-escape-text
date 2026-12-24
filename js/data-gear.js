@@ -58,7 +58,7 @@ const GEAR={
   fakecap:{name:"山寨丑角帽",icon:"🃏",slot:"helmet",q:"EX",off:1,dark:1,test:1,st:{hp:24,def:4,atk:4}},
   curtainshoes:{name:"謝幕尖頭靴",icon:"👞",slot:"boots",q:"EX",off:1,dark:1,test:1,st:{hp:26,atk:6,def:4,spd:7}},
   curtaincap:{name:"謝幕丑角帽",icon:"🃏",slot:"helmet",q:"EX",off:1,dark:1,test:1,st:{hp:30,def:6,atk:5}},
-  // 頭部（尚未開放）：off＝不掉落、不上架；欄位還在 LOCKED_SLOTS，圖鑑也不顯示。開放時要把 helmet 搬進 SLOTS、拿掉 off，並把 save.js 的 APP_V 加 1
+  // 頭部（欄位已開放給所有玩家）：off＝不掉落、不上架；裝備本身還沒開放取得。
   woolcap:{name:"舊毛帽",icon:"🧢",slot:"helmet",q:"N",off:1,st:{hp:2}},
   hardhat:{name:"工地安全帽",icon:"👷",slot:"helmet",q:"R",off:1,st:{hp:4,def:1}},
   gasmask:{name:"防毒面具",icon:"😷",slot:"helmet",q:"SR",off:1,st:{hp:7,def:2}},
@@ -104,11 +104,11 @@ function pickAffixKeys(n,skip=[]){
   return out;
 }
 // 該詞條在這個稀有度的 [最小值, 最大值]
-// slot 是 "boots"（鞋子）時，範圍上下限各除以 2、四捨五入、最小 1（鞋子的詞條數值範圍減半）
+// slot 是 "boots"（鞋子）或 "helmet"（頭部）時，範圍上下限各除以 2、四捨五入、最小 1（詞條數值範圍減半）
 function affixSpan(k,q,slot){
   const f=AFFIX_FIX[q]&&AFFIX_FIX[q][k],m=AFFIX_MULT[q];
   let [x,y]=f||[Math.max(1,Math.round(AFFIX[k].r[0]*m)),Math.max(1,Math.round(AFFIX[k].r[1]*m))];
-  if(slot==="boots"){x=Math.max(1,Math.round(x/2));y=Math.max(1,Math.round(y/2));}
+  if(slot==="boots"||slot==="helmet"){x=Math.max(1,Math.round(x/2));y=Math.max(1,Math.round(y/2));}
   return [x,y];
 }
 // 該詞條在這個稀有度的最大值；範圍沒有浮動（只有一種值）時回傳 0
@@ -130,9 +130,9 @@ const SETS={
   throne:{name:"終焉王座套裝",cls:"EX",2:{atk:11,hp:20,def:2},3:{crit:12,steal:15,dodge:8,dr:10}} // ＝魔王套裝 ＋攻擊+5（2件）＋減傷+10%（3件）
 };
 const setKeyOf=base=>GEAR[base].set||GEAR[base].q;
-const SLOTS={weapon:"武器",armor:"防具",acc:"飾品",boots:"鞋子"};
+const SLOTS={helmet:"頭部",weapon:"武器",armor:"防具",acc:"飾品",boots:"鞋子"};
 // 尚未開放的部位：只顯示鎖住的欄位，沒有對應裝備、也不能點；開放時搬進 SLOTS 即可
-const LOCKED_SLOTS={helmet:"頭盔",ring:"戒指"};
+const LOCKED_SLOTS={ring:"戒指"};
 const lockedSlotsHtml=()=>Object.keys(LOCKED_SLOTS).map(sl=>`<div class="gslot locked"><div class="small dim">${LOCKED_SLOTS[sl]}</div><div class="gi">🔒</div><span class="dim small">尚未開放</span></div>`).join("");
 // 有插圖的裝備（images/equipment/{代號}.webp，256×256 透明底）。沒有插圖的（目前只有狗牌）、或圖片載入失敗時，退回用表情符號
 // 裝備箱插圖（images/boxes/{箱子代號}.webp），載入失敗時退回表情符號

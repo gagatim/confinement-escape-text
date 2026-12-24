@@ -41,11 +41,6 @@ const DARK_DROP={watchdog:["gateboots"],fakepuppet:["knotcap"],puppetbeast:["str
 const DARK_DROP_RATE={fakepuppet:.1}; // 首次之後的掉率，各王分開設定；沒列出的用 4%
 const darkRate=id=>DARK_DROP_RATE[id]??.04;
 function darkDropText(k){const b=Object.keys(DARK_DROP).find(x=>DARK_DROP[x].includes(k));return b?`🤡 小丑系列・打倒${MONSTERS[b].name}掉落（首次必掉）`:"尚未開放取得";}
-// 頭部欄位：目前只對測試帳號打開（render 時同步），一般玩家維持 🔒
-function syncTestSlots(){
-  const on=s3Test();if(on===!!SLOTS.helmet)return;
-  if(on){SLOTS.helmet="頭部";delete LOCKED_SLOTS.helmet;}else{delete SLOTS.helmet;LOCKED_SLOTS.helmet="頭盔";}
-}
 const darkArt=(id,px,p2)=>MONSTERS[id].img?`<img src="images/bosses/${id}_${p2?2:1}.webp" alt="" style="width:${px}px;height:${px}px;border-radius:14px;object-fit:cover">`:`<span class="emo" style="font-size:${Math.round(px*.7)}px">${p2&&MONSTERS[id].emoji2||MONSTERS[id].emoji}</span>`;
 const aliveOf=(B,u)=>foes(B,u).filter(x=>x.alive);
 Object.assign(MONSTERS,{
@@ -218,7 +213,7 @@ function darkCard(id,i){
   return `<div class="bosscard ${ok?"":"lockc"}" onclick="${ok?`openDark('${id}')`:`toast('${lockTxt}')`}">
     <div class="bav">${ok?darkArt(id,64):`<span class="emo" style="font-size:44px">🔒</span>`}</div>
     <div class="bn">${king?`${king}. `:i?"前哨・":"守門・"}${M.name}</div><div class="small dim">${ok?M.quote:lockTxt}</div>
-    <div class="small" style="color:${n?"var(--green)":"var(--gold)"}">${n?`已討伐 ${n} 次`:ok?"未討伐":""}</div></div>`;
+    <div class="small" style="color:${n?"var(--green)":"var(--gold)"}">${n?`已討伐 ${n} 次`:ok?"未討伐":""}</div>${DARK_KINGS.includes(id)?`<div class="small" style="color:var(--gold)">🎫 通行證 ${darkTk(id)} 張</div>`:""}</div>`;
 }
 function viewDarkBosses(){
   if(!darkOpen())return `<h3 style="margin-top:18px">🤡 小丑系列</h3><div class="panel dim">通關第三季第 30 章「天亮之前」後開放。</div>`;

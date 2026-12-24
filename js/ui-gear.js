@@ -159,10 +159,10 @@ function affixTable(){
     <tr><th style="${cell}">詞條</th>${qs.map(q=>`<th style="${cell}" class="r${q}">${q}</th>`).join("")}</tr>
     ${Object.keys(AFFIX).map(k=>`<tr><td style="${cell}">${AFFIX[k].n}</td>${qs.map(q=>{const [a,b]=affixSpan(k,q),p=AFFIX[k].pct?"%":"";return `<td style="${cell}">${a===b?a:a+"～"+b}${p}</td>`;}).join("")}</tr>`).join("")}
     <tr><td style="${cell}">詞條數量</td>${qs.map(q=>`<td style="${cell}">${cnt[q]} 條</td>`).join("")}</tr></table></div>
-    <p class="dim small" style="margin:6px 0 0">數值是固定加值，不吃強化；鞋子的詞條數值範圍減半（上下限各除以 2、四捨五入、最小 1）。普通（N）裝備沒有詞條。骰到該欄最大值會顯示 🌟 發光；另有 ${Math.round(AFFIX_RARE*100)}% 機率出現 💎 稀有詞條，數值為該欄最大值 +1（百分比 +1%、數字 +1）。</p></details>`;
+    <p class="dim small" style="margin:6px 0 0">數值是固定加值，不吃強化；頭部和鞋子的詞條數值範圍減半（上下限各除以 2、四捨五入、最小 1）。普通（N）裝備沒有詞條。骰到該欄最大值會顯示 🌟 發光；另有 ${Math.round(AFFIX_RARE*100)}% 機率出現 💎 稀有詞條，數值為該欄最大值 +1（百分比 +1%、數字 +1）。</p></details>`;
 }
 function viewDex(){
-  const keys=Object.keys(GEAR).filter(k=>dexOwned(k).n||(!LOCKED_SLOTS[GEAR[k].slot]&&(!GEAR[k].test||s3Test())&&(!GEAR[k].dark||darkOpen()))).sort((a,b)=>GQ.indexOf(GEAR[a].q)-GQ.indexOf(GEAR[b].q)||Object.keys(SLOTS).indexOf(GEAR[a].slot)-Object.keys(SLOTS).indexOf(GEAR[b].slot));
+  const keys=Object.keys(GEAR).filter(k=>dexOwned(k).n||(!LOCKED_SLOTS[GEAR[k].slot]&&(!GEAR[k].test||s3Test())&&(!GEAR[k].dark||darkOpen())&&!(GEAR[k].slot==="helmet"&&GEAR[k].off))).sort((a,b)=>GQ.indexOf(GEAR[a].q)-GQ.indexOf(GEAR[b].q)||Object.keys(SLOTS).indexOf(GEAR[a].slot)-Object.keys(SLOTS).indexOf(GEAR[b].slot));
   const have=keys.filter(k=>dexOwned(k).n).length,show=keys.filter(k=>!DEX_Q||GEAR[k].q===DEX_Q);
   return `<h2>裝備</h2>${modeToggle()}
   <div class="panel"><b>圖鑑收集 ${have}／${keys.length} 種</b><div class="ratebar"><i style="width:${have/keys.length*100}%"></i></div>
@@ -300,7 +300,7 @@ function fitItems(id,eq,cur,tiles){
   return `<div class="row" style="margin-top:10px;align-items:center"><b>📦 ${SLOTS[FIT_SLOT]}（${list.length} 件）</b>
     ${hidden||FIT_ALL?`<button class="mini" style="margin-left:auto" onclick="FIT_ALL=!FIT_ALL;render()">${FIT_ALL?"隱藏穿不了的":`顯示穿不了的（${hidden}）`}</button>`:""}</div>
   ${sortBar(true)}
-  ${items?`<div class="${tiles?"ftiles":"flist"}">${items}</div>`:`<span class="dim">沒有 ${CARDS[id].name} 穿得上的${SLOTS[FIT_SLOT]}。去「商店」買，或打倒敵人掉落。</span>`}`;
+  ${items?`<div class="${tiles?"ftiles":"flist"}">${items}</div>`:`<span class="dim">${!all.length&&!Object.values(GEAR).some(G=>G.slot===FIT_SLOT&&!G.off)?`目前還沒有可以取得的${SLOTS[FIT_SLOT]}裝備。`:`沒有 ${CARDS[id].name} 穿得上的${SLOTS[FIT_SLOT]}。去「商店」買，或打倒敵人掉落。`}</span>`}`;
 }
 // 清單版與格子版：上方角色列＋固定的欄位區
 function fitClassic(id,eq,cur,tiles){

@@ -134,10 +134,10 @@ Object.assign(MONSTERS,{
 const DARK_MINION={
   watchdog:{name:"看門小犬",emoji:"🐶",n:5,ids:["watchdog_m1","watchdog_m2","watchdog_m3","watchdog_m4","watchdog_m5"]},
   fakepuppet:{name:"次品木偶",emoji:"🎎",
-    skill:{name:"絆線",cd:3,t:"enemy",kind:"dmg",desc:"造成1.3倍攻擊傷害，目標速度降低15%（2回合）。",use(B,u,t){hit(B,u,t,1.3);if(t.alive)buff(B,t,"spd",-Math.max(1,Math.round(stat(t,"spd")*.15)),2);}},
+    skill:{name:"絆線",cd:3,t:"enemy",kind:"dmg",desc:"造成1.3倍攻擊傷害，目標攻擊降低20%（2回合）。",use(B,u,t){hit(B,u,t,1.3);if(t.alive)buff(B,t,"atk",-Math.max(1,Math.round(stat(t,"atk")*.2)),2);}},
     passive:{name:"掉漆",desc:"受到的傷害降低5%。"}},
   puppetbeast:{name:"提線木偶",emoji:"🪆",
-    skill:{name:"纏線",cd:3,t:"enemy",kind:"dmg",desc:"造成1.3倍攻擊傷害，目標速度降低15%（2回合）。",use(B,u,t){hit(B,u,t,1.3);if(t.alive)buff(B,t,"spd",-Math.max(1,Math.round(stat(t,"spd")*.15)),2);}},
+    skill:{name:"纏線",cd:3,t:"enemy",kind:"dmg",desc:"造成1.3倍攻擊傷害，目標攻擊降低20%（2回合）。",use(B,u,t){hit(B,u,t,1.3);if(t.alive)buff(B,t,"atk",-Math.max(1,Math.round(stat(t,"atk")*.2)),2);}},
     passive:{name:"空洞",desc:"受到的傷害降低10%。"}},
   fakemech:{name:"廢鐵小龍",emoji:"🔩",
     skill:{name:"撞擊",cd:3,t:"enemy",kind:"dmg",desc:"造成1.3倍攻擊傷害。",use(B,u,t){hit(B,u,t,1.3);}},

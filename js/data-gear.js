@@ -200,13 +200,27 @@ function avatar(id,p2){
    回收有兩道：①領取時記下到期時間，過了就收；②活動從 SKIN_PROMOS 拿掉（版本更新）後，存檔裡該活動的造型也一起收。
    時間以「看過的最晚時間」為準（SAVE.skin.seen），把裝置時間往回調也不會延長試用。 */
 const SKINS={halo:{name:"金色光輪",icon:"🌟",desc:"金色光環＋光芒掃過頭像"},sakura:{name:"櫻花特效",icon:"🌸",desc:"粉色微光＋花瓣飄落"},
-  snow:{name:"聖誕飄雪",icon:"❄️",desc:"冰藍外框＋積雪與雪花"},xmas:{name:"聖誕燈飾",icon:"🎄",desc:"紅綠金外框＋小燈泡閃爍"}};
-const SKIN_PROMOS=[{id:"trial1",name:"造型試穿活動",skins:["halo","sakura"],days:3,until:"2026-11-12"},
+  snow:{name:"聖誕飄雪",icon:"❄️",desc:"冰藍外框＋積雪與雪花"},xmas:{name:"聖誕燈飾",icon:"🎄",desc:"紅綠金外框＋小燈泡閃爍"},
+  cr_ice:{name:"冰晶藍水晶框",icon:"🔷",desc:"半透明冰藍水晶外框",hue:"#5cc4ff"},cr_amethyst:{name:"紫水晶框",icon:"🔮",desc:"半透明紫水晶外框",hue:"#b06bff"},
+  cr_amber:{name:"金琥珀框",icon:"🔶",desc:"半透明金色水晶外框",hue:"#ffbe3d"}};
+// 水晶外框：半透明切面，透過框看得到底下的頭像。用 SVG 拉滿整個容器，大小頭像都適用
+const crystalSvg=c=>{
+  const o=["34,0","206,0","240,34","240,206","206,240","34,240","0,206","0,34"],i=["45,26","195,26","214,45","214,195","195,214","45,214","26,195","26,45"];
+  const tint=[.34,.10,.06,.16,.30,.14,.22,.42],lite=[.30,.45,.04,.02,0,.04,.14,.55]; // 各切面的顏色濃度／白光（上起順時針）
+  const line=(extra)=>`fill="none" vector-effect="non-scaling-stroke" ${extra}`;
+  return `<svg viewBox="0 0 240 240" preserveAspectRatio="none">${o.map((a,k)=>{const q=`${a} ${o[(k+1)%8]} ${i[(k+1)%8]} ${i[k]}`;
+    return `<polygon points="${q}" fill="${c}" fill-opacity="${tint[k]}"/><polygon points="${q}" fill="#fff" fill-opacity="${lite[k]}"/><polyline points="${a} ${i[k]}" ${line('stroke="#fff" stroke-opacity=".75" stroke-width="1"')}/>`;}).join("")}
+    <polygon points="${o.join(" ")}" ${line('stroke="#fff" stroke-opacity=".95" stroke-width="1.5"')}/><polygon points="${i.join(" ")}" ${line(`stroke="${c}" stroke-opacity=".55" stroke-width="3"`)}/><polygon points="${i.join(" ")}" ${line('stroke="#fff" stroke-opacity=".9" stroke-width="1"')}/>
+    <path d="M40 8H130M9 42V120" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-opacity=".8" fill="none"/>
+    <path d="M22 14Q36 14 36 0Q36 14 50 14Q36 14 36 28Q36 14 22 14ZM205 224Q214 224 214 215Q214 224 223 224Q214 224 214 233Q214 224 205 224Z" fill="#fff"/></svg>`;
+};
+const SKIN_PROMOS=[{id:"crystal1",name:"水晶外框限時領取",skins:["cr_ice","cr_amethyst","cr_amber"],days:10,until:"2027-01-21",test:true}, // test：只有測試帳號領得到；開放時拿掉
+  {id:"trial1",name:"造型試穿活動",skins:["halo","sakura"],days:3,until:"2026-11-12"},
   {id:"xmas26",name:"聖誕限定外框",skins:["snow","xmas"],until:"2026-12-30",fixed:true}]; // fixed：不算天數，until 當天結束時一起回收
 const SKIN_DAY=864e5;
 function skinNow(){const t=Date.now();if(typeof SAVE!=="undefined"&&SAVE&&SAVE.skin){if(t>(SAVE.skin.seen||0))SAVE.skin.seen=t;return SAVE.skin.seen;}return t;}
 function skinOf(id){const k=typeof SAVE!=="undefined"&&SAVE&&SAVE.skin&&SAVE.skin.worn[id];return k&&SAVE.skin.own[k]&&SKINS[k]?k:"";}
-function skinFx(id){const k=CARDS[id]?skinOf(id):"";const n={sakura:6,snow:10,xmas:8}[k]||0;return k?`<i class="skfx sk-${k}">${"<b></b>".repeat(n)}</i>`:"";}
+function skinFx(id){const k=CARDS[id]?skinOf(id):"";const n={sakura:6,snow:10,xmas:8}[k]||0;if(k&&SKINS[k].hue)return `<i class="skfx skcr">${crystalSvg(SKINS[k].hue)}</i>`;return k?`<i class="skfx sk-${k}">${"<b></b>".repeat(n)}</i>`:"";}
 // 回收到期或活動已移除的造型，穿著中的換回預設；回傳被回收的造型名稱
 function skinSweep(){
   if(SAVE&&!SAVE.skin)SAVE.skin={own:{},worn:{},claimed:{},seen:0}; // 從較新版本存檔載入時可能沒有這個欄位
@@ -217,7 +231,7 @@ function skinSweep(){
   Object.keys(K.worn).forEach(c=>{if(!K.own[K.worn[c]])delete K.worn[c];});
   return gone;
 }
-function skinPromoOpen(){return SKIN_PROMOS.find(p=>!SAVE.skin.claimed[p.id]&&skinNow()<=new Date(p.until+"T23:59:59").getTime());}
+function skinPromoOpen(){return SKIN_PROMOS.find(p=>(!p.test||s3Test())&&!SAVE.skin.claimed[p.id]&&skinNow()<=new Date(p.until+"T23:59:59").getTime());}
 /* ---- 限時裝備禮包：期限內每個存檔領一次，從前五位支線魔王的專屬裝備挑一件。
    用 addGear 產生，所以品質、詞條的機率跟打魔王掉落完全一樣。領過記在 SAVE.gifts ---- */
 const GEAR_GIFTS=[{id:"xmas26boss",name:"聖誕節活動",from:"2026-12-24",until:"2027-01-21",bosses:5,gold:30000}]; // bosses：BOSS_LIST 的前幾位
@@ -301,7 +315,7 @@ function skinPanel(){
 function skinHtml(id){
   const own=Object.keys(SAVE.skin.own);if(!own.length)return "";
   const w=skinOf(id);
-  return `<div class="sk small"><b>🎨 造型（限時，剩 ${skinLeft()}）</b><div class="skrow">
+  return `<div class="sk small"><b>🎨 造型（限時，${new Set(Object.values(SAVE.skin.own).map(e=>e.until)).size>1?"最快到期剩":"剩"} ${skinLeft()}）</b><div class="skrow">
     <button class="mini ${w?"":"on"}" onclick="wearSkin('${id}','')">預設</button>
     ${own.map(k=>`<button class="mini ${w===k?"on":""}" onclick="wearSkin('${id}','${k}')">${SKINS[k].icon}${SKINS[k].name}</button>`).join("")}
     <button class="mini" style="margin-left:auto" onclick="toggleSkFx('${id}')">${document.body.classList.contains("noskfx")?"開啟":"關閉"}特效動畫</button></div>

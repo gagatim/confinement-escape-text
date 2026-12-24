@@ -59,11 +59,11 @@ Object.assign(MONSTERS,{
           aliveOf(B,u).forEach(t=>{hit(B,u,t,.7,{noSpread:true});if(t.alive)buff(B,t,"atk",-Math.max(1,Math.round(stat(t,"atk")*.15)),2);});
           mates(B,u).filter(x=>x.id.startsWith("watchdog_m")&&x.alive).forEach(x=>buff(B,x,"atk",Math.max(1,Math.round(stat(x,"atk")*.15)),2));}}],
     passive:{name:"不讓過",desc:"「狂犬」：每次攻擊有50%機率發動絕對命中（無法被閃避）。｜受到的傷害降低10%；有30%機率抵抗暈眩；每倒下一名敵人或自己的看門小犬，攻擊永久+5%。｜項圈斷開（爆氣）：撲咬改為同時咬3人。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%，且普通攻擊連打兩下。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 30%。"}},
-  fakepuppet:{name:"偽木偶獸",emoji:"🎎",emoji2:"🪆",r:"SSR",sureHit:.75,leechRed:0.45,drp:.15,hp:1900,atk:70,def:35,spd:40,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:10},
+  fakepuppet:{name:"偽木偶獸",emoji:"🎎",emoji2:"🪆",r:"SSR",sureHit:.75,leechRed:0.45,drp:.15,hp:3800,atk:67,def:35,spd:40,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:10},
     quote:"我才是真的。……應該是吧。",
     skills:[
-      {name:"粗製牽絲",cd:3,t:"enemy",kind:"dmg",desc:"造成1.8倍攻擊傷害，目標陷入「控制」（接下來2次行動，每次有30%機率被線操縱、無法操作並普通攻擊隊友）。",
-        use(B,u,t){blog(B,`🎎 打結的粗線纏上了 ${nm(t)}。`,"bad");hit(B,u,t,1.8);if(t.alive)control(B,t,.3,2);}}],
+      {name:"粗製牽絲",cd:3,t:"enemy",kind:"dmg",desc:"造成1.8倍攻擊傷害，目標陷入「控制」（接下來2次行動，每次有50%機率被線操縱、無法操作並普通攻擊隊友）。",
+        use(B,u,t){blog(B,`🎎 打結的粗線纏上了 ${nm(t)}。`,"bad");hit(B,u,t,1.8);if(t.alive)control(B,t,.5,2);}}],
     passive:{name:"仿冒品",desc:"「絕對命中」：每次攻擊有75%機率發動（無法被閃避）。｜受到的傷害降低15%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 45%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
   puppetbeast:{name:"木偶獸",emoji:"🪆",emoji2:"🎭",r:"SSR",sureHit:1,leechRed:0.5,drp:.2,hp:4299,atk:270,def:71,spd:54,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:15},
     quote:"別動。動的話，線會斷。",

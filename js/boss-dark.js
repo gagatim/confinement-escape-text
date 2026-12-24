@@ -59,12 +59,12 @@ Object.assign(MONSTERS,{
           aliveOf(B,u).forEach(t=>{hit(B,u,t,.7,{noSpread:true});if(t.alive)buff(B,t,"atk",-Math.max(1,Math.round(stat(t,"atk")*.15)),2);});
           mates(B,u).filter(x=>x.id.startsWith("watchdog_m")&&x.alive).forEach(x=>buff(B,x,"atk",Math.max(1,Math.round(stat(x,"atk")*.15)),2));}}],
     passive:{name:"不讓過",desc:"「狂犬」：每次攻擊有50%機率發動絕對命中（無法被閃避）。｜受到的傷害降低10%；有30%機率抵抗暈眩；每倒下一名敵人或自己的看門小犬，攻擊永久+5%。｜項圈斷開（爆氣）：撲咬改為同時咬3人。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%，且普通攻擊連打兩下。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 30%。"}},
-  fakepuppet:{name:"偽木偶獸",emoji:"🎎",emoji2:"🪆",r:"SSR",sureHit:.75,leechRed:0.5,drp:.15,hp:2200,atk:160,def:40,spd:40,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:10},
+  fakepuppet:{name:"偽木偶獸",emoji:"🎎",emoji2:"🪆",r:"SSR",sureHit:.75,leechRed:0.45,drp:.15,hp:1900,atk:70,def:35,spd:40,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:10},
     quote:"我才是真的。……應該是吧。",
     skills:[
       {name:"粗製牽絲",cd:3,t:"enemy",kind:"dmg",desc:"造成1.8倍攻擊傷害，目標陷入「控制」（接下來2次行動，每次有30%機率被線操縱、無法操作並普通攻擊隊友）。",
         use(B,u,t){blog(B,`🎎 打結的粗線纏上了 ${nm(t)}。`,"bad");hit(B,u,t,1.8);if(t.alive)control(B,t,.3,2);}}],
-    passive:{name:"仿冒品",desc:"「絕對命中」：每次攻擊有75%機率發動（無法被閃避）。｜受到的傷害降低15%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 50%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
+    passive:{name:"仿冒品",desc:"「絕對命中」：每次攻擊有75%機率發動（無法被閃避）。｜受到的傷害降低15%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 45%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
   puppetbeast:{name:"木偶獸",emoji:"🪆",emoji2:"🎭",r:"SSR",sureHit:1,leechRed:0.5,drp:.2,hp:4299,atk:270,def:71,spd:54,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:15},
     quote:"別動。動的話，線會斷。",
     skills:[
@@ -130,10 +130,10 @@ Object.assign(MONSTERS,{
           const f=aliveOf(B,u).sort((a,b)=>a.hp-b.hp)[0];if(f)buff(B,f,"def",-Math.max(1,Math.round(stat(f,"def")*.25)),2);}}],
     passive:{name:"最後一幕",desc:"「絕對命中」：攻擊無法被閃避。｜受到的傷害降低25%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 80%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}}
 });
-// 看門狗帶 5 隻小犬（素質另外指定）；四天王各帶 2 名隨從（生命、攻擊、防禦、速度都是本尊的 1/3）
+// 看門狗帶 5 隻小犬（素質另外指定）；偽木偶獸帶 4 名、其他偽王和四天王各帶 2 名隨從（生命、攻擊、防禦、速度都是本尊的 1/3）
 const DARK_MINION={
   watchdog:{name:"看門小犬",emoji:"🐶",n:5,ids:["watchdog_m1","watchdog_m2","watchdog_m3","watchdog_m4","watchdog_m5"]},
-  fakepuppet:{name:"次品木偶",emoji:"🎎",
+  fakepuppet:{name:"次品木偶",emoji:"🎎",n:4,
     skill:{name:"絆線",cd:3,t:"enemy",kind:"dmg",desc:"造成1.3倍攻擊傷害，目標攻擊降低20%（2回合）。",use(B,u,t){hit(B,u,t,1.3);if(t.alive)buff(B,t,"atk",-Math.max(1,Math.round(stat(t,"atk")*.2)),2);}},
     passive:{name:"掉漆",desc:"受到的傷害降低5%。"}},
   puppetbeast:{name:"提線木偶",emoji:"🪆",

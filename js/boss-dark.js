@@ -65,7 +65,7 @@ Object.assign(MONSTERS,{
       {name:"粗製牽絲",cd:3,t:"enemy",kind:"dmg",desc:"造成1.8倍攻擊傷害，目標陷入「控制」（接下來2次行動，每次有30%機率被線操縱、無法操作並普通攻擊隊友）。",
         use(B,u,t){blog(B,`🎎 打結的粗線纏上了 ${nm(t)}。`,"bad");hit(B,u,t,1.8);if(t.alive)control(B,t,.3,2);}}],
     passive:{name:"仿冒品",desc:"「絕對命中」：每次攻擊有75%機率發動（無法被閃避）。｜受到的傷害降低15%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 50%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
-  puppetbeast:{name:"木偶獸",emoji:"🪆",emoji2:"🎭",r:"SSR",sureHit:1,leechRed:0.7,drp:.2,hp:4299,atk:270,def:71,spd:54,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:15},
+  puppetbeast:{name:"木偶獸",emoji:"🪆",emoji2:"🎭",r:"SSR",sureHit:1,leechRed:0.5,drp:.2,hp:4299,atk:270,def:71,spd:54,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:15},
     quote:"別動。動的話，線會斷。",
     skills:[
       {name:"牽絲",cd:3,t:"enemy",kind:"dmg",desc:"造成2.0倍攻擊傷害，並用線纏住目標和另外隨機1名敵人（爆氣後2名；被牽連的人不受傷害），使其陷入「控制」（接下來2次行動，每次有50%機率被線操縱、無法操作並普通攻擊隊友；爆氣後70%）。",
@@ -78,7 +78,7 @@ Object.assign(MONSTERS,{
           aliveOf(B,u).forEach(t=>hit(B,u,t,u.flags.p2?1.2:1.0,{noSpread:true}));
           aliveOf(B,u).filter(x=>x.st.ctrl&&x.id!=="master").forEach(a=>{if(!a.alive)return;const o=aliveOf(B,u).filter(x=>x!==a);if(!o.length)return;
             const t=pick(o);blog(B,`🪢 ${nm(a)} 被線操縱，攻擊了 ${nm(t)}！`,"bad");hit(B,a,t,1,{noSpread:true});});}}],
-    passive:{name:"線在我手上",desc:"「絕對命中」：攻擊無法被閃避。｜受到的傷害降低20%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 70%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
+    passive:{name:"線在我手上",desc:"「絕對命中」：攻擊無法被閃避。｜受到的傷害降低20%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 50%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
   fakemech:{name:"偽機械龍獸",emoji:"🦖",emoji2:"🔧",r:"SSR",sureHit:0.85,leechRed:0.6,drp:0.18,hp:8500,atk:520,def:145,spd:100,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:12},
     quote:"合格。我自己蓋的章。",
     skills:[

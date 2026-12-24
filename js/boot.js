@@ -1,12 +1,15 @@
 "use strict";
 /* ===================== 新版本偵測 ===================== */
-// 比較「目前載入的頁面」和伺服器上 index.html 的最後修改時間；伺服器比較新就在畫面下方提醒玩家重新整理（不會自動重新整理，避免打斷戰鬥）
+// 比較「目前載入的版本號」和伺服器上 index.html 寫的版本號；伺服器的比較大就在畫面下方提醒玩家重新整理（不會自動重新整理，避免打斷戰鬥）
+// 不比檔案修改時間：GitHub Pages 各台伺服器的時間會差幾秒，已是最新版也會一直誤報
 let UPD_SHOWN=false;
+const verOf=s=>+((/js\/boot\.js\?v=(\d+)/.exec(s||"")||[])[1]||0);
+const MY_VER=verOf((document.currentScript||{}).src);
 async function checkUpdate(){
-  if(UPD_SHOWN||!/^https?:$/.test(location.protocol)||typeof fetch!=="function")return;
+  if(UPD_SHOWN||!MY_VER||!/^https?:$/.test(location.protocol)||typeof fetch!=="function")return;
   try{
-    const r=await fetch(location.pathname,{method:"HEAD",cache:"no-store"}),lm=Date.parse(r.headers.get("last-modified")||""),mine=Date.parse(document.lastModified);
-    if(!lm||!mine||lm<=mine+2000)return;
+    const r=await fetch(location.pathname,{cache:"no-store"});
+    if(!r.ok||verOf(await r.text())<=MY_VER||UPD_SHOWN)return;
     UPD_SHOWN=true;
     const b=document.createElement("div");
     b.style.cssText="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;background:#1b2330;border:1px solid var(--gold);border-radius:10px;padding:10px 14px;box-shadow:0 4px 18px rgba(0,0,0,.6);display:flex;gap:10px;align-items:center;max-width:92vw";

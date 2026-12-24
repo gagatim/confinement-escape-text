@@ -35,7 +35,7 @@ function equipBonus(id,noStore,noTal){const o=SAVE.owned[id];return bonusOf(id,o
 function setHtml(id){
   const c=setCounts(id),qs=Object.keys(c).filter(q=>c[q]>=1);
   if(!qs.length)return "";
-  return `<div class="setb">${qs.map(q=>`<div><b class="r${SETS[q].cls||q}">${SETS[q].name}</b> ${c[q]}/3　<span class="${c[q]>=2?"on":"off"}">2件：${statStr(SETS[q][2])}</span>　<span class="${c[q]>=3?"on":"off"}">3件：${statStr(SETS[q][3])}</span></div>`).join("")}</div>`;
+  return `<div class="setb">${qs.map(q=>`<div><b class="r${SETS[q].cls||q}">${SETS[q].name}</b> ${Math.min(3,c[q])}/3　<span class="${c[q]>=2?"on":"off"}">2件：${statStr(SETS[q][2])}</span>　<span class="${c[q]>=3?"on":"off"}">3件：${statStr(SETS[q][3])}</span></div>`).join("")}</div>`;
 }
 function unequip(uid){const w=gearOwner(uid);if(w)Object.keys(SAVE.owned[w].eq).forEach(sl=>{if(SAVE.owned[w].eq[sl]===uid)delete SAVE.owned[w].eq[sl];});}
 function equipTo(id,uid){
@@ -175,7 +175,7 @@ function viewDex(){
       <div class="gi">${gearImg(k)}</div><div class="gn r${G.q}">${qTag(G.q)}${G.name}</div><div class="small">${statStr(G.st)}</div>
       <div class="small dim">${GQ_NAME[G.q]}・${SLOTS[G.slot]}・${gearCls(k)} ${reqTag(null,k)}</div>${o.n?"":`<div class="small dim">未擁有</div>`}</div>`;}).join("")}</div>
   <h3 style="margin-top:18px">🧩 套裝效果</h3>
-  <p class="dim small" style="margin-top:0">同稀有度的武器、防具、飾品穿 2 件、3 件有額外效果（3 件會同時拿到 2 件的效果）。</p>
+  <p class="dim small" style="margin-top:0">同稀有度的裝備（任意部位）穿 2 件、3 件有額外效果（3 件會同時拿到 2 件的效果）。</p>
   <div class="panel small">${GQ.map(q=>`<div style="margin-bottom:6px"><b class="r${q}">${GQ_NAME[q]}・${SETS[q].name}</b>　2 件：${statStr(SETS[q][2])}　3 件：${statStr(SETS[q][3])}${q==="EX"?`<div class="small dim">不含永夜王冠、霸主金袍、終焉鎖鏈（這三件算「${SETS.throne.name}」）</div>`:""}</div>`).join("")}
     <div style="margin-bottom:6px"><b class="rEX">魔王專屬・${SETS.throne.name}</b>　2 件：${statStr(SETS.throne[2])}　3 件：${statStr(SETS.throne[3])}<div class="small dim">永夜王冠（飾品）＋霸主金袍（防具）＋終焉鎖鏈（武器），來自永夜帝王、天命霸主、終焉行者</div></div></div>
   <h3 style="margin-top:18px">📖 裝備素質說明</h3>

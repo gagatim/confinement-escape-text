@@ -4,17 +4,24 @@
    強度：木偶獸＝比照第 6 位「永夜帝王」、機械龍獸＝比照第 7 位「天命霸主」、海龍獸＝比照第 8 位「終焉行者」，小丑皇＝終焉行者的 1.3 倍。四位另外有 2～3 個技能與較高的吸血減免。可以不打。
    順序：木偶獸 → 機械龍獸 → 海龍獸 → 小丑皇（最後）。獎勵：金條、經驗、突破石（第一版沒有專屬裝備）。
    頭像與爆氣圖還沒有：用 emoji（爆氣後換 emoji2）。之後把圖放進 images/bosses/{代號}_1.webp／_2.webp，並把 img:true 補上即可。 */
-const DARK_LIST=["watchdog","puppetbeast","mechdragon","seadragon","clownking"];
+const DARK_LIST=["watchdog","fakepuppet","puppetbeast","mechdragon","seadragon","clownking"];
 const DARK_OFFSET=BOSS_LIST.length; // 獎勵公式接在 8 位支線魔王後面
 const darkOpen=()=>s3AllClear();
 const darkShown=()=>s3Test()?DARK_LIST:["watchdog"]; // 四天王還沒開放：一般玩家只看得到看門狗
-const darkUnlocked=i=>darkOpen()&&(i===0||(s3Test()&&(SAVE.bosses[DARK_LIST[i-1]]||0)>0));
+const darkUnlocked=i=>darkOpen()&&(i===0||(s3Test()&&(SAVE.bosses[DARK_LIST[i-1]]||0)>=darkNeed(i)));
+// 解鎖第 i 位要打倒上一位幾次：偽木偶獸要打倒 30 次才輪到木偶獸，其他打倒 1 次
+const darkNeed=i=>DARK_LIST[i-1]==="fakepuppet"?30:1;
+const DARK_KINGS=["puppetbeast","mechdragon","seadragon","clownking"]; // 四天王（看門狗、偽木偶獸不算）
 // 第 0 位看門狗是守門關，獎勵比照第 3 位支線魔王；後面四位天王的獎勵不受影響
-const darkReward=i=>i===0?bossReward(2):bossReward(DARK_OFFSET+i-1);
+const darkReward=i=>i===0?bossReward(2):DARK_LIST[i]==="fakepuppet"?bossReward(3):bossReward(DARK_OFFSET+DARK_KINGS.indexOf(DARK_LIST[i]));
 // 每日挑戰次數（只限有列出的王）：開戰時就扣，輸贏都算，跨日重置；存 SAVE.darkday={d,n}
 const DARK_DAILY={watchdog:25};
 const darkUsed=()=>{const x=SAVE.darkday;return x&&x.d===s3Today()?x.n:0;};
 const darkLeft=id=>DARK_DAILY[id]?Math.max(0,DARK_DAILY[id]-darkUsed()):Infinity;
+// 木偶獸後台通行證：打贏偽木偶獸必得 1 張（不設上限）；挑戰木偶獸開戰時扣 1 張，輸贏都扣。存 SAVE.darkTk
+const DARK_TICKET={name:"木偶獸後台通行證",from:"fakepuppet",need:"puppetbeast"};
+const darkTk=()=>SAVE.darkTk||0;
+const darkNoTk=id=>id===DARK_TICKET.need&&darkTk()<1;
 // 專屬掉落：首次討伐必掉，之後依機率，沒有保底
 const DARK_DROP={watchdog:{gear:"gateboots",rate:.04}};
 const darkArt=(id,px,p2)=>MONSTERS[id].img?`<img src="images/bosses/${id}_${p2?2:1}.webp" alt="" style="width:${px}px;height:${px}px;border-radius:14px;object-fit:cover">`:`<span class="emo" style="font-size:${Math.round(px*.7)}px">${p2&&MONSTERS[id].emoji2||MONSTERS[id].emoji}</span>`;
@@ -35,16 +42,25 @@ Object.assign(MONSTERS,{
           aliveOf(B,u).forEach(t=>{hit(B,u,t,.7,{noSpread:true});if(t.alive)buff(B,t,"atk",-Math.max(1,Math.round(stat(t,"atk")*.15)),2);});
           mates(B,u).filter(x=>x.id.startsWith("watchdog_m")&&x.alive).forEach(x=>buff(B,x,"atk",Math.max(1,Math.round(stat(x,"atk")*.15)),2));}}],
     passive:{name:"不讓過",desc:"「狂犬」：每次攻擊有50%機率發動絕對命中（無法被閃避）。｜受到的傷害降低10%；有30%機率抵抗暈眩；每倒下一名敵人或自己的看門小犬，攻擊永久+5%。｜項圈斷開（爆氣）：撲咬改為同時咬3人。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%，且普通攻擊連打兩下。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 30%。"}},
+  fakepuppet:{name:"偽木偶獸",emoji:"🎎",emoji2:"🪆",r:"SSR",sureHit:.75,leechRed:0.5,drp:.15,hp:2200,atk:160,def:40,spd:40,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:10},
+    quote:"我才是真的。……應該是吧。",
+    skills:[
+      {name:"粗製牽絲",cd:3,t:"enemy",kind:"dmg",desc:"造成1.8倍攻擊傷害，目標陷入「控制」（接下來2次行動，每次有30%機率被線操縱、無法操作並普通攻擊隊友）。",
+        use(B,u,t){blog(B,`🎎 打結的粗線纏上了 ${nm(t)}。`,"bad");hit(B,u,t,1.8);if(t.alive)control(B,t,.3,2);}}],
+    passive:{name:"仿冒品",desc:"「絕對命中」：每次攻擊有75%機率發動（無法被閃避）。｜受到的傷害降低15%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 50%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
   puppetbeast:{name:"木偶獸",emoji:"🪆",emoji2:"🎭",r:"SSR",sureHit:1,leechRed:0.7,drp:.2,hp:4299,atk:270,def:71,spd:54,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:15},
     quote:"別動。動的話，線會斷。",
     skills:[
-      {name:"牽絲",cd:3,t:"enemy",kind:"dmg",desc:"造成2.0倍攻擊傷害，目標有50%機率被線纏住，暈眩1回合。",
-        use(B,u,t){blog(B,`🪆 銀線一抖，${nm(t)} 的手腳不聽使喚了。`,"bad");hit(B,u,t,2.0);if(t.alive&&rnd()<.5)stun(B,t,1);}},
-      {name:"傀儡劇",cd:5,t:"none",kind:"dmg",desc:"操縱2名敵人（爆氣後3名）攻擊自己的隊友（各造成自己1.3倍攻擊傷害），再對全體敵人各造成0.5倍攻擊傷害。",
+      {name:"牽絲",cd:3,t:"enemy",kind:"dmg",desc:"造成2.0倍攻擊傷害，並用線纏住目標和另外隨機1名敵人（爆氣後2名；被牽連的人不受傷害），使其陷入「控制」（接下來2次行動，每次有50%機率被線操縱、無法操作並普通攻擊隊友；爆氣後70%）。",
+        use(B,u,t){blog(B,`🪆 銀線一抖，${nm(t)} 的手腳不聽使喚了。`,"bad");hit(B,u,t,2.0);
+          const more=aliveOf(B,u).filter(x=>x!==t&&x.id!=="master").sort((a,b)=>!!a.st.ctrl-!!b.st.ctrl||rnd()-.5).slice(0,u.flags.p2?2:1); // 另外牽連的人：優先挑還沒被控制的
+          [t,...more].forEach(x=>{if(x.alive)control(B,x,u.flags.p2?.7:.5,2);});}},
+      {name:"傀儡劇",cd:5,t:"none",kind:"dmg",desc:"對全體敵人各造成1.0倍攻擊傷害（爆氣後1.2倍），之後被「控制」的敵人立刻被線操縱、普通攻擊隊友一次。",
+        when:(B,u)=>aliveOf(B,u).some(x=>x.st.ctrl)||!canUseSkill(B,u,0), // 電腦先放牽絲上線，再用傀儡劇收線
         use(B,u){blog(B,"🪆 「各位觀眾，請欣賞——自相殘殺。」","bad");
-          const n=u.flags.p2?3:2,ps=aliveOf(B,u).sort(()=>rnd()-.5).slice(0,n);
-          ps.forEach(a=>{const o=aliveOf(B,u).filter(x=>x!==a);if(o.length&&a.alive)hit(B,a,pick(o),1.3,{noSpread:true});});
-          aliveOf(B,u).forEach(t=>hit(B,u,t,.5,{noSpread:true}));}}],
+          aliveOf(B,u).forEach(t=>hit(B,u,t,u.flags.p2?1.2:1.0,{noSpread:true}));
+          aliveOf(B,u).filter(x=>x.st.ctrl&&x.id!=="master").forEach(a=>{if(!a.alive)return;const o=aliveOf(B,u).filter(x=>x!==a);if(!o.length)return;
+            const t=pick(o);blog(B,`🪢 ${nm(a)} 被線操縱，攻擊了 ${nm(t)}！`,"bad");hit(B,a,t,1,{noSpread:true});});}}],
     passive:{name:"線在我手上",desc:"「絕對命中」：攻擊無法被閃避。｜受到的傷害降低20%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 70%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
   mechdragon:{name:"機械龍獸",emoji:"🐉",emoji2:"🔥",r:"SSR",sureHit:1,leechRed:0.7,drp:.2,hp:17000,atk:990,def:290,spd:180,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:20},
     quote:"不合格的零件，全部拆掉。",
@@ -82,6 +98,9 @@ Object.assign(MONSTERS,{
 // 看門狗帶 5 隻小犬（素質另外指定）；四天王各帶 2 名隨從（生命、攻擊、防禦、速度都是本尊的 1/3）
 const DARK_MINION={
   watchdog:{name:"看門小犬",emoji:"🐶",n:5,ids:["watchdog_m1","watchdog_m2","watchdog_m3","watchdog_m4","watchdog_m5"]},
+  fakepuppet:{name:"次品木偶",emoji:"🎎",
+    skill:{name:"絆線",cd:3,t:"enemy",kind:"dmg",desc:"造成1.3倍攻擊傷害，目標速度降低15%（2回合）。",use(B,u,t){hit(B,u,t,1.3);if(t.alive)buff(B,t,"spd",-Math.max(1,Math.round(stat(t,"spd")*.15)),2);}},
+    passive:{name:"掉漆",desc:"受到的傷害降低5%。"}},
   puppetbeast:{name:"提線木偶",emoji:"🪆",
     skill:{name:"纏線",cd:3,t:"enemy",kind:"dmg",desc:"造成1.3倍攻擊傷害，目標速度降低15%（2回合）。",use(B,u,t){hit(B,u,t,1.3);if(t.alive)buff(B,t,"spd",-Math.max(1,Math.round(stat(t,"spd")*.15)),2);}},
     passive:{name:"空洞",desc:"受到的傷害降低10%。"}},
@@ -119,6 +138,7 @@ const darkCount=id=>DARK_MINION[id].n||2;
 const darkMinions=id=>DARK_MINION[id]?(DARK_MINION[id].ids||Array.from({length:darkCount(id)},()=>id+"_m")).map(m=>({id:m,stars:1,gx:DARK_MINION[id].gx||{}})):[];
 const DARK_STORY={
   watchdog:["牠守在小丑皇後台的入口。脖子上掛著一串舊名牌，每一塊都屬於一個走進去、卻沒有走出來的人。","牠不討厭任何人。牠只記得一條命令：驗票，放行，然後不准任何人回頭。","你們手上的票寫著「為米討回來」。牠聞了很久，喉嚨裡發出低低的聲音。"],
+  fakepuppet:["牠是提線師做壞的那一批裡，唯一沒被丟掉的一具。","牠學真品走路、學真品說話，連歪頭的角度都練過。只有線，怎麼綁都會打結。","牠相信只要沒人走到後面去，就不會有人發現誰才是假的。"],
   puppetbeast:["牠原本是提線師手下最完美的一具木偶，沒有一根線是斷過的。","提線師倒下的那天，牠沒有倒。因為牠發現，所有的線，原來都握在自己手裡。","牠不再需要誰來牽，而是反過來，牽住每一個走進舞台的人。「別動。動的話，線會斷。」"],
   mechdragon:["牠是拆解工坊最後一件成品，由拆解技師用一百二十具失敗品的零件拼成。","技師倒下以後，牠繼續工作。牠不懂什麼叫壞掉，只知道每個不合格的零件，都要拆掉，再換新的。","現在，牠把你們也算作零件。"],
   seadragon:["牠不是從海裡來的，是從沉水劇院的底下醒來的。那些永遠停不下來的掌聲，是牠最初的搖籃曲。","牠記得每一個沒能等到「散場」的觀眾。牠不想讓任何人離開，因為離開以後，就沒有人記得他們了。","「底下很安靜。留下來吧。」"],
@@ -126,9 +146,10 @@ const DARK_STORY={
 };
 function darkCard(id,i){
   const M=MONSTERS[id],ok=darkUnlocked(i),n=SAVE.bosses[id]||0;
-  return `<div class="bosscard ${ok?"":"lockc"}" onclick="${ok?`openDark('${id}')`:"toast('先打倒上一位')"}">
+  const need=i?darkNeed(i):1,lockTxt=need>1?`打倒${MONSTERS[DARK_LIST[i-1]].name} ${need} 次後解鎖（${Math.min(need,SAVE.bosses[DARK_LIST[i-1]]||0)}／${need}）`:"打倒上一位後解鎖",king=DARK_KINGS.indexOf(id)+1;
+  return `<div class="bosscard ${ok?"":"lockc"}" onclick="${ok?`openDark('${id}')`:`toast('${lockTxt}')`}">
     <div class="bav">${ok?darkArt(id,64):`<span class="emo" style="font-size:44px">🔒</span>`}</div>
-    <div class="bn">${i?`${i}. `:"守門・"}${M.name}</div><div class="small dim">${ok?M.quote:"打倒上一位後解鎖"}</div>
+    <div class="bn">${king?`${king}. `:i?"前哨・":"守門・"}${M.name}</div><div class="small dim">${ok?M.quote:lockTxt}</div>
     <div class="small" style="color:${n?"var(--green)":"var(--gold)"}">${n?`已討伐 ${n} 次`:ok?"未討伐":""}</div></div>`;
 }
 function viewDarkBosses(){
@@ -140,7 +161,7 @@ function viewDarkBosses(){
 function openDark(id){
   const i=DARK_LIST.indexOf(id),M=MONSTERS[id],r=darkReward(i),n=SAVE.bosses[id]||0;
   openModal(`<div class="detail"><div class="av">${darkArt(id,110)}</div><div style="flex:1">
-    <div class="rEX">小丑系列・${i?`${i}／4`:"守門"}</div><h2 style="margin:2px 0">${M.name}</h2><div class="small" style="font-style:italic">「${M.quote}」</div>
+    <div class="rEX">小丑系列・${DARK_KINGS.includes(id)?`${DARK_KINGS.indexOf(id)+1}／4`:i?"前哨":"守門"}</div><h2 style="margin:2px 0">${M.name}</h2><div class="small" style="font-style:italic">「${M.quote}」</div>
     <div class="small">${stChip("hp",M.hp)}（爆氣後再 ${Math.round(M.hp*M.boss2.hp)}） ${["atk","def","spd"].map(k=>stChip(k,M[k])).join(" ")}</div></div></div>
     <div class="sk"><b>📜 ${M.name}的故事</b>${DARK_STORY[id].map(p=>`<p style="margin:6px 0">${p}</p>`).join("")}</div>
     ${skillHtml(M)}
@@ -148,7 +169,9 @@ function openDark(id){
     <div class="sk"><b>💢 爆氣（第二階段）</b><br>第一條命打完後立刻爆氣：生命回復到 ${Math.round(M.boss2.hp*100)}%、攻擊+${Math.round(M.boss2.atk*100)}%、速度+${M.boss2.spd}、解除身上的減益與中毒、技能冷卻 -1。</div>
     <div class="sk"><b>🎁 獎勵</b><br>每次討伐：🪙${r.gold}、經驗 +${r.exp}${n?"":`<br>首次討伐：額外 🪙${r.first}、💎突破石 ×${r.stone}`}<br>${DARK_DROP[id]?`<br>專屬裝備 <b class="rUR">${GEAR[DARK_DROP[id].gear].name}</b>（${statStr(GEAR[DARK_DROP[id].gear].st)}）：首次討伐必掉，之後 ${Math.round(DARK_DROP[id].rate*100)}% 機率掉落`:`<span class="dim small">（第一版沒有專屬裝備）</span>`}</div>
     ${DARK_DAILY[id]?`<div class="sk"><b>⏳ 今日剩餘挑戰：${darkLeft(id)}／${DARK_DAILY[id]} 次</b> <span class="dim small">開戰就扣次數，輸贏都算；每天 0 點重置。</span></div>`:""}
-    <div class="row" style="margin-top:12px"><button class="pri" onclick="startDark('${id}')" ${SAVE.team.length&&darkLeft(id)>0?"":"disabled"}>⚔ ${darkLeft(id)>0?"挑戰":"今天次數用完了"}</button><button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
+    ${id===DARK_TICKET.from?`<div class="sk"><b>🎫 ${DARK_TICKET.name}</b><br>每次打贏必得 1 張（目前 ${darkTk()} 張），挑戰${MONSTERS[DARK_TICKET.need].name}要用。</div>`:""}
+    ${id===DARK_TICKET.need?`<div class="sk"><b>🎫 ${DARK_TICKET.name}：${darkTk()} 張</b> <span class="dim small">開戰扣 1 張，輸贏都扣；打贏${MONSTERS[DARK_TICKET.from].name}可取得。</span></div>`:""}
+    <div class="row" style="margin-top:12px"><button class="pri" onclick="startDark('${id}')" ${SAVE.team.length&&darkLeft(id)>0&&!darkNoTk(id)?"":"disabled"}>⚔ ${darkLeft(id)<=0?"今天次數用完了":darkNoTk(id)?"沒有通行證":"挑戰"}</button><button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
 }
 function startDark(id){
   if(!SAVE.team.length)return;
@@ -162,7 +185,9 @@ function beginDark(id){
   if(!SAVE.team.length)return;
   closeModal();
   if(darkLeft(id)<=0){toast("今天的挑戰次數用完了，明天再來");return;}
+  if(darkNoTk(id)){toast(`沒有${DARK_TICKET.name}，先去打${MONSTERS[DARK_TICKET.from].name}`);return;}
   if(DARK_DAILY[id]){SAVE.darkday={d:s3Today(),n:darkUsed()+1};save();}
+  if(id===DARK_TICKET.need){SAVE.darkTk=darkTk()-1;save();}
   const i=DARK_LIST.indexOf(id),M=MONSTERS[id],r=darkReward(i),ids=SAVE.team.slice();
   startBattle({title:`小丑系列・${M.name}`,home:"boss",slow:true,maxRound:200,A:ids.map(teamUnit),B:[{id,stars:1,gx:M.gx}].concat(darkMinions(id)),bgm:BOSS_BGM[id],
     intro:`「${M.quote}」（${DARK_MINION[id].name} ×${darkCount(id)} 站到了他的身後）`,
@@ -175,9 +200,10 @@ function beginDark(id){
         SAVE.gold+=r.gold;notes.push(`🪙+${r.gold}`);
         if(first){SAVE.gold+=r.first;SAVE.charms.stone+=r.stone;notes.push(`🏅 首次討伐：🪙+${r.first}、💎突破石 ×${r.stone}`);}
         notes.push(expLine(r.exp,gainExp(ids,r.exp,dead)));
+        if(id===DARK_TICKET.from){SAVE.darkTk=darkTk()+1;notes.push(`🎫 ${DARK_TICKET.name} +1（共 ${darkTk()} 張）`);}
         const D=DARK_DROP[id];
         if(D&&(first||rnd()<D.rate)){const g=addGear(D.gear);notes.push(`🎁 <b class="rUR">專屬裝備：${gearName(g)}</b>（${statStr(gearStats(g))}${g.fx.length?" "+fxStr(g):""}）`);SFX.ssr();}
-        if(i+1<darkShown().length&&first)notes.push(`🔓 下一位出現了：<b>${MONSTERS[DARK_LIST[i+1]].name}</b>`);
+        if(i+1<darkShown().length&&SAVE.bosses[id]===darkNeed(i+1))notes.push(`🔓 下一位出現了：<b>${MONSTERS[DARK_LIST[i+1]].name}</b>`);
         if(i+1===DARK_LIST.length&&first)notes.push("🎬 <b>小丑系列全部討伐完成！</b>米的那一幕，你們替她討回來了。");
       }
       save();CUR_B=null;VIEW="boss";render();
@@ -186,4 +212,4 @@ function beginDark(id){
     }});
 }
 // 戰鬥背景音樂沿用現有魔王的曲子
-Object.assign(BOSS_BGM,{watchdog:"boss_hard2",puppetbeast:"boss_hard2",mechdragon:"boss_heavy2",seadragon:"boss_heavy1",clownking:"boss_heavy1"});
+Object.assign(BOSS_BGM,{watchdog:"boss_hard2",fakepuppet:"boss_hard2",puppetbeast:"boss_hard2",mechdragon:"boss_heavy2",seadragon:"boss_heavy1",clownking:"boss_heavy1"});

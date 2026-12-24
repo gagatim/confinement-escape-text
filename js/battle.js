@@ -71,13 +71,17 @@ function heal(B,u,n){
   if(h>0){u.hp+=h;sxOf(B.active&&B.active.side===u.side?B.active:u).heal+=h;fx(B,u,"+"+h,"heal");SFX.heal();}
   return h;
 }
+// 控制（木偶獸「牽絲」）：之後的 turns 次行動，每次有 p 的機率被操縱、用普通攻擊打隊友（見 takeTurn）；控抗和暈眩一樣可以抵抗
+function control(B,t,p,turns){
+  if(t.gx&&t.gx.ccres&&rnd()<Math.min(CCRES_CAP,t.gx.ccres)/100){blog(B,`${nm(t)} 抵抗了控制！`);fx(B,t,"抵抗","sk");return;}
+  t.st.ctrl={t:turns,p};blog(B,`${nm(t)} 被線控制了！`);fx(B,t,"控制","sk");}
 function revive(B,u,pct){u.alive=true;u.hp=Math.max(1,Math.ceil(u.maxHp*pct));u.st={};u.buffs=[];fx(B,u,"復活","heal");}
 
 // 吸血減免：怪物資料的 leechRed（0.3＝對自己造成傷害時，吸血效果少 30%）
 function leechK(t){const d=DEF(t.id);return 1-((d&&d.leechRed)||0);}
 const SPLASH_IDS=["reclaimer","editor","nameless"];
 // 支線魔王「激動模式」：這幾位魔王面對 5 人以上的隊伍時啟動（開戰時判斷）：單體攻擊擴散 20%、技能與普通攻擊傷害 +10%
-const FRENZY_IDS=["doomhunter","voidlord","fatejudge","reaper","abyssking","nightemperor","overlord","endwalker","fakenight","watchdog","puppetbeast","mechdragon","seadragon","clownking"];
+const FRENZY_IDS=["doomhunter","voidlord","fatejudge","reaper","abyssking","nightemperor","overlord","endwalker","fakenight","watchdog","fakepuppet","puppetbeast","mechdragon","seadragon","clownking"];
 function fattyExp(B,t){ // 肥宅（SSR）被動「LEVEL UP」：被打得越多，本場防禦越高（上限 +25）
   const n=t.flags.fhit=(t.flags.fhit||0)+1,cur=t.perm.def||0;
   const add=2+(n%5===0?2:0),nv=Math.min(25,cur+add);
@@ -350,6 +354,7 @@ function aiChoose(B,u){
   for(const si of order){
     const sk=sks[si];
     if(!canUseSkill(B,u,si))continue;
+    if(sk.when&&!sk.when(B,u))continue; // 招式自訂的出手時機（只影響電腦）
     const ms=mates(B,u),hurt=ms.filter(m=>m.hp<m.maxHp*.65);
     let ok=true,target=null;
     if(sk.kind==="heal"&&!hurt.length&&!(u.id==="exorcist"&&deadMates(B,u).length))ok=false;
@@ -477,6 +482,12 @@ async function takeTurn(B,u){
     blog(B,`🗡 ${u.name}：「抱歉了，直升機只有三個位子。」——盟友倒戈！`,"bad");SFX.lose();render();await sleep(600);
     if(checkEnd(B))return;
   }
+  // 控制：發動的那一回合不能操作；沒有其他隊友可打時不發動。「主人」不會普通攻擊，也不會被操縱著打人
+  if(u.st.ctrl){
+    const c=u.st.ctrl,ms=mates(B,u).filter(x=>x!==u),go=u.id!=="master"&&ms.length&&rnd()<c.p;
+    if(--c.t<=0)delete u.st.ctrl;
+    if(go){const t=pick(ms);blog(B,`🪢 ${nm(u)} 被線操縱，攻擊了 ${nm(t)}！`,"bad");doAction(B,u,{type:"attack",target:t});render();endTurn(u);return;}
+  }
   for(let n=0;n<2;n++){
     const ctl=B.t2?(u.pl==="0"?"human":"remote"):B.coop&&u.side==="A"&&u.pl==="B"?"remote":B.ctrl[u.side],human=ctl==="human"&&!u.ally&&!B.auto;
     const act=u.id==="master"&&!canUseSkill(B,u)?{type:"guard"}:human?await waitHuman(B,u):ctl==="remote"?await waitRemote(B,u):aiChoose(B,u);
@@ -585,6 +596,7 @@ function unitCard(B,u){
   const pct=Math.max(0,u.hp/u.maxHp*100),st=[];
   if(u.st.poison)st.push("☠"+u.st.poison.t);
   if(u.st.stun)st.push("💫");
+  if(u.st.ctrl)st.push("🪢"+u.st.ctrl.t);
   if(u.st.taunt)st.push("📢");
   if(u.st.evade)st.push(stIcon("dodge")+"×"+u.st.evade);
   if(u.st.guard)st.push("🛡");

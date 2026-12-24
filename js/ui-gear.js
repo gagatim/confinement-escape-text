@@ -458,7 +458,7 @@ function viewXfer(){
   const row=g=>{const w=gearOwner(g.uid),q=GEAR[g.base].q,n=xferTargets(g).filter(t=>!xferBlocked(t)).length;
     return `<button class="mini" style="display:block;width:100%;text-align:left;margin:6px 0;padding:8px 10px" onclick="openXfer(${g.uid})">${qTag(q)}${gearName(g)}　<span class="dim small">${SLOTS[GEAR[g.base].slot]}・${w?`👤${CARDS[w].name}・`:""}${n?`可轉給 ${n} 件`:"目前沒有可轉的目標"}・🪙${XFER_COST[q]}</span></button>`;};
   return `<h2>裝備</h2>${modeToggle()}
-  <p class="small dim">把一件裝備的強化等級轉給另一件：同品質、同部位、等級比它低。只有 SR／SSR／UR／EX 可以轉出；詞條不會跟著走。</p>
+  <p class="small dim">把一件裝備的強化等級轉給另一件：同品質（SSR、UR、EX 可以互轉）、同部位、等級比它低。只有 SR／SSR／UR／EX 可以轉出；詞條不會跟著走。</p>
   ${list.length?list.map(row).join(""):`<p class="dim">目前沒有可以轉出的裝備（需要已強化的 SR／SSR／UR／EX）。</p>`}`;
 }
 function viewBag(){
@@ -594,8 +594,9 @@ function doBootFuse(sure){
 // 目標身上如果有 ⚡ 超頻額外詞條（oc 標記）就不能當目標。只開放 SR／SSR／UR／EX，費用依品質（XFER_COST）
 const XFER_COST={SR:500,SSR:500,UR:500,EX:500};
 function canXfer(g){return !!XFER_COST[GEAR[g.base].q]&&g.lv>0;}
-// 目標條件：同品質、同欄位（武器轉武器、防具轉防具…）、等級比來源低
-function xferOk(g,t){return t.uid!==g.uid&&GEAR[t.base].q===GEAR[g.base].q&&GEAR[t.base].slot===GEAR[g.base].slot&&t.lv<g.lv;}
+// 目標條件：同品質（SSR、UR、EX 可以互轉）、同欄位（武器轉武器、防具轉防具…）、等級比來源低
+const xferGroup=q=>q==="EX"||q==="UR"?"SSR":q;
+function xferOk(g,t){return t.uid!==g.uid&&xferGroup(GEAR[t.base].q)===xferGroup(GEAR[g.base].q)&&GEAR[t.base].slot===GEAR[g.base].slot&&t.lv<g.lv;}
 function xferTargets(g){return SAVE.gear.filter(x=>xferOk(g,x));}
 // 目標身上有 ⚡ 超頻額外詞條就不能當目標
 function xferBlocked(t){return (t.fx||[]).some(f=>f.oc);}
@@ -606,8 +607,8 @@ function openXfer(uid){
     return `<button class="mini" style="display:block;width:100%;text-align:left;margin:3px 0" ${bad?"disabled":""} onclick="confirmXfer(${uid},${t.uid})">${GEAR[t.base].icon} ${gearName(t)}${t.lv?` +${t.lv}`:" +0"}　<span class="dim small">${SLOTS[GEAR[t.base].slot]}${w?`・👤${CARDS[w].name}`:""}${bad?"・身上有 ⚡ 超頻額外詞條，不能當目標":""}</span></button>`;};
   openModal(`<h3>🔁 強化轉移</h3>
     <p>來源：${qTag(q)}${gearName(g)} <b style="color:var(--gold)">+${g.lv}</b>　費用 🪙${cost}</p>
-    <p class="dim small">選一件同品質、同類型（同一個欄位，例如武器轉武器）、等級比來源低的裝備當目標。來源會變 +0，目標直接變成 +${g.lv}（目標原本的強化等級會被蓋掉）。只轉強化等級，所有詞條（包含 ⚡ 超頻額外詞條）與品質浮動都不變；身上有 ⚡ 超頻額外詞條的裝備不能當目標。</p>
-    ${list.length?`<div style="max-height:46vh;overflow:auto">${list.map(row).join("")}</div>`:`<p class="dim">沒有可以轉移的目標（需要另一件同品質、同類型、等級比 +${g.lv} 低的裝備）。</p>`}
+    <p class="dim small">選一件同品質（SSR、UR、EX 可以互轉）、同類型（同一個欄位，例如武器轉武器）、等級比來源低的裝備當目標。來源會變 +0，目標直接變成 +${g.lv}（目標原本的強化等級會被蓋掉）。只轉強化等級，所有詞條（包含 ⚡ 超頻額外詞條）與品質浮動都不變；身上有 ⚡ 超頻額外詞條的裝備不能當目標。</p>
+    ${list.length?`<div style="max-height:46vh;overflow:auto">${list.map(row).join("")}</div>`:`<p class="dim">沒有可以轉移的目標（需要另一件同品質（SSR／UR／EX 互通）、同類型、等級比 +${g.lv} 低的裝備）。</p>`}
     <div class="row" style="margin-top:12px"><button onclick="openGear(${uid})">返回</button><button style="margin-left:auto" onclick="closeModal()">關閉</button></div>`);
 }
 function confirmXfer(uid,tid){

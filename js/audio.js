@@ -51,6 +51,8 @@ function toggleOrd(){const off=document.body.classList.toggle("noord");try{local
 try{if(localStorage.getItem("jbts_noord"))document.body.classList.add("noord");}catch(e){}
 function toggleSx(){const off=document.body.classList.toggle("nosx");try{localStorage.setItem("jbts_nosx",off?"1":"");}catch(e){}try{render();}catch(e){}} // 戰鬥結束時的「結算統計與 MVP」：記在這台裝置，預設開；純顯示
 try{if(localStorage.getItem("jbts_nosx"))document.body.classList.add("nosx");}catch(e){}
+function toggleCstat(){const on=document.body.classList.toggle("cstat");try{localStorage.setItem("jbts_cstat",on?"1":"");}catch(e){}try{render();}catch(e){}} // 戰鬥角色卡的「彩色數值」（血／攻／防）：記在這台裝置，預設關；純顯示
+try{if(localStorage.getItem("jbts_cstat"))document.body.classList.add("cstat");}catch(e){}
 function toggleCd(){SAVE.showCd=SAVE.showCd===false;save();render();} // 技能冷卻數字的顯示開關（預設開）
 // 色系：原色＋七套深色配色；記在這台裝置（不進存檔）
 const THEMES={"":"原色",rosepine:"松紫",tokyo:"夜藍",mocha:"摩卡",nord:"霧灰",gruvbox:"舊紙",flexoki:"暖黑",kanagawa:"墨色"};
@@ -73,6 +75,7 @@ function openSettings(){
     <div class="row" style="align-items:center;margin:8px 0;gap:6px"><span style="flex-basis:100%">🎨 色系</span>${Object.entries(THEMES).map(([k,l])=>`<button class="mini ${THEME===k?"pri":""}" onclick="setTheme('${k}');openSettings()"><i class="tdot" style="background:${THEME_DOT[k]}"></i>${l}</button>`).join("")}</div>
     ${group("battle","戰鬥畫面",
       row("✦","冷卻數字",SAVE.showCd!==false,"toggleCd()")
+      +row("🎨","彩色數值",document.body.classList.contains("cstat"),"toggleCstat()")
       +row("💥","攻擊特效",!document.body.classList.contains("nobfx"),"toggleBfx()")
       +row("🔢","行動順序",!document.body.classList.contains("noord"),"toggleOrd()")
       +row("📊","結算統計",!document.body.classList.contains("nosx"),"toggleSx()"))}

@@ -1,6 +1,6 @@
 "use strict";
 /* ===================== DATA: 小丑系列（後期支線魔王） =====================
-   解鎖：第三季通關第 30 章（s3AllClear）。看門狗開放給所有玩家；四天王還沒設計完，只有 S3_ACCTS 裡的測試帳號看得到。
+   解鎖：第三季通關第 30 章（s3AllClear）。看門狗、偽木偶獸開放給所有玩家（偽木偶獸暫不掉裝備與通行證）；其餘還沒開放，只有 S3_ACCTS 裡的測試帳號看得到。
    強度：木偶獸＝比照第 6 位「永夜帝王」、機械龍獸＝比照第 7 位「天命霸主」、海龍獸＝比照第 8 位「終焉行者」，小丑皇＝終焉行者的 1.3 倍。四位另外有 2～3 個技能與較高的吸血減免。可以不打。
    順序：木偶獸 → 機械龍獸 → 海龍獸 → 小丑皇（最後）。獎勵：金條、經驗、突破石（第一版沒有專屬裝備）。
    頭像與爆氣圖還沒有：用 emoji（爆氣後換 emoji2）。之後把圖放進 images/bosses/{代號}_1.webp／_2.webp，並把 img:true 補上即可。 */
@@ -8,8 +8,10 @@ const DARK_LIST=["watchdog","fakepuppet","puppetbeast","fakemech","mechdragon","
 const DARK_FAKES={fakepuppet:"puppetbeast",fakemech:"mechdragon",fakesea:"seadragon",fakeclown:"clownking"}; // 偽王 → 本尊
 const DARK_OFFSET=BOSS_LIST.length; // 獎勵公式接在 8 位支線魔王後面
 const darkOpen=()=>s3AllClear();
-const darkShown=()=>s3Test()?DARK_LIST:["watchdog"]; // 四天王還沒開放：一般玩家只看得到看門狗
-const darkUnlocked=i=>darkOpen()&&(i===0||(s3Test()&&(SAVE.bosses[DARK_LIST[i-1]]||0)>=darkNeed(i)));
+const DARK_OPEN=["watchdog","fakepuppet"]; // 一般玩家看得到的王；其餘還沒開放
+const darkShown=()=>s3Test()?DARK_LIST:DARK_OPEN;
+const darkLoot=id=>s3Test()||id==="watchdog"; // 掉落物（專屬裝備、通行證）：偽木偶獸還沒開放
+const darkUnlocked=i=>darkOpen()&&(i===0||((s3Test()||DARK_OPEN.includes(DARK_LIST[i]))&&(SAVE.bosses[DARK_LIST[i-1]]||0)>=darkNeed(i)));
 // 解鎖第 i 位要打倒上一位幾次：偽王要打倒 30 次才輪到本尊，其他打倒 1 次
 const darkNeed=i=>DARK_FAKES[DARK_LIST[i-1]]?30:1;
 const DARK_KINGS=["puppetbeast","mechdragon","seadragon","clownking"]; // 四天王（看門狗、偽王不算）
@@ -144,7 +146,7 @@ Object.assign(MONSTERS,{
 // 看門狗帶 5 隻小犬（素質另外指定）；偽木偶獸帶 4 名、其他偽王和四天王各帶 2 名隨從（生命、攻擊、防禦、速度都是本尊的 1/3）
 const DARK_MINION={
   watchdog:{name:"看門小犬",emoji:"🐶",n:5,ids:["watchdog_m1","watchdog_m2","watchdog_m3","watchdog_m4","watchdog_m5"]},
-  fakepuppet:{name:"次品木偶",emoji:"🎎",n:4,
+  fakepuppet:{name:"次品木偶",emoji:"🎎",pic:true,n:4,
     skills:[{name:"絆線",cd:3,t:"enemy",kind:"dmg",desc:"造成1.3倍攻擊傷害，有30%機率使目標攻擊降低10%（2回合）。",use(B,u,t){hit(B,u,t,1.3);if(t.alive&&rnd()<.3)buff(B,t,"atk",-Math.max(1,Math.round(stat(t,"atk")*.1)),2);}},
       {name:"打結",cd:4,t:"enemy",kind:"dmg",desc:"造成0.8倍攻擊傷害，優先打被「控制」的敵人，對其傷害提高為1.6倍。",
         when:(B,u)=>validTargets(B,u,"enemy").some(x=>x.st.ctrl), // 有人被控制時才出手
@@ -230,9 +232,9 @@ function openDark(id){
     ${skillHtml(M)}
     ${DARK_MINION[id].ids?`<div class="sk"><b>🧑‍🤝‍🧑 隨從：${DARK_MINION[id].name} ×${darkCount(id)}</b> <span class="dim small">（每隻 ${["hp","atk","def","spd"].map(k=>stChip(k,PUP_BASE[k])).join(" ")}，都會「撲腿」和「護主」，另有一招特別技能）</span></div>`+DARK_MINION[id].ids.map(m=>{const P=MONSTERS[m],K=P.skills[1];return `<div class="sk"><img src="images/monsters/${m}.webp" alt="" style="width:40px;height:40px;border-radius:8px;vertical-align:middle;margin-right:6px"><b>${P.name}・${K.name}</b> <span class="dim small">冷卻 ${K.cd}</span><br>${K.desc}</div>`;}).join("")+skillHtml({skills:[PUP_BITE],passive:PUP_BASE.passive}):`<div class="sk"><b>🧑‍🤝‍🧑 隨從：${DARK_MINION[id].name} ×${darkCount(id)}</b> <span class="dim small">（生命、攻擊、防禦、速度都是本尊的 1/3，開戰時一起出場）</span></div>${skillHtml(MONSTERS[id+"_m"])}`}
     <div class="sk"><b>💢 爆氣（第二階段）</b><br>第一條命打完後立刻爆氣：生命回復到 ${Math.round(M.boss2.hp*100)}%、攻擊+${Math.round(M.boss2.atk*100)}%、速度+${M.boss2.spd}、解除身上的減益與中毒、技能冷卻 -1。</div>
-    <div class="sk"><b>🎁 獎勵</b><br>每次討伐：🪙${r.gold}、經驗 +${r.exp}${n?"":`<br>首次討伐：額外 🪙${r.first}、💎突破石 ×${r.stone}`}<br>${DARK_DROP[id].map(k=>`<br>專屬裝備 <b class="r${GEAR[k].q}">${GEAR[k].name}</b>（${GEAR[k].q}・${statStr(GEAR[k].st)}）：首次討伐必掉，之後 ${DARK_DROP_RATE*100}% 機率掉落`).join("")}</div>
+    <div class="sk"><b>🎁 獎勵</b><br>每次討伐：🪙${r.gold}、經驗 +${r.exp}${n?"":`<br>首次討伐：額外 🪙${r.first}、💎突破石 ×${r.stone}`}<br>${(darkLoot(id)?DARK_DROP[id]:[]).map(k=>`<br>專屬裝備 <b class="r${GEAR[k].q}">${GEAR[k].name}</b>（${GEAR[k].q}・${statStr(GEAR[k].st)}）：首次討伐必掉，之後 ${DARK_DROP_RATE*100}% 機率掉落`).join("")}</div>
     ${DARK_DAILY[id]?`<div class="sk"><b>⏳ 今日剩餘挑戰：${darkLeft(id)}／${DARK_DAILY[id]} 次</b> <span class="dim small">開戰就扣次數，輸贏都算；每天 0 點重置。</span></div>`:""}
-    ${DARK_FAKES[id]?`<div class="sk"><b>🎫 ${darkTkName(DARK_FAKES[id])}</b><br>打贏有 ${DARK_TK_RATE*100}% 機率得到 1 張（目前 ${darkTk(DARK_FAKES[id])} 張），挑戰${MONSTERS[DARK_FAKES[id]].name}要用。</div>`:""}
+    ${DARK_FAKES[id]&&darkLoot(id)?`<div class="sk"><b>🎫 ${darkTkName(DARK_FAKES[id])}</b><br>打贏有 ${DARK_TK_RATE*100}% 機率得到 1 張（目前 ${darkTk(DARK_FAKES[id])} 張），挑戰${MONSTERS[DARK_FAKES[id]].name}要用。</div>`:""}
     ${DARK_KINGS.includes(id)?`<div class="sk"><b>🎫 ${darkTkName(id)}：${darkTk(id)} 張</b> <span class="dim small">開戰扣 1 張，輸贏都扣；打贏${MONSTERS[fakeOf(id)].name}有機率取得。</span></div>`:""}
     <div class="row" style="margin-top:12px"><button class="pri" onclick="startDark('${id}')" ${SAVE.team.length&&darkLeft(id)>0&&!darkNoTk(id)?"":"disabled"}>⚔ ${darkLeft(id)<=0?"今天次數用完了":darkNoTk(id)?"沒有通行證":"挑戰"}</button><button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
 }
@@ -263,8 +265,8 @@ function beginDark(id){
         SAVE.gold+=r.gold;notes.push(`🪙+${r.gold}`);
         if(first){SAVE.gold+=r.first;SAVE.charms.stone+=r.stone;notes.push(`🏅 首次討伐：🪙+${r.first}、💎突破石 ×${r.stone}`);}
         notes.push(expLine(r.exp,gainExp(ids,r.exp,dead)));
-        const k=DARK_FAKES[id];if(k&&seededRoll("tk:"+id,()=>rnd()<DARK_TK_RATE)){darkTks()[k]=darkTk(k)+1;notes.push(`🎫 ${darkTkName(k)} +1（共 ${darkTk(k)} 張）`);}
-        seededRoll("boss:"+id,()=>DARK_DROP[id].forEach(k=>{if(!first&&rnd()>=DARK_DROP_RATE)return;const g=addGear(k);notes.push(`🎁 <b class="r${GEAR[k].q}">專屬裝備：${gearName(g)}</b>（${statStr(gearStats(g))}${g.fx.length?" "+fxStr(g):""}）`);SFX.ssr();}));
+        const k=DARK_FAKES[id];if(k&&darkLoot(id)&&seededRoll("tk:"+id,()=>rnd()<DARK_TK_RATE)){darkTks()[k]=darkTk(k)+1;notes.push(`🎫 ${darkTkName(k)} +1（共 ${darkTk(k)} 張）`);}
+        if(darkLoot(id))seededRoll("boss:"+id,()=>DARK_DROP[id].forEach(k=>{if(!first&&rnd()>=DARK_DROP_RATE)return;const g=addGear(k);notes.push(`🎁 <b class="r${GEAR[k].q}">專屬裝備：${gearName(g)}</b>（${statStr(gearStats(g))}${g.fx.length?" "+fxStr(g):""}）`);SFX.ssr();}));
         if(i+1<darkShown().length&&SAVE.bosses[id]===darkNeed(i+1))notes.push(`🔓 下一位出現了：<b>${MONSTERS[DARK_LIST[i+1]].name}</b>`);
         if(i+1===DARK_LIST.length&&first)notes.push("🎬 <b>小丑系列全部討伐完成！</b>米的那一幕，你們替她討回來了。");
       }

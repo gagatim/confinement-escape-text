@@ -162,7 +162,7 @@ function affixTable(){
     <p class="dim small" style="margin:6px 0 0">數值是固定加值，不吃強化；鞋子的詞條數值範圍減半（上下限各除以 2、四捨五入、最小 1）。普通（N）裝備沒有詞條。骰到該欄最大值會顯示 🌟 發光；另有 ${Math.round(AFFIX_RARE*100)}% 機率出現 💎 稀有詞條，數值為該欄最大值 +1（百分比 +1%、數字 +1）。</p></details>`;
 }
 function viewDex(){
-  const keys=Object.keys(GEAR).filter(k=>!GEAR[k].dark||darkOpen()||dexOwned(k).n).sort((a,b)=>GQ.indexOf(GEAR[a].q)-GQ.indexOf(GEAR[b].q)||Object.keys(SLOTS).indexOf(GEAR[a].slot)-Object.keys(SLOTS).indexOf(GEAR[b].slot));
+  const keys=Object.keys(GEAR).filter(k=>dexOwned(k).n||(!LOCKED_SLOTS[GEAR[k].slot]&&(!GEAR[k].dark||darkOpen()))).sort((a,b)=>GQ.indexOf(GEAR[a].q)-GQ.indexOf(GEAR[b].q)||Object.keys(SLOTS).indexOf(GEAR[a].slot)-Object.keys(SLOTS).indexOf(GEAR[b].slot));
   const have=keys.filter(k=>dexOwned(k).n).length,show=keys.filter(k=>!DEX_Q||GEAR[k].q===DEX_Q);
   return `<h2>裝備</h2>${modeToggle()}
   <div class="panel"><b>圖鑑收集 ${have}／${keys.length} 種</b><div class="ratebar"><i style="width:${have/keys.length*100}%"></i></div>

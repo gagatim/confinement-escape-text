@@ -46,7 +46,13 @@ const GEAR={
   nightrobe:{name:"深淵王袍",icon:"🦇",slot:"armor",q:"EX",st:{hp:30,def:5,atk:3}},
   overlordmantle:{name:"霸主金袍",icon:"🌟",slot:"armor",q:"EX",set:"throne",st:{hp:35,def:7,atk:4}},
   voidterm:{name:"虛空終端",icon:"💠",slot:"acc",q:"EX",st:{atk:5,spd:3,hp:8}},
-  abysscrown:{name:"永夜王冠",icon:"👑",slot:"acc",q:"EX",set:"throne",st:{atk:6,hp:14,def:2}}
+  abysscrown:{name:"永夜王冠",icon:"👑",slot:"acc",q:"EX",set:"throne",st:{atk:6,hp:14,def:2}},
+  // 頭部（尚未開放）：off＝不掉落、不上架；欄位還在 LOCKED_SLOTS，圖鑑也不顯示。開放時要把 helmet 搬進 SLOTS、拿掉 off，並把 save.js 的 APP_V 加 1
+  woolcap:{name:"舊毛帽",icon:"🧢",slot:"helmet",q:"N",off:1,st:{hp:2}},
+  hardhat:{name:"工地安全帽",icon:"👷",slot:"helmet",q:"R",off:1,st:{hp:4,def:1}},
+  gasmask:{name:"防毒面具",icon:"😷",slot:"helmet",q:"SR",off:1,st:{hp:7,def:2}},
+  riothelm:{name:"防暴頭盔",icon:"⛑️",slot:"helmet",q:"SSR",off:1,st:{hp:12,def:3}},
+  wardencap:{name:"典獄長之帽",icon:"🎩",slot:"helmet",q:"UR",off:1,st:{hp:16,def:3,atk:2}}
 };
 // 稀有度（由低到高）、穿戴等級、隨機詞條、套裝
 const GQ=["N","R","SR","SSR","UR","EX"];

@@ -59,7 +59,7 @@ Object.assign(MONSTERS,{
           aliveOf(B,u).forEach(t=>{hit(B,u,t,.7,{noSpread:true});if(t.alive)buff(B,t,"atk",-Math.max(1,Math.round(stat(t,"atk")*.15)),2);});
           mates(B,u).filter(x=>x.id.startsWith("watchdog_m")&&x.alive).forEach(x=>buff(B,x,"atk",Math.max(1,Math.round(stat(x,"atk")*.15)),2));}}],
     passive:{name:"不讓過",desc:"「狂犬」：每次攻擊有50%機率發動絕對命中（無法被閃避）。｜受到的傷害降低10%；有30%機率抵抗暈眩；每倒下一名敵人或自己的看門小犬，攻擊永久+5%。｜項圈斷開（爆氣）：撲咬改為同時咬3人。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%，且普通攻擊連打兩下。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 30%。"}},
-  fakepuppet:{name:"偽木偶獸",emoji:"🎎",emoji2:"🪆",r:"SSR",sureHit:.75,leechRed:0.45,drp:.15,hp:3040,atk:67,def:35,spd:40,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:10},
+  fakepuppet:{name:"偽木偶獸",img:true,emoji:"🎎",emoji2:"🪆",r:"SSR",sureHit:.75,leechRed:0.45,drp:.15,hp:3040,atk:67,def:35,spd:40,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:10},
     quote:"我才是真的。……應該是吧。",
     skills:[
       {name:"粗製牽絲",cd:3,t:"enemy",kind:"dmg",desc:"造成1.8倍攻擊傷害，並用線纏住目標和另外隨機1名敵人（被牽連的人不受傷害），使其陷入「控制」（接下來2次行動，每次有50%機率被線操縱、無法操作並普通攻擊隊友）。",
@@ -76,7 +76,7 @@ Object.assign(MONSTERS,{
         when:(B,u)=>B.units.some(x=>x.side===u.side&&!x.alive&&x.id==="fakepuppet_m"),
         use(B,u){const d=B.units.find(x=>x.side===u.side&&!x.alive&&x.id==="fakepuppet_m");if(!d)return;blog(B,`🎎 「壞掉了？沒關係，黏一黏還能用。」${nm(d)} 又站了起來。`,"bad");revive(B,d,.7);}}],
     passive:{name:"仿冒品",desc:"「絕對命中」：每次攻擊有75%機率發動（無法被閃避）。｜受到的傷害降低15%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 45%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
-  puppetbeast:{name:"木偶獸",emoji:"🪆",emoji2:"🎭",r:"SSR",sureHit:1,leechRed:0.5,drp:.2,hp:4299,atk:270,def:71,spd:54,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:15},
+  puppetbeast:{name:"木偶獸",img:true,emoji:"🪆",emoji2:"🎭",r:"SSR",sureHit:1,leechRed:0.5,drp:.2,hp:4299,atk:270,def:71,spd:54,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:15},
     quote:"別動。動的話，線會斷。",
     skills:[
       {name:"牽絲",cd:3,t:"enemy",kind:"dmg",desc:"造成2.0倍攻擊傷害，並用線纏住目標和另外隨機1名敵人（爆氣後2名；被牽連的人不受傷害），使其陷入「控制」（接下來2次行動，每次有50%機率被線操縱、無法操作並普通攻擊隊友；爆氣後70%）。",
@@ -145,7 +145,7 @@ Object.assign(MONSTERS,{
 const DARK_MINION={
   watchdog:{name:"看門小犬",emoji:"🐶",n:5,ids:["watchdog_m1","watchdog_m2","watchdog_m3","watchdog_m4","watchdog_m5"]},
   fakepuppet:{name:"次品木偶",emoji:"🎎",n:4,
-    skills:[{name:"絆線",cd:3,t:"enemy",kind:"dmg",desc:"造成1.3倍攻擊傷害，有30%機率使目標攻擊降低20%（2回合）。",use(B,u,t){hit(B,u,t,1.3);if(t.alive&&rnd()<.3)buff(B,t,"atk",-Math.max(1,Math.round(stat(t,"atk")*.2)),2);}},
+    skills:[{name:"絆線",cd:3,t:"enemy",kind:"dmg",desc:"造成1.3倍攻擊傷害，有30%機率使目標攻擊降低10%（2回合）。",use(B,u,t){hit(B,u,t,1.3);if(t.alive&&rnd()<.3)buff(B,t,"atk",-Math.max(1,Math.round(stat(t,"atk")*.1)),2);}},
       {name:"打結",cd:4,t:"enemy",kind:"dmg",desc:"造成0.8倍攻擊傷害，優先打被「控制」的敵人，對其傷害提高為1.6倍。",
         when:(B,u)=>validTargets(B,u,"enemy").some(x=>x.st.ctrl), // 有人被控制時才出手
         use(B,u,t){const f=t.st.ctrl?t:validTargets(B,u,"enemy").find(x=>x.st.ctrl)||t;blog(B,`🎎 粗線在 ${nm(f)} 身上打了個死結。`,"bad");hit(B,u,f,f.st.ctrl?1.6:.8);}},

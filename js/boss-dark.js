@@ -154,7 +154,7 @@ const DARK_MINION={
       {name:"掉零件",cd:4,t:"none",kind:"dmg",desc:"對全體敵人各造成0.4倍攻擊傷害，每人有20%機率防禦降低15%（2回合）。",
         use(B,u){blog(B,"🎎 螺絲和木屑噼哩啪啦掉了一地。","bad");aliveOf(B,u).forEach(t=>{hit(B,u,t,.4,{noSpread:true});if(t.alive&&rnd()<.2)buff(B,t,"def",-Math.max(1,Math.round(stat(t,"def")*.15)),2);});}}],
     passive:{name:"掉漆",desc:"受到的傷害降低5%。"}},
-  puppetbeast:{name:"提線木偶",emoji:"🪆",
+  puppetbeast:{name:"提線木偶",emoji:"🪆",pic:true,
     skill:{name:"纏線",cd:3,t:"enemy",kind:"dmg",desc:"造成1.3倍攻擊傷害，目標攻擊降低20%（2回合）。",use(B,u,t){hit(B,u,t,1.3);if(t.alive)buff(B,t,"atk",-Math.max(1,Math.round(stat(t,"atk")*.2)),2);}},
     passive:{name:"空洞",desc:"受到的傷害降低10%。"}},
   fakemech:{name:"廢鐵小龍",emoji:"🔩",

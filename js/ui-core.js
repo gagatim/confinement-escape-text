@@ -37,6 +37,8 @@ function toggleHeader(){HDR_HIDE=!HDR_HIDE;NAV_OPEN=false;try{localStorage.setIt
 function renderHeader(){
   $("#app").classList.toggle("nohdr",HDR_HIDE);
   $("#app").classList.toggle("inbattle",VIEW==="battle"); // 戰鬥中收起導覽列（本來就不能離開），多留空間給戰場
+  const bbg=VIEW==="battle"&&CUR_B&&CUR_B.cfg&&CUR_B.cfg.bg||""; // 有專屬場景的戰鬥（cfg.bg＝代號，圖在 images/bg/），樣式在 style.css 的 .bbg-{代號}
+  ["watchdog","fakepuppet","puppetbeast"].forEach(k=>document.body.classList.toggle("bbg-"+k,bbg===k));
   const dot=homeDot();
   $("#nav").innerHTML=NAV.map(([k,l])=>`<button class="${navOf()===k?"on":""}${k==="home"&&dot?" dot":""}" onclick="go('${k}')">${l}</button>`).join("");
   $("#menuBtn").classList.toggle("dot",dot);

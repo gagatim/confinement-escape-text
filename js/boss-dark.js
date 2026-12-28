@@ -255,7 +255,7 @@ function beginDark(id){
   if(DARK_DAILY[id]){const x=darkToday();if(id==="watchdog")x.n++;else(x.m=x.m||{})[id]=darkUsed(id)+1;SAVE.darkday=x;save();}
   if(DARK_KINGS.includes(id)){darkTks()[id]=darkTk(id)-1;save();}
   const i=DARK_LIST.indexOf(id),M=MONSTERS[id],r=darkReward(i),ids=SAVE.team.slice();
-  startBattle({title:`小丑系列・${M.name}`,home:"boss",slow:true,maxRound:200,A:ids.map(teamUnit),B:[{id,stars:1,gx:M.gx}].concat(darkMinions(id)),bgm:BOSS_BGM[id],
+  startBattle({title:`小丑系列・${M.name}`,home:"boss",bg:DARK_BG[id],slow:true,maxRound:200,A:ids.map(teamUnit),B:[{id,stars:1,gx:M.gx}].concat(darkMinions(id)),bgm:BOSS_BGM[id],
     intro:`「${M.quote}」（${DARK_MINION[id].name} ×${darkCount(id)} 站到了他的身後）`,
     resultNote:B=>B.over==="A"?`${M.name} 倒下了。`:`${M.name} 太強了……升級、升星、換裝備後再來。`,
     onEnd(win,B){
@@ -276,5 +276,7 @@ function beginDark(id){
         <div class="row"><button class="pri" onclick="openDark('${id}')">再挑戰一次</button><button onclick="closeModal()">關閉</button></div>`);
     }});
 }
+// 有專屬戰鬥場景的王（其他王沒有，沿用一般底色）
+const DARK_BG={watchdog:"watchdog",fakepuppet:"fakepuppet",puppetbeast:"puppetbeast"};
 // 戰鬥背景音樂沿用現有魔王的曲子
 Object.assign(BOSS_BGM,{fakemech:"boss_heavy2",fakesea:"boss_heavy1",fakeclown:"boss_heavy1",watchdog:"boss_hard2",fakepuppet:"boss_hard2",puppetbeast:"boss_hard2",mechdragon:"boss_heavy2",seadragon:"boss_heavy1",clownking:"boss_heavy1"});

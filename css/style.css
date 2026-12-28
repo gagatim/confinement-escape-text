@@ -828,3 +828,11 @@ html[class*="th-"] body.btnglass button:not(.pri):not(.gold):not(.ok){background
   header .muteBtn{padding:4px 2px;min-width:28px}
 }
 @media (max-width:359px){.logo{display:none}}
+
+/* 魔王專屬戰鬥場景：鋪在最底層，上面蓋一層半透明黑讓文字看得清楚。畫面一律鋪滿 */
+body[class*="bbg-"]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.3)),var(--scene) center/cover no-repeat #08060a}
+body.bbg-watchdog{--scene:url(../images/bg/watchdog.webp)}
+body.bbg-fakepuppet{--scene:url(../images/bg/fakepuppet.webp)}
+body.bbg-puppetbeast{--scene:url(../images/bg/puppetbeast.webp)}
+@media (min-aspect-ratio:1/1){body[class*="bbg-"]::before{background-position:center,center 68%}} /* 橫式畫面：鋪滿寬度，取偏下方的一段（兩側看台、道具） */
+html body[class*="bbg-"]{background:transparent} /* body 原本的漸層會蓋住場景 */

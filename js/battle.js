@@ -349,6 +349,8 @@ function aiFoe(B,u){
   if(rnd()<.6)return f.slice().sort((a,b)=>a.hp-b.hp)[0];
   return pick(f);
 }
+// 這個單位身上「清掉才有差」的冷卻回合數（輪到他時本來就會先減 1）
+const cdWaste=u=>cdsOf(u).reduce((n,c)=>n+Math.max(0,c-1),0);
 function aiChoose(B,u){
   const sks=skillsOf(u.id),order=sks.map((s,i)=>i).sort((a,b)=>sks[b].cd-sks[a].cd||a-b); // 多個技能都能用時，優先放冷卻較長的
   for(const si of order){
@@ -360,7 +362,7 @@ function aiChoose(B,u){
     if(sk.kind==="heal"&&!hurt.length&&!(u.id==="exorcist"&&deadMates(B,u).length))ok=false;
     if(sk.t==="enemy")target=aiFoe(B,u);
     if(sk.t==="ally")target=(hurt.length?hurt:ms).slice().sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
-    if(sk.t==="mate")target=pick(validTargets(B,u,"mate"));
+    if(sk.t==="mate")target=sk.aim?sk.aim(B,u):pick(validTargets(B,u,"mate")); // aim：招式自訂的目標挑法
     if((u.id==="fatty"||u.id==="fatty2")&&u.st.taunt>0)ok=false;
     if(ok)return {type:"skill",i:si,target};
   }

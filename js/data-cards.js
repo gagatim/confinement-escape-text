@@ -151,7 +151,10 @@ const CARDS={
     skill:{name:"以命換命",cd:1,t:"enemy",kind:"dmg",desc:"自己失去3生命，對1名敵人造成2.2倍攻擊傷害。生命需大於3。",use(B,u,t){u.hp-=3;hit(B,u,t,2.2);}},
     passive:{name:"庸才逆襲",desc:"每有1名隊友倒下，攻擊永久+2（本場）。"}},
   courier:{name:"郵差",r:"R",hp:24,atk:5,def:1,spd:5,
-    skill:{name:"專人配送",cd:2,t:"mate",kind:"buff",desc:"對另1名隊友：技能冷卻歸零，攻擊+2（2回合）。",use(B,u,t){t.cds.fill(0);buff(B,t,"atk",2,2);fx(B,t,"冷卻重置","sk");}},
+    skill:{name:"專人配送",cd:2,t:"mate",kind:"buff",desc:"對另1名隊友：技能冷卻歸零，攻擊+2（2回合）。",use(B,u,t){t.cds.fill(0);buff(B,t,"atk",2,2);fx(B,t,"冷卻重置","sk");},
+      // 電腦／自動戰鬥的出手時機：有隊友清冷卻真的賺得到才放。冷卻在對方回合開始會先減 1，所以剩 1 的清了沒差
+      when(B,u){return mates(B,u).some(m=>m!==u&&cdWaste(m)>0);},
+      aim(B,u){return mates(B,u).filter(m=>m!==u).sort((a,b)=>cdWaste(b)-cdWaste(a)||stat(b,"atk")-stat(a,"atk"))[0];}},
     passive:{name:"超載快遞",desc:"遠征中戰鬥勝利後，30%機率額外獲得1件道具。"},run:"courier"},
   gourmet:{name:"老饕",r:"R",hp:28,atk:5,def:1,spd:3,run:"gourmet",
     skill:{name:"吃播",cd:3,t:"self",kind:"heal",desc:"自己恢復6生命，攻擊永久+2（本場）。",use(B,u){heal(B,u,6);u.perm.atk=(u.perm.atk||0)+2;}},

@@ -59,7 +59,7 @@ Object.assign(MONSTERS,{
           aliveOf(B,u).forEach(t=>{hit(B,u,t,.7,{noSpread:true});if(t.alive)buff(B,t,"atk",-Math.max(1,Math.round(stat(t,"atk")*.15)),2);});
           mates(B,u).filter(x=>x.id.startsWith("watchdog_m")&&x.alive).forEach(x=>buff(B,x,"atk",Math.max(1,Math.round(stat(x,"atk")*.15)),2));}}],
     passive:{name:"不讓過",desc:"「狂犬」：每次攻擊有50%機率發動絕對命中（無法被閃避）。｜受到的傷害降低10%；有30%機率抵抗暈眩；每倒下一名敵人或自己的看門小犬，攻擊永久+5%。｜項圈斷開（爆氣）：撲咬改為同時咬3人。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%，且普通攻擊連打兩下。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 30%。"}},
-  fakepuppet:{name:"偽木偶獸",img:true,emoji:"🎎",emoji2:"🪆",r:"SSR",sureHit:.75,leechRed:0.45,drp:.15,hp:3040,atk:67,def:35,spd:40,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:10},
+  fakepuppet:{name:"偽木偶獸",img:true,emoji:"🎎",emoji2:"🪆",r:"SSR",sureHit:.75,leechRed:0.45,drp:.15,regenp:.03,hp:2040,atk:67,def:35,spd:40,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:10},
     quote:"我才是真的。……應該是吧。",
     skills:[
       {name:"粗製牽絲",cd:3,t:"enemy",kind:"dmg",desc:"造成1.8倍攻擊傷害，並用線纏住目標和另外隨機1名敵人（被牽連的人不受傷害），使其陷入「控制」（接下來2次行動，每次有50%機率被線操縱、無法操作並普通攻擊隊友）。",
@@ -75,8 +75,8 @@ Object.assign(MONSTERS,{
       {name:"召回次品",cd:6,t:"none",kind:"buff",desc:"讓1隻倒下的次品木偶以70%生命復活。",
         when:(B,u)=>B.units.some(x=>x.side===u.side&&!x.alive&&x.id==="fakepuppet_m"),
         use(B,u){const d=B.units.find(x=>x.side===u.side&&!x.alive&&x.id==="fakepuppet_m");if(!d)return;blog(B,`🎎 「壞掉了？沒關係，黏一黏還能用。」${nm(d)} 又站了起來。`,"bad");revive(B,d,.7);}}],
-    passive:{name:"仿冒品",desc:"「絕對命中」：每次攻擊有75%機率發動（無法被閃避）。｜受到的傷害降低15%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 45%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
-  puppetbeast:{name:"木偶獸",img:true,emoji:"🪆",emoji2:"🎭",r:"SSR",sureHit:1,leechRed:0.5,drp:.2,hp:4299,atk:270,def:71,spd:54,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:15},
+    passive:{name:"仿冒品",desc:"「絕對命中」：每次攻擊有75%機率發動（無法被閃避）。｜受到的傷害降低15%；每回合開始恢復3%最大生命。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 45%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
+  puppetbeast:{name:"木偶獸",img:true,emoji:"🪆",emoji2:"🎭",r:"SSR",sureHit:1,leechRed:0.5,drp:.2,regenp:.03,hp:4299,atk:170,def:71,spd:54,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:15},
     quote:"別動。動的話，線會斷。",
     skills:[
       {name:"牽絲",cd:3,t:"enemy",kind:"dmg",desc:"造成2.0倍攻擊傷害，並用線纏住目標和另外隨機1名敵人（爆氣後2名；被牽連的人不受傷害），使其陷入「控制」（接下來2次行動，每次有50%機率被線操縱、無法操作並普通攻擊隊友；爆氣後70%）。",
@@ -89,7 +89,7 @@ Object.assign(MONSTERS,{
           aliveOf(B,u).forEach(t=>hit(B,u,t,u.flags.p2?1.2:1.0,{noSpread:true}));
           aliveOf(B,u).filter(x=>x.st.ctrl&&x.id!=="master").forEach(a=>{if(!a.alive)return;const o=aliveOf(B,u).filter(x=>x!==a);if(!o.length)return;
             const t=pick(o);blog(B,`🪢 ${nm(a)} 被線操縱，攻擊了 ${nm(t)}！`,"bad");hit(B,a,t,1,{noSpread:true});});}}],
-    passive:{name:"線在我手上",desc:"「絕對命中」：攻擊無法被閃避。｜受到的傷害降低20%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 50%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
+    passive:{name:"線在我手上",desc:"「絕對命中」：攻擊無法被閃避。｜受到的傷害降低20%；每回合開始恢復3%最大生命。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 50%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
   fakemech:{name:"偽機械龍獸",emoji:"🦖",emoji2:"🔧",r:"SSR",sureHit:0.85,leechRed:0.6,drp:0.18,hp:8500,atk:520,def:145,spd:100,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:12},
     quote:"合格。我自己蓋的章。",
     skills:[
@@ -141,7 +141,7 @@ Object.assign(MONSTERS,{
           const f=aliveOf(B,u).sort((a,b)=>a.hp-b.hp)[0];if(f)buff(B,f,"def",-Math.max(1,Math.round(stat(f,"def")*.25)),2);}}],
     passive:{name:"最後一幕",desc:"「絕對命中」：攻擊無法被閃避。｜受到的傷害降低25%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 80%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}}
 });
-// 看門狗帶 5 隻小犬（素質另外指定）；偽木偶獸帶 4 名、其他偽王和四天王各帶 2 名隨從（生命、攻擊、防禦、速度都是本尊的 1/3）
+// 看門狗帶 5 隻小犬（素質另外指定）；偽木偶獸和木偶獸帶 4 名、其他偽王和四天王各帶 2 名隨從（生命、攻擊、防禦、速度都是本尊的 1/3）
 const DARK_MINION={
   watchdog:{name:"看門小犬",emoji:"🐶",n:5,ids:["watchdog_m1","watchdog_m2","watchdog_m3","watchdog_m4","watchdog_m5"]},
   fakepuppet:{name:"次品木偶",emoji:"🎎",pic:true,n:4,
@@ -152,7 +152,7 @@ const DARK_MINION={
       {name:"掉零件",cd:4,t:"none",kind:"dmg",desc:"對全體敵人各造成0.4倍攻擊傷害，每人有20%機率防禦降低15%（2回合）。",
         use(B,u){blog(B,"🎎 螺絲和木屑噼哩啪啦掉了一地。","bad");aliveOf(B,u).forEach(t=>{hit(B,u,t,.4,{noSpread:true});if(t.alive&&rnd()<.2)buff(B,t,"def",-Math.max(1,Math.round(stat(t,"def")*.15)),2);});}}],
     passive:{name:"掉漆",desc:"受到的傷害降低5%。"}},
-  puppetbeast:{name:"提線木偶",emoji:"🪆",pic:true,
+  puppetbeast:{name:"提線木偶",emoji:"🪆",pic:true,n:4,
     skill:{name:"纏線",cd:3,t:"enemy",kind:"dmg",desc:"造成1.3倍攻擊傷害，目標攻擊降低20%（2回合）。",use(B,u,t){hit(B,u,t,1.3);if(t.alive)buff(B,t,"atk",-Math.max(1,Math.round(stat(t,"atk")*.2)),2);}},
     passive:{name:"空洞",desc:"受到的傷害降低10%。"}},
   fakemech:{name:"廢鐵小龍",emoji:"🔩",

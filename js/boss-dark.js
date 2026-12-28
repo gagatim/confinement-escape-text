@@ -1,6 +1,6 @@
 "use strict";
 /* ===================== DATA: 小丑系列（後期支線魔王） =====================
-   解鎖：第三季通關第 30 章（s3AllClear）。看門狗、偽木偶獸開放給所有玩家（偽木偶獸暫不掉裝備與通行證）；其餘還沒開放，只有 S3_ACCTS 裡的測試帳號看得到。
+   解鎖：第三季通關第 30 章（s3AllClear）。看門狗、偽木偶獸、木偶獸開放給所有玩家；其餘還沒開放，只有 S3_ACCTS 裡的測試帳號看得到。
    強度：木偶獸＝比照第 6 位「永夜帝王」、機械龍獸＝比照第 7 位「天命霸主」、海龍獸＝比照第 8 位「終焉行者」，小丑皇＝終焉行者的 1.3 倍。四位另外有 2～3 個技能與較高的吸血減免。可以不打。
    順序：木偶獸 → 機械龍獸 → 海龍獸 → 小丑皇（最後）。獎勵：金條、經驗、突破石（第一版沒有專屬裝備）。
    頭像與爆氣圖還沒有：用 emoji（爆氣後換 emoji2）。之後把圖放進 images/bosses/{代號}_1.webp／_2.webp，並把 img:true 補上即可。 */
@@ -8,12 +8,12 @@ const DARK_LIST=["watchdog","fakepuppet","puppetbeast","fakemech","mechdragon","
 const DARK_FAKES={fakepuppet:"puppetbeast",fakemech:"mechdragon",fakesea:"seadragon",fakeclown:"clownking"}; // 偽王 → 本尊
 const DARK_OFFSET=BOSS_LIST.length; // 獎勵公式接在 8 位支線魔王後面
 const darkOpen=()=>s3AllClear();
-const DARK_OPEN=["watchdog","fakepuppet"]; // 一般玩家看得到的王；其餘還沒開放
+const DARK_OPEN=["watchdog","fakepuppet","puppetbeast"]; // 一般玩家看得到的王；其餘還沒開放
 const darkShown=()=>s3Test()?DARK_LIST:DARK_OPEN;
-const darkLoot=id=>s3Test()||id==="watchdog"; // 掉落物（專屬裝備、通行證）：偽木偶獸還沒開放
+const darkLoot=id=>s3Test()||DARK_OPEN.includes(id); // 掉落物（專屬裝備、通行證）：開放的王才掉
 const darkUnlocked=i=>darkOpen()&&(i===0||((s3Test()||DARK_OPEN.includes(DARK_LIST[i]))&&(SAVE.bosses[DARK_LIST[i-1]]||0)>=darkNeed(i)));
-// 解鎖第 i 位要打倒上一位幾次：偽王要打倒 30 次才輪到本尊，其他打倒 1 次
-const darkNeed=i=>DARK_FAKES[DARK_LIST[i-1]]?30:1;
+// 解鎖第 i 位要打倒上一位幾次：偽王要打倒 30 次（偽木偶獸 10 次）才輪到本尊，其他打倒 1 次
+const darkNeed=i=>{const p=DARK_LIST[i-1];return p==="fakepuppet"?10:DARK_FAKES[p]?30:1;};
 const DARK_KINGS=["puppetbeast","mechdragon","seadragon","clownking"]; // 四天王（看門狗、偽王不算）
 // 第 0 位看門狗是守門關，獎勵比照第 3 位支線魔王；後面四位天王的獎勵不受影響
 // 偽王的獎勵比照它前一位（偽木偶獸比照第 4 位支線魔王）
@@ -39,6 +39,7 @@ const fakeOf=king=>Object.keys(DARK_FAKES).find(f=>DARK_FAKES[f]===king);
 const DARK_DROP={watchdog:["gateboots"],fakepuppet:["knotcap"],puppetbeast:["stringhat"],fakemech:["tingoggle"],mechdragon:["gearhelm"],
   fakesea:["leakboots"],seadragon:["tideboots"],fakeclown:["fakeshoes","fakecap"],clownking:["curtainshoes","curtaincap"]};
 const DARK_DROP_RATE={fakepuppet:.1,puppetbeast:.06,mechdragon:.06,seadragon:.06}; // 首次之後的掉率，各王分開設定；沒列出的用 4%
+const DARK_REDROP=["fakepuppet"]; // 掉落物晚開放：開放前已首殺的人，下次打贏再必掉一次（領過記在 SAVE.redrop）
 const darkRate=id=>DARK_DROP_RATE[id]??.04;
 function darkDropText(k){const b=Object.keys(DARK_DROP).find(x=>DARK_DROP[x].includes(k));return b?`🤡 小丑系列・打倒${MONSTERS[b].name}掉落（首次必掉）`:"尚未開放取得";}
 const darkArt=(id,px,p2)=>MONSTERS[id].img?`<img src="images/bosses/${id}_${p2?2:1}.webp" alt="" style="width:${px}px;height:${px}px;border-radius:14px;object-fit:cover">`:`<span class="emo" style="font-size:${Math.round(px*.7)}px">${p2&&MONSTERS[id].emoji2||MONSTERS[id].emoji}</span>`;
@@ -267,7 +268,9 @@ function beginDark(id){
         if(first){SAVE.gold+=r.first;SAVE.charms.stone+=r.stone;notes.push(`🏅 首次討伐：🪙+${r.first}、💎突破石 ×${r.stone}`);}
         notes.push(expLine(r.exp,gainExp(ids,r.exp,dead)));
         const k=DARK_FAKES[id];if(k&&darkLoot(id)&&seededRoll("tk:"+id,()=>rnd()<tkRate(id))){darkTks()[k]=darkTk(k)+1;notes.push(`🎫 ${darkTkName(k)} +1（共 ${darkTk(k)} 張）`);}
-        if(darkLoot(id))seededRoll("boss:"+id,()=>DARK_DROP[id].forEach(k=>{if(!first&&rnd()>=darkRate(id))return;const g=addGear(k);notes.push(`🎁 <b class="r${GEAR[k].q}">專屬裝備：${gearName(g)}</b>（${statStr(gearStats(g))}${g.fx.length?" "+fxStr(g):""}）`);SFX.ssr();}));
+        const redrop=DARK_REDROP.includes(id),sure=first||(redrop&&!(SAVE.redrop||{})[id]);
+        if(darkLoot(id))seededRoll("boss:"+id,()=>DARK_DROP[id].forEach(k=>{if(!sure&&rnd()>=darkRate(id))return;const g=addGear(k);notes.push(`🎁 <b class="r${GEAR[k].q}">專屬裝備：${gearName(g)}</b>（${statStr(gearStats(g))}${g.fx.length?" "+fxStr(g):""}）`);SFX.ssr();}));
+        if(redrop&&sure&&darkLoot(id))(SAVE.redrop=SAVE.redrop||{})[id]=1;
         if(i+1<darkShown().length&&SAVE.bosses[id]===darkNeed(i+1))notes.push(`🔓 下一位出現了：<b>${MONSTERS[DARK_LIST[i+1]].name}</b>`);
         if(i+1===DARK_LIST.length&&first)notes.push("🎬 <b>小丑系列全部討伐完成！</b>米的那一幕，你們替她討回來了。");
       }

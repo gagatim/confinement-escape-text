@@ -76,7 +76,7 @@ Object.assign(MONSTERS,{
         when:(B,u)=>B.units.some(x=>x.side===u.side&&!x.alive&&x.id==="fakepuppet_m"),
         use(B,u){const d=B.units.find(x=>x.side===u.side&&!x.alive&&x.id==="fakepuppet_m");if(!d)return;blog(B,`🎎 「壞掉了？沒關係，黏一黏還能用。」${nm(d)} 又站了起來。`,"bad");revive(B,d,.7);}}],
     passive:{name:"仿冒品",desc:"「絕對命中」：每次攻擊有75%機率發動（無法被閃避）。｜受到的傷害降低15%；每回合開始恢復3%最大生命。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 30%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
-  puppetbeast:{name:"木偶獸",img:true,emoji:"🪆",emoji2:"🎭",r:"SSR",sureHit:1,leechRed:0.35,drp:.2,regenp:.03,hp:4299,atk:105,def:10,spd:54,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:15},
+  puppetbeast:{name:"木偶獸",img:true,emoji:"🪆",emoji2:"🎭",r:"SSR",sureHit:1,leechRed:0.35,drp:.2,regenp:.03,hp:2799,atk:105,def:10,spd:54,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:15},
     quote:"別動。動的話，線會斷。",
     skills:[
       {name:"牽絲",cd:4,t:"enemy",kind:"dmg",desc:"造成2.0倍攻擊傷害，並用線纏住目標和另外隨機1名敵人（被牽連的人不受傷害），使其陷入「控制」（接下來2次行動，每次有50%機率被線操縱、無法操作並普通攻擊隊友；爆氣後70%）。",

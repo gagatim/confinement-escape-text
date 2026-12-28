@@ -56,8 +56,8 @@ const GEAR={
   tideboots:{name:"潮汐長靴",icon:"👢",slot:"boots",q:"EX",off:1,dark:1,test:1,st:{hp:20,atk:5,def:4,spd:5}},
   fakeshoes:{name:"山寨尖頭靴",icon:"👞",slot:"boots",q:"EX",off:1,dark:1,test:1,st:{hp:22,atk:5,def:3,spd:6}},
   fakecap:{name:"山寨丑角帽",icon:"🃏",slot:"helmet",q:"EX",off:1,dark:1,test:1,st:{hp:24,def:4,atk:4}},
-  curtainshoes:{name:"謝幕尖頭靴",icon:"👞",slot:"boots",q:"EX",off:1,dark:1,test:1,st:{hp:26,atk:6,def:4,spd:7}},
-  curtaincap:{name:"謝幕丑角帽",icon:"🃏",slot:"helmet",q:"EX",off:1,dark:1,test:1,st:{hp:30,def:6,atk:5}},
+  curtainshoes:{name:"謝幕尖頭靴",icon:"👞",slot:"boots",q:"EX",off:1,dark:1,test:1,st:{hp:26,atk:7,def:5,spd:7}},
+  curtaincap:{name:"謝幕丑角帽",icon:"🃏",slot:"helmet",q:"EX",off:1,dark:1,test:1,st:{hp:30,def:7,atk:6}},
   // 頭部（欄位已開放給所有玩家）：off＝不掉落、不上架；裝備本身還沒開放取得。
   woolcap:{name:"舊毛帽",icon:"🧢",slot:"helmet",q:"N",off:1,st:{hp:2}},
   hardhat:{name:"工地安全帽",icon:"👷",slot:"helmet",q:"R",off:1,st:{hp:4,def:1}},
@@ -140,7 +140,7 @@ function boxImg(k,cls=""){
   const b=BOXES[k];
   return `<img class="gimg ${cls}" src="images/boxes/${k}.webp" alt="${b.name}" draggable="false" onerror="this.outerHTML='${b.icon}'">`;
 }
-const GEAR_IMG=new Set(["knotcap","holyboots","gateboots","stick","rags","band","slippers","beachslip","sadslip","oldslip","emperorslip","energyslip","pipe","axe","dagger","rifle","doll","baton","jacket","coin","dogtag","chainsaw","katana","crossbow","grimoire","riot","vest","bracer","railgun","scythe","aegis","exo","watch","gavel","abyssmail","scales","endchain","reaperscythe","fatecompass","doomrifle","voidterm","nightrobe","overlordmantle","abysscrown"]);
+const GEAR_IMG=new Set(["knotcap","stringhat","holyboots","gateboots","stick","rags","band","slippers","beachslip","sadslip","oldslip","emperorslip","energyslip","pipe","axe","dagger","rifle","doll","baton","jacket","coin","dogtag","chainsaw","katana","crossbow","grimoire","riot","vest","bracer","railgun","scythe","aegis","exo","watch","gavel","abyssmail","scales","endchain","reaperscythe","fatecompass","doomrifle","voidterm","nightrobe","overlordmantle","abysscrown"]);
 function gearImg(base,cls=""){
   const G=GEAR[base];if(!GEAR_IMG.has(base))return G.icon;
   return `<img class="gimg ${cls}" src="images/equipment/${base}.webp" alt="${G.name}" draggable="false" loading="lazy" onerror="this.outerHTML='${G.icon}'">`;

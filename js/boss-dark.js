@@ -38,7 +38,7 @@ const fakeOf=king=>Object.keys(DARK_FAKES).find(f=>DARK_FAKES[f]===king);
 // 專屬掉落：首次討伐全部必掉，之後每件各自依機率，沒有保底
 const DARK_DROP={watchdog:["gateboots"],fakepuppet:["knotcap"],puppetbeast:["stringhat"],fakemech:["tingoggle"],mechdragon:["gearhelm"],
   fakesea:["leakboots"],seadragon:["tideboots"],fakeclown:["fakeshoes","fakecap"],clownking:["curtainshoes","curtaincap"]};
-const DARK_DROP_RATE={fakepuppet:.1}; // 首次之後的掉率，各王分開設定；沒列出的用 4%
+const DARK_DROP_RATE={fakepuppet:.1,puppetbeast:.06,mechdragon:.06,seadragon:.06}; // 首次之後的掉率，各王分開設定；沒列出的用 4%
 const darkRate=id=>DARK_DROP_RATE[id]??.04;
 function darkDropText(k){const b=Object.keys(DARK_DROP).find(x=>DARK_DROP[x].includes(k));return b?`🤡 小丑系列・打倒${MONSTERS[b].name}掉落（首次必掉）`:"尚未開放取得";}
 const darkArt=(id,px,p2)=>MONSTERS[id].img?`<img src="images/bosses/${id}_${p2?2:1}.webp" alt="" style="width:${px}px;height:${px}px;border-radius:14px;object-fit:cover">`:`<span class="emo" style="font-size:${Math.round(px*.7)}px">${p2&&MONSTERS[id].emoji2||MONSTERS[id].emoji}</span>`;

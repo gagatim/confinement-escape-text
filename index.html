@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0c0e11">
 <link rel="apple-touch-icon" href="images/icons/icon-192.png">
 <link rel="icon" href="images/icons/icon-192.png">
-<link rel="stylesheet" href="css/style.css?v=202612281108">
+<link rel="stylesheet" href="css/style.css?v=202612281112">
 </head>
 <body>
 <div id="app">
@@ -20,6 +20,7 @@
     <button class="muteBtn" id="acctBtn" onclick="openAccount()" title="帳號／雲端存檔">👤</button>
     <button class="muteBtn" id="stuckBtn" onclick="openStuck()" title="遊戲卡住了／回報問題">🐞</button>
     <button class="muteBtn" id="setBtn" onclick="openSettings()" title="設定（背景音樂、音效、技能冷卻數字、玩法導引）">⚙</button>
+    <button class="muteBtn" id="hdrBtn" onclick="toggleHeader()" title="收起上方列">▲</button>
   </header>
   <main id="view"></main>
   <footer class="credit">
@@ -74,35 +75,36 @@
   </footer>
 </div>
 <button id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到頂端">↑</button>
+<button id="hdrShow" onclick="toggleHeader()" title="展開上方列">▼</button>
 <div id="modal" onclick="if(event.target===this)closeModal()"><div class="mbox" id="mbox"></div></div>
 <div id="gacha"></div>
 <div id="fx"></div>
-<script src="js/util.js?v=202612281108"></script>
-<script src="js/data-cards.js?v=202612281108"></script>
-<script src="js/data-gear.js?v=202612281108"></script>
-<script src="js/save.js?v=202612281108"></script>
-<script src="js/audio.js?v=202612281108"></script>
-<script src="js/ui-core.js?v=202612281108"></script>
-<script src="js/ui-gacha.js?v=202612281108"></script>
-<script src="js/ui-team.js?v=202612281108"></script>
-<script src="js/ui-gear.js?v=202612281108"></script>
-<script src="js/ui-shop.js?v=202612281108"></script>
-<script src="js/talent.js?v=202612281108"></script>
-<script src="js/card.js?v=202612281108"></script>
-<script src="js/progress.js?v=202612281108"></script>
-<script src="js/battle.js?v=202612281108"></script>
-<script src="js/pvp.js?v=202612281108"></script>
-<script src="js/data-bosses.js?v=202612281108"></script>
-<script src="js/meta.js?v=202612281108"></script>
-<script src="js/data-run.js?v=202612281108"></script>
-<script src="js/story.js?v=202612281108"></script>
-<script src="js/story-s3.js?v=202612281108"></script>
-<script src="js/story-s3-gossip.js?v=202612281108"></script>
-<script src="js/story-s3-vox.js?v=202612281108"></script>
-<script src="js/boss-dark.js?v=202612281108"></script>
-<script src="js/docs.js?v=202612281108"></script>
-<script src="js/story-views.js?v=202612281108"></script>
-<script src="js/run.js?v=202612281108"></script>
-<script src="js/boot.js?v=202612281108"></script>
+<script src="js/util.js?v=202612281112"></script>
+<script src="js/data-cards.js?v=202612281112"></script>
+<script src="js/data-gear.js?v=202612281112"></script>
+<script src="js/save.js?v=202612281112"></script>
+<script src="js/audio.js?v=202612281112"></script>
+<script src="js/ui-core.js?v=202612281112"></script>
+<script src="js/ui-gacha.js?v=202612281112"></script>
+<script src="js/ui-team.js?v=202612281112"></script>
+<script src="js/ui-gear.js?v=202612281112"></script>
+<script src="js/ui-shop.js?v=202612281112"></script>
+<script src="js/talent.js?v=202612281112"></script>
+<script src="js/card.js?v=202612281112"></script>
+<script src="js/progress.js?v=202612281112"></script>
+<script src="js/battle.js?v=202612281112"></script>
+<script src="js/pvp.js?v=202612281112"></script>
+<script src="js/data-bosses.js?v=202612281112"></script>
+<script src="js/meta.js?v=202612281112"></script>
+<script src="js/data-run.js?v=202612281112"></script>
+<script src="js/story.js?v=202612281112"></script>
+<script src="js/story-s3.js?v=202612281112"></script>
+<script src="js/story-s3-gossip.js?v=202612281112"></script>
+<script src="js/story-s3-vox.js?v=202612281112"></script>
+<script src="js/boss-dark.js?v=202612281112"></script>
+<script src="js/docs.js?v=202612281112"></script>
+<script src="js/story-views.js?v=202612281112"></script>
+<script src="js/run.js?v=202612281112"></script>
+<script src="js/boot.js?v=202612281112"></script>
 </body>
 </html>

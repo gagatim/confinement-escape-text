@@ -30,11 +30,17 @@ let NAV_OPEN=false;
 function toggleNav(){NAV_OPEN=!NAV_OPEN;SFX.click();renderHeader();}
 // 紅點：主頁有還沒領的東西（每日登入、限時外框、限時禮包）
 const homeDot=()=>loginState().ok||!!skinPromoOpen()||!!gearGiftOpen();
+// 上方列可以收起（戰鬥畫面多一點高度），記在這台裝置上
+let HDR_HIDE=false;
+try{HDR_HIDE=localStorage.getItem("jbts_nohdr")==="1";}catch(e){}
+function toggleHeader(){HDR_HIDE=!HDR_HIDE;NAV_OPEN=false;try{localStorage.setItem("jbts_nohdr",HDR_HIDE?"1":"0");}catch(e){}SFX.click();renderHeader();}
 function renderHeader(){
+  $("#app").classList.toggle("nohdr",HDR_HIDE);
   $("#app").classList.toggle("inbattle",VIEW==="battle"); // 戰鬥中收起導覽列（本來就不能離開），多留空間給戰場
   const dot=homeDot();
   $("#nav").innerHTML=NAV.map(([k,l])=>`<button class="${navOf()===k?"on":""}${k==="home"&&dot?" dot":""}" onclick="go('${k}')">${l}</button>`).join("");
   $("#menuBtn").classList.toggle("dot",dot);
+  $("#hdrShow").classList.toggle("dot",dot); // 收起時紅點改掛在展開鈕上
   $("#nav").className=NAV_OPEN?"open":"";
   const cur=NAV.find(([k])=>k===navOf());
   $("#menuBtn").textContent=(NAV_OPEN?"✕ ":"☰ ")+(cur?cur[1]:"選單");

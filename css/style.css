@@ -170,6 +170,8 @@ button,.door,.ccard,.ucard,.gcard,.chap,.bosscard,.item,.pull{touch-action:manip
 /* 行動按鈕＋自動／快速固定在畫面下方：不用捲動就能操作，戰鬥中也能隨時切換自動、快速 */
 .bdock{position:sticky;bottom:0;z-index:15;background:linear-gradient(transparent,var(--bg) 12px);padding-top:12px;margin-top:4px}
 .bdock .apanel{margin:0;box-shadow:0 -4px 14px rgba(0,0,0,.55)}
+/* 行動框固定高度：換角色、選目標、等待對手時，上面的自動／速度按鈕和行動按鈕不會跟著上下移動；內容太多就在框內捲動 */
+.bdock .apanel{height:min(190px,40vh);overflow-y:auto}
 .bctl{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-bottom:6px}
 .bctl button{padding:5px 14px;font-size:14px}
 #app.inbattle nav,#app.inbattle .menuBtn{display:none}
@@ -512,6 +514,7 @@ footer.credit a{color:var(--gold)}
   .apanel .btns button,.apanel>button{font-size:15px;padding:8px;min-height:44px;flex:1 1 40%}
   .apanel .btns button.atk{font-size:16px}
   .apanel .skdesc{font-size:11px;margin-top:4px}
+  .bdock .apanel{height:min(210px,36vh)}
   .blog{height:130px}
   .pullgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .pullgrid.wide{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}

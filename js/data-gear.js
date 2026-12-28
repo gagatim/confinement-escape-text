@@ -50,10 +50,10 @@ const GEAR={
   // 小丑系列專屬（測試中，test＝只有測試帳號的圖鑑看得到）
   knotcap:{name:"打結紙帽",icon:"🎩",slot:"helmet",q:"SR",off:1,dark:1,test:1,st:{hp:7,def:2}},
   stringhat:{name:"提線禮帽",icon:"🎩",slot:"helmet",q:"SSR",off:1,dark:1,test:1,st:{hp:13,def:3}},
-  tingoggle:{name:"鐵皮護目鏡",icon:"🥽",slot:"helmet",q:"SSR",off:1,dark:1,test:1,st:{hp:10,def:3}},
+  tingoggle:{name:"鐵皮護目鏡",icon:"🥽",slot:"helmet",q:"UR",off:1,dark:1,test:1,st:{hp:17,def:4,atk:2}},
   gearhelm:{name:"齒輪護目盔",icon:"⚙️",slot:"helmet",q:"EX",off:1,dark:1,test:1,st:{hp:24,def:5,atk:3}},
   leakboots:{name:"漏水膠靴",icon:"👢",slot:"boots",q:"UR",off:1,dark:1,test:1,st:{hp:16,atk:4,def:2,spd:4}},
-  tideboots:{name:"潮汐長靴",icon:"👢",slot:"boots",q:"EX",off:1,dark:1,test:1,st:{hp:20,atk:5,def:3,spd:5}},
+  tideboots:{name:"潮汐長靴",icon:"👢",slot:"boots",q:"EX",off:1,dark:1,test:1,st:{hp:20,atk:5,def:4,spd:5}},
   fakeshoes:{name:"山寨尖頭靴",icon:"👞",slot:"boots",q:"EX",off:1,dark:1,test:1,st:{hp:22,atk:5,def:3,spd:6}},
   fakecap:{name:"山寨丑角帽",icon:"🃏",slot:"helmet",q:"EX",off:1,dark:1,test:1,st:{hp:24,def:4,atk:4}},
   curtainshoes:{name:"謝幕尖頭靴",icon:"👞",slot:"boots",q:"EX",off:1,dark:1,test:1,st:{hp:26,atk:6,def:4,spd:7}},

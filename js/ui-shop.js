@@ -28,7 +28,7 @@ function viewShop(){
         return `<div class="sitem" style="border-color:${G.q==="SR"?"var(--purple)":G.q==="R"?"#2c5a86":"#4a525c"}"><div class="gi">${gearImg(k)}</div><b class="r${G.q}">${qTag(G.q)}${G.name}</b>
         <div class="small">${statStr(G.st)} <span class="dim">（±浮動）</span></div><div class="small dim">${GQ_NAME[G.q]}・${SLOTS[G.slot]}・${gearCls(k)} ${reqTag(null,k)}</div>
         <button onclick="buyGear('${k}')" ${SAVE.gold<GEAR_PRICE[G.q]?"disabled":""}>🪙${GEAR_PRICE[G.q]}</button></div>`;}).join("")}</div>
-      <p class="dim small">SSR（史詩）只能從裝備箱、主線魔王或深淵守門者取得；UR（傳說）只能從黃金裝備箱、第 5～6 章魔王或深淵 D20 以下的守門者取得。</p>
+      <p class="dim small">SSR（史詩）只能從裝備箱、主線魔王或深淵守門者取得；UR（傳說）只能從黃金裝備箱、第 5 章以後的章節魔王或深淵 D20 以下的守門者取得。</p>
       ${GEAR_HELP}`;
   }else if(SHOP_TAB==="charm"){
     body=`<div class="shopsec">${Object.entries(CHARMS).map(([k,c])=>`<div class="sitem"><div class="gi">${c.icon}</div><b>${c.name}</b><div class="small dim">${c.desc}</div>

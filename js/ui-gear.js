@@ -163,7 +163,7 @@ function affixTable(){
     <p class="dim small" style="margin:6px 0 0">數值是固定加值，不吃強化；頭部和鞋子的詞條數值範圍減半（上下限各除以 2、四捨五入、最小 1）。普通（N）裝備沒有詞條。骰到該欄最大值會顯示 🌟 發光；另有 ${Math.round(AFFIX_RARE*100)}% 機率出現 💎 稀有詞條，數值為該欄最大值 +1（百分比 +1%、數字 +1）。</p></details>`;
 }
 function viewDex(){
-  const keys=Object.keys(GEAR).filter(k=>dexOwned(k).n||(!LOCKED_SLOTS[GEAR[k].slot]&&(!GEAR[k].test||s3Test())&&(!GEAR[k].dark||darkOpen())&&!(GEAR[k].slot==="helmet"&&GEAR[k].off))).sort((a,b)=>GQ.indexOf(GEAR[a].q)-GQ.indexOf(GEAR[b].q)||Object.keys(SLOTS).indexOf(GEAR[a].slot)-Object.keys(SLOTS).indexOf(GEAR[b].slot));
+  const keys=Object.keys(GEAR).filter(k=>dexOwned(k).n||(!LOCKED_SLOTS[GEAR[k].slot]&&(!GEAR[k].test||s3Test())&&(!GEAR[k].dark||darkOpen())&&!(GEAR[k].slot==="helmet"&&GEAR[k].off&&!GEAR[k].dark))).sort((a,b)=>GQ.indexOf(GEAR[a].q)-GQ.indexOf(GEAR[b].q)||Object.keys(SLOTS).indexOf(GEAR[a].slot)-Object.keys(SLOTS).indexOf(GEAR[b].slot));
   const have=keys.filter(k=>dexOwned(k).n).length,show=keys.filter(k=>!DEX_Q||GEAR[k].q===DEX_Q);
   return `<h2>裝備</h2>${modeToggle()}
   <div class="panel"><b>圖鑑收集 ${have}／${keys.length} 種</b><div class="ratebar"><i style="width:${have/keys.length*100}%"></i></div>
@@ -232,6 +232,8 @@ function fitPick(uid){
 }
 function fitEquip(){if(!FIT_PICK)return;equipTo(FIT_CHAR,FIT_PICK);FIT_PICK=0;render();}
 function fitTakeOff(sl){const o=SAVE.owned[FIT_CHAR];if(o&&o.eq){delete o.eq[sl];save();}FIT_PICK=0;SFX.click();render();}
+// 一鍵卸下：目前角色身上的裝備全部放回倉庫
+function fitTakeAll(){const o=SAVE.owned[FIT_CHAR];if(!o||!o.eq||!Object.keys(o.eq).length)return;o.eq={};save();FIT_PICK=0;SFX.click();toast(`${CARDS[FIT_CHAR].name} 的裝備全部卸下了`);render();}
 // 兩組素質的差異，只列有變動的
 function fitDiff(a,b){
   return FIT_ROWS.map(([k,l])=>{const d=b[k]-a[k];if(!d)return "";return `<span class="${d>0?"dpos":"dneg"}">${l}${d>0?"▲":"▼"}${Math.abs(d)}${ST_PCT[k]?"%":""}</span>`;}).join(" ");
@@ -276,7 +278,7 @@ function charStrip(id){
   return `<div class="fitchars">${fitChars().map(c=>`<div class="fchar ${c===id?"on":""}" onclick="fitSel('${c}')"><div class="av">${avatar(c)}</div>
     <div class="fn">${CARDS[c].name}</div><div class="small dim">Lv.${lvOf(c)}${SAVE.team.includes(c)?" <span style='color:var(--red)'>出戰</span>":""}</div><div class="fmini">${mini(c)}</div></div>`).join("")}</div>`;
 }
-function fitActions(){return `<button class="mini" style="margin-left:auto" onclick="openBest()">✨ 一鍵最佳</button><button class="mini gold" onclick="openMove()">⇄ 交給其他角色</button>`;}
+function fitActions(){const e=(SAVE.owned[FIT_CHAR]||{}).eq||{};return `<button class="mini" style="margin-left:auto" onclick="openBest()">✨ 一鍵最佳</button><button class="mini" onclick="fitTakeAll()" ${Object.keys(e).length?"":"disabled"}>⏏ 一鍵卸下</button><button class="mini gold" onclick="openMove()">⇄ 交給其他角色</button>`;}
 function fitSlotBtn(id,eq,sl){
   const g=gearById(eq[sl]);
   return `<div class="gslot ${g?"has "+GEAR[g.base].q:""} ${FIT_SLOT===sl?"fitsel":""}" onclick="fitSlot('${sl}')"><div class="small dim">${SLOTS[sl]}</div>
@@ -299,6 +301,7 @@ function fitItems(id,eq,cur,tiles){
   if(GEAR_SORT==="power")list.sort((a,b)=>(GEAR_ASC?-1:1)*(gain[b.uid]-gain[a.uid])||gearSort(a,b));
   const items=list.map(g=>tiles?fitTile(id,eq,g,gain[g.uid]):fitRow(id,eq,cur,g,gain[g.uid])).join("");
   return `<div class="row" style="margin-top:10px;align-items:center"><b>📦 ${SLOTS[FIT_SLOT]}（${list.length} 件）</b>
+    ${eq[FIT_SLOT]?`<button class="mini" style="margin-left:8px" onclick="fitTakeOff('${FIT_SLOT}')">卸下目前的${SLOTS[FIT_SLOT]}</button>`:""}
     ${hidden||FIT_ALL?`<button class="mini" style="margin-left:auto" onclick="FIT_ALL=!FIT_ALL;render()">${FIT_ALL?"隱藏穿不了的":`顯示穿不了的（${hidden}）`}</button>`:""}</div>
   ${sortBar(true)}
   ${items?`<div class="${tiles?"ftiles":"flist"}">${items}</div>`:`<span class="dim">${!all.length&&!Object.values(GEAR).some(G=>G.slot===FIT_SLOT&&!G.off)?`目前還沒有可以取得的${SLOTS[FIT_SLOT]}裝備。`:`沒有 ${CARDS[id].name} 穿得上的${SLOTS[FIT_SLOT]}。去「商店」買，或打倒敵人掉落。`}</span>`}`;
@@ -604,9 +607,9 @@ function openXfer(uid){
   const g=gearById(uid);if(!g||!canXfer(g))return closeModal();
   const q=GEAR[g.base].q,cost=XFER_COST[q],list=xferTargets(g).sort((a,b)=>b.lv-a.lv);
   const row=t=>{const w=gearOwner(t.uid),bad=xferBlocked(t);
-    return `<button class="mini" style="display:block;width:100%;text-align:left;margin:3px 0" ${bad?"disabled":""} onclick="confirmXfer(${uid},${t.uid})">${GEAR[t.base].icon} ${gearName(t)}${t.lv?` +${t.lv}`:" +0"}　<span class="dim small">${SLOTS[GEAR[t.base].slot]}${w?`・👤${CARDS[w].name}`:""}${bad?"・身上有 ⚡ 超頻額外詞條，不能當目標":""}</span></button>`;};
+    return `<button class="mini" style="display:block;width:100%;text-align:left;margin:3px 0" ${bad?"disabled":""} onclick="confirmXfer(${uid},${t.uid})">${gearName(t)}${t.lv?"":" +0"}　<span class="dim small">${SLOTS[GEAR[t.base].slot]}${w?`・👤${CARDS[w].name}`:""}${bad?"・身上有 ⚡ 超頻額外詞條，不能當目標":""}</span></button>`;};
   openModal(`<h3>🔁 強化轉移</h3>
-    <p>來源：${qTag(q)}${gearName(g)} <b style="color:var(--gold)">+${g.lv}</b>　費用 🪙${cost}</p>
+    <p>來源：${qTag(q)}<b>${gearName(g)}</b>　費用 🪙${cost}</p>
     <p class="dim small">選一件同品質（SSR、UR、EX 可以互轉）、同類型（同一個欄位，例如武器轉武器）、等級比來源低的裝備當目標。來源會變 +0，目標直接變成 +${g.lv}（目標原本的強化等級會被蓋掉）。只轉強化等級，所有詞條（包含 ⚡ 超頻額外詞條）與品質浮動都不變；身上有 ⚡ 超頻額外詞條的裝備不能當目標。</p>
     ${list.length?`<div style="max-height:46vh;overflow:auto">${list.map(row).join("")}</div>`:`<p class="dim">沒有可以轉移的目標（需要另一件同品質（SSR／UR／EX 互通）、同類型、等級比 +${g.lv} 低的裝備）。</p>`}
     <div class="row" style="margin-top:12px"><button onclick="openGear(${uid})">返回</button><button style="margin-left:auto" onclick="closeModal()">關閉</button></div>`);
@@ -616,8 +619,8 @@ function confirmXfer(uid,tid){
   const q=GEAR[g.base].q,cost=XFER_COST[q];
   const after={...t,lv:g.lv};
   openModal(`<h3>🔁 確認強化轉移</h3>
-    <div>${qTag(q)}${gearName(g)}　<b style="color:var(--gold)">+${g.lv} → +0</b></div>
-    <div style="margin-top:4px">${qTag(q)}${gearName(t)}　<b style="color:var(--gold)">+${t.lv} → +${g.lv}</b></div>
+    <div>${qTag(q)}${gearName({...g,lv:0})}　<b style="color:var(--gold)">+${g.lv} → +0</b></div>
+    <div style="margin-top:4px">${qTag(GEAR[t.base].q)}${gearName({...t,lv:0})}　<b style="color:var(--gold)">+${t.lv} → +${g.lv}</b></div>
     <div class="small" style="margin-top:6px">目標數值：${statStr(gearStats(t))} <b>→</b> <span style="color:var(--green)">${statStr(gearStats(after))}</span></div>
     <p class="dim small">轉移後無法復原。</p>
     <div class="row"><button class="pri" onclick="doXfer(${uid},${tid})" ${SAVE.gold<cost?"disabled":""}>轉移（🪙${cost}）</button><button onclick="openXfer(${uid})">返回</button></div>`);
@@ -629,7 +632,7 @@ function doXfer(uid,tid){
   const q=GEAR[t.base].q;
   t.lv=g.lv;g.lv=0;
   SFX.sr();save();renderHeader();
-  openModal(`<h3>🔁 轉移完成</h3><div>${qTag(q)}${gearName(t)}　<b style="color:var(--gold)">+${t.lv}</b></div><div class="small">${statStr(gearStats(t))}${t.fx&&t.fx.length?" "+fxStr(t):""}</div>
+  openModal(`<h3>🔁 轉移完成</h3><div>${qTag(q)}<b>${gearName(t)}</b></div><div class="small">${statStr(gearStats(t))}${t.fx&&t.fx.length?" "+fxStr(t):""}</div>
     <div class="row" style="margin-top:12px"><button onclick="openGear(${tid})">查看目標裝備</button><button style="margin-left:auto" onclick="closeModal();render()">關閉</button></div>`);
 }
 let ENH={uid:0,protect:false,luck:false,res:null};

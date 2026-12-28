@@ -88,7 +88,10 @@ Object.assign(MONSTERS,{
         use(B,u){blog(B,"🪆 「各位觀眾，請欣賞——自相殘殺。」","bad");
           aliveOf(B,u).forEach(t=>hit(B,u,t,u.flags.p2?1.2:1.0,{noSpread:true}));
           aliveOf(B,u).filter(x=>x.st.ctrl&&x.id!=="master").forEach(a=>{if(!a.alive)return;const o=aliveOf(B,u).filter(x=>x!==a);if(!o.length)return;
-            const t=pick(o);blog(B,`🪢 ${nm(a)} 被線操縱，攻擊了 ${nm(t)}！`,"bad");hit(B,a,t,1,{noSpread:true});});}}],
+            const t=pick(o);blog(B,`🪢 ${nm(a)} 被線操縱，攻擊了 ${nm(t)}！`,"bad");hit(B,a,t,1,{noSpread:true});});}},
+      {name:"召回木偶",cd:6,t:"none",kind:"buff",desc:"讓1隻倒下的提線木偶以70%生命復活。",
+        when:(B,u)=>B.units.some(x=>x.side===u.side&&!x.alive&&x.id==="puppetbeast_m"),
+        use(B,u){const d=B.units.find(x=>x.side===u.side&&!x.alive&&x.id==="puppetbeast_m");if(!d)return;blog(B,`🪆 銀線一收，${nm(d)} 又被吊了起來。`,"bad");revive(B,d,.7);}}],
     passive:{name:"線在我手上",desc:"「絕對命中」：攻擊無法被閃避。｜受到的傷害降低20%；每回合開始恢復3%最大生命。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 35%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
   fakemech:{name:"偽機械龍獸",emoji:"🦖",emoji2:"🔧",r:"SSR",sureHit:0.85,leechRed:0.6,drp:0.18,hp:8500,atk:520,def:145,spd:100,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:12},
     quote:"合格。我自己蓋的章。",

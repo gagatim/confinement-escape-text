@@ -19,13 +19,13 @@ const DARK_KINGS=["puppetbeast","mechdragon","seadragon","clownking"]; // 四天
 // 偽王的獎勵比照它前一位（偽木偶獸比照第 4 位支線魔王）
 const darkReward=i=>{if(i===0)return bossReward(2);const id=DARK_LIST[i];if(id==="fakepuppet")return bossReward(3);return bossReward(DARK_OFFSET+DARK_KINGS.indexOf(DARK_FAKES[id]||id)-(DARK_FAKES[id]?1:0));};
 // 每日挑戰次數（只限有列出的王）：開戰時就扣，輸贏都算，跨日重置；各王分開算。存 SAVE.darkday={d,n,m}（n＝看門狗次數，m＝其他王各自的次數）
-const DARK_DAILY={watchdog:25,fakepuppet:30};
+const DARK_DAILY={watchdog:25,fakepuppet:50,fakemech:50,fakesea:50,fakeclown:50};
 const darkToday=()=>{const x=SAVE.darkday;return x&&x.d===s3Today()?x:{d:s3Today(),n:0};};
 const darkUsed=id=>{const x=darkToday();return id==="watchdog"?x.n:(x.m&&x.m[id])||0;};
 const darkLeft=id=>DARK_DAILY[id]?Math.max(0,DARK_DAILY[id]-darkUsed(id)):Infinity;
 // 後台通行證：打贏偽王有機率（各王分開設定）拿到本尊的通行證（不設上限）；挑戰本尊開戰時扣 1 張，輸贏都扣。存 SAVE.darkTks={本尊代號:張數}
-const DARK_TK_RATE={fakepuppet:.2}; // 沒列出的偽王用 50%
-const tkRate=id=>DARK_TK_RATE[id]??.5;
+const DARK_TK_RATE={}; // 沒列出的偽王用 30%
+const tkRate=id=>DARK_TK_RATE[id]??.3;
 const darkTkName=king=>({puppetbeast:"木偶獸",mechdragon:"機械龍獸",seadragon:"海龍獸",clownking:"小丑皇"})[king]+"後台通行證";
 function darkTks(){
   if(!SAVE.darkTks)SAVE.darkTks={};

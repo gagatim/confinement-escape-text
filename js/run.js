@@ -775,8 +775,10 @@ function s3Apply(){ // 依目前進度鎖／解鎖畫面
   let h=document.getElementById("s3Hint");
   const opts=box.querySelector(".opts");
   if(!lock){
-    if(h)h.remove();
     if(opts&&S3V.scene===(RUN&&RUN.scene))opts.querySelectorAll("button").forEach(b=>{b.disabled=false;});
+    if(S3V.blocked&&opts&&S3V.scene===(RUN&&RUN.scene)){ // 看過的劇情不鎖按鈕，但自動播放被擋住時一樣給播放鈕
+      if(!h)opts.insertAdjacentHTML("beforebegin",'<div id="s3Hint" class="dim small" style="margin-top:8px"><button class="pri" onclick="s3Resume()">▶ 播放故事</button></div>');
+    }else if(h)h.remove();
     return;
   }
   if(!opts)return;

@@ -453,7 +453,8 @@ function doMove(){
   save();SFX.click();closeModal();toast(MV.swap?`${CARDS[from].name} 和 ${CARDS[to].name} 互換了裝備`:`裝備交給 ${CARDS[to].name} 了`);
   FIT_CHAR=to;FIT_PICK=0;render();
 }
-let GEAR_TAB="";
+let GEAR_TAB="",BAG_TOOLS=false;
+const BAG_PAGE=30;let BAG_SHOW=BAG_PAGE; // 倉庫一次先列 30 件
 function viewGear(){return GEAR_MODE==="xfer"?viewXfer():GEAR_MODE==="fit"?viewFit():GEAR_MODE==="dex"?viewDex():viewBag();}
 // 強化轉移分頁：列出所有可以轉出的裝備（規則見下面的 openXfer），點一件再挑目標
 function viewXfer(){
@@ -469,12 +470,14 @@ function viewBag(){
   return `<h2>裝備</h2>${modeToggle()}
   <details class="small dim" style="margin:6px 0"><summary style="cursor:pointer">❓ 倉庫說明</summary>點裝備可以「強化」「分解」或「上鎖」（上鎖的不會被分解、一鍵售出或拿去兌換）；要穿到角色身上或換給別人，到「角色裝備調整」。武器有職業限制，防具、飾品全職業可用。<br>
   強化：+1～+4 失敗沒有損失；+5～+10 失敗會掉 1 級（裝備不會碎）。🧿保護符可以防止掉級。</details>
-  <div class="row small"><span>💎 突破石 ×${SAVE.charms.stone}</span><span>🧿 保護符 ×${SAVE.charms.protect}</span><span>🍀 幸運符 ×${SAVE.charms.luck}</span><button class="mini gold" style="margin-left:auto" onclick="go('shop')">🛒 去商店</button><button class="mini gold" onclick="openGearSwap()">🔄 裝備兌換</button>
-    <button class="mini" onclick="sellAllGear('R')">💰 一鍵售出 R 裝</button><button class="mini" onclick="sellAllGear('SR')">💰 一鍵售出 SR 裝</button></div>
+  <div class="row small"><span>💎 突破石 ×${SAVE.charms.stone}</span><span>🧿 保護符 ×${SAVE.charms.protect}</span><span>🍀 幸運符 ×${SAVE.charms.luck}</span><button class="mini gold" style="margin-left:auto" onclick="go('shop')">🛒 去商店</button></div>
   ${cardInvHtml()}
-  <div class="filters"><button class="${GEAR_TAB?"":"on"}" onclick="GEAR_TAB='';render()">全部（${SAVE.gear.length}）</button>${Object.keys(SLOTS).map(k=>`<button class="${GEAR_TAB===k?"on":""}" onclick="GEAR_TAB='${k}';render()">${SLOTS[k]}</button>`).join("")}</div>
-  ${sortBar()}
-  <div>${list.map(bagRow).join("")||`<span class="dim">還沒有裝備。去「商店」買一件，或在遠征、競技場打倒敵人掉落。</span>`}</div>`;
+  <div class="filters"><button class="${GEAR_TAB?"":"on"}" onclick="GEAR_TAB='';BAG_SHOW=BAG_PAGE;render()">全部（${SAVE.gear.length}）</button>${Object.keys(SLOTS).map(k=>`<button class="${GEAR_TAB===k?"on":""}" onclick="GEAR_TAB='${k}';BAG_SHOW=BAG_PAGE;render()">${SLOTS[k]}</button>`).join("")}</div>
+  <details class="fold"${BAG_TOOLS?" open":""} ontoggle="BAG_TOOLS=this.open"><summary>🧰 排序・兌換・一鍵售出 <span class="dim small">目前排序：${GEAR_SORTS[GEAR_SORT]}${GEAR_ASC?" ↑":" ↓"}</span></summary>
+    ${sortBar()}
+    <div class="row"><button class="mini gold" onclick="openGearSwap()">🔄 裝備兌換</button><button class="mini" onclick="sellAllGear('R')">💰 一鍵售出 R 裝</button><button class="mini" onclick="sellAllGear('SR')">💰 一鍵售出 SR 裝</button></div></details>
+  <div>${list.slice(0,BAG_SHOW).map(bagRow).join("")||`<span class="dim">還沒有裝備。去「商店」買一件，或在遠征、競技場打倒敵人掉落。</span>`}</div>
+  ${list.length>BAG_SHOW?`<button class="more" onclick="BAG_SHOW+=BAG_PAGE;render()">顯示更多（還有 ${list.length-BAG_SHOW} 件）</button>`:""}`;
 }
 function openGear(uid){
   const g=gearById(uid);if(!g)return closeModal();

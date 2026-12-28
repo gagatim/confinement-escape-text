@@ -38,10 +38,14 @@ function renderHeader(){
   $("#nav").className=NAV_OPEN?"open":"";
   const cur=NAV.find(([k])=>k===navOf());
   $("#menuBtn").textContent=(NAV_OPEN?"✕ ":"☰ ")+(cur?cur[1]:"選單");
-  $("#wallet").textContent="🪙 "+SAVE.gold;
-  $("#acctBtn").textContent=ACCT?"👤 "+ACCT.name:"👤";
+  const g=SAVE.gold,short=g>=100000&&window.matchMedia("(max-width:560px)").matches; // 手機：六位數以上改用「萬」，避免頂列換行
+  $("#wallet").textContent="🪙 "+(short?(Math.floor(g/1000)/10)+"萬":g);
+  $("#wallet").title="🪙 "+g;
+  $("#acctBtn").textContent="👤";
+  if(ACCT){const n=document.createElement("span");n.className="acctName";n.textContent=" "+ACCT.name;$("#acctBtn").appendChild(n);}
 }
 let BATTLE_HOME="arena";
+window.addEventListener("scroll",()=>{const b=document.getElementById("toTop");if(b)b.classList.toggle("show",window.scrollY>800);},{passive:true});
 // 畫面出錯時不要整個卡死：記錄錯誤，顯示自救按鈕
 function render(){
   try{const g=skinSweep();if(g.length){save();toast(`限時造型「${g.join("、")}」已到期，已換回預設外觀`);}}catch(e){}

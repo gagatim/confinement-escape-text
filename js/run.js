@@ -715,7 +715,7 @@ function startS3Voice(){
     stopS3Voice();S3V.scene=sc;S3V.blocked=false;
     const q=(SAVE.muted||typeof S3_VOX==="undefined")?[]:(sc.lines||[]).concat((sc.npc&&sc.npc.lines)||[]).filter(t=>typeof t==="string").map(s3VoxKey).filter(k=>S3_VOX.has(k));
     const vids=sc.video||[];
-    S3V.q=q;S3V.key="s3v"+s3VoxKey(q.join()+"|"+vids.join());S3V.seen={};
+    S3V.failed=false;S3V.q=q;S3V.key="s3v"+s3VoxKey(q.join()+"|"+vids.join());S3V.seen={};
     S3V.lock=!!(q.length||vids.length)&&!(SAVE.lore&&SAVE.lore[S3V.key]);
     S3V.phase=q.length?"voice":vids.length?"video":"done";
     s3Apply();
@@ -728,14 +728,15 @@ function s3Next(my){
   if(!f){S3V.audio=null;return s3VoiceDone();}
   let adv=false,tm=0;
   const go=()=>{if(adv||S3V.id!==my)return;adv=true;clearTimeout(tm);S3V.q.shift();setTimeout(()=>s3Next(my),450);};
+  const fail=()=>{if(S3V.id===my&&!adv)S3V.failed=true;go();}; // 載入或播放失敗：照樣往下走，但這一幕不記成「看過」
   try{
     const a=S3_PLAYER;a.src=`voice/story/s3/${f}.mp3`;S3V.audio=a;a.volume=.95;
-    a.onended=a.onerror=go;
+    a.onended=go;a.onerror=fail;
     a.onloadedmetadata=()=>{if(S3V.id!==my||adv)return;clearTimeout(tm);tm=setTimeout(go,(a.duration||60)*1000+8000);};
-    tm=setTimeout(go,30000);
+    tm=setTimeout(fail,30000);
     const pr=a.play();if(pr&&pr.catch)pr.catch(err=>{if(S3V.id!==my)return;
-      if(err&&err.name==="NotAllowedError"){clearTimeout(tm);adv=true;S3V.audio=null;S3V.blocked=true;s3Apply();}else go();}); // 瀏覽器擋住自動播放：給一顆播放鈕
-  }catch(e){go();}
+      if(err&&err.name==="NotAllowedError"){clearTimeout(tm);adv=true;S3V.audio=null;S3V.blocked=true;s3Apply();}else fail();}); // 瀏覽器擋住自動播放：給一顆播放鈕
+  }catch(e){fail();}
 }
 function s3Resume(){S3V.blocked=false;s3Apply();s3Next(S3V.id);}
 function s3VoiceDone(){
@@ -753,7 +754,7 @@ function s3VideoSeen(src){
   if((sc.video||[]).every(x=>S3V.seen[x])){S3V.phase="done";s3Finish();}else s3PlayVideo();
 }
 function s3Finish(){
-  if(S3V.lock){S3V.lock=false;SAVE.lore=SAVE.lore||{};SAVE.lore[S3V.key]=1;save();}
+  if(S3V.lock){S3V.lock=false;if(!S3V.failed){SAVE.lore=SAVE.lore||{};SAVE.lore[S3V.key]=1;save();}}
   s3Apply();
 }
 function s3Apply(){ // 依目前進度鎖／解鎖畫面
@@ -769,7 +770,7 @@ function s3Apply(){ // 依目前進度鎖／解鎖畫面
     v.addEventListener("seeking",()=>{if(S3V.lock&&!S3V.seen[src]&&v.currentTime>max+.5)v.currentTime=max;}); // 第一次看不能快轉
     v.addEventListener("ratechange",()=>{if(S3V.lock&&v.playbackRate>1)v.playbackRate=1;});
     v.addEventListener("ended",()=>s3VideoSeen(src));
-    v.addEventListener("error",()=>s3VideoSeen(src));
+    v.addEventListener("error",()=>{if(S3V.scene===(RUN&&RUN.scene))S3V.failed=true;s3VideoSeen(src);});
   });
   const old=document.getElementById("npcHint");if(old&&S3V.scene===(RUN&&RUN.scene))old.remove(); // 重畫時版面自帶的提示，改用下面這一條
   let h=document.getElementById("s3Hint");
@@ -1074,6 +1075,16 @@ function runTabs(){
     <button class="${RUN_TAB==="fatty"?"on":""}" onclick="setRunTab('fatty')">🍔 肥宅物語</button>
     <button class="${RUN_TAB==="dino"?"on":""}" onclick="setRunTab('dino')">🥚 恐龍蛋專區</button></div>`;
 }
+// 章節清單：前面連續通關的章節（3 章以上）收進一格，打開狀態記在這台裝置上
+let CHAP_OPEN=false;
+try{CHAP_OPEN=localStorage.getItem("jbts_chapopen")==="1";}catch(e){}
+function setChapOpen(v){CHAP_OPEN=v;try{localStorage.setItem("jbts_chapopen",v?"1":"0");}catch(e){}}
+function chapList(idx,card){
+  let n=0;while(n<idx.length&&SAVE.prog.clears[idx[n]]>0)n++;
+  const grid=a=>a.length?`<div class="chapters">${a.map(card).join("")}</div>`:"";
+  if(n<3)return grid(idx);
+  return `<details class="fold"${CHAP_OPEN?" open":""} ontoggle="setChapOpen(this.open)"><summary>✅ 已通關章節（${n} 章）<span class="dim small">　點開可重打</span></summary>${grid(idx.slice(0,n))}</details>${grid(idx.slice(n))}`;
+}
 function fattyChapterCard(i){
   const C=CHAPTERS[i],k=i-FATTY_FIRST_CH,ok=unlocked(i),n=SAVE.prog.clears[i]||0;
   return `<div class="chap ${ok?"":"lockc"}" ${ok&&SAVE.team.length?`onclick="openDiff(${i})"`:""}><div class="ic">${ok?C.icon:"🔒"}</div>
@@ -1089,12 +1100,12 @@ function s3ChapterCard(i){
 }
 function viewS3Story(){
   const done=s3Done(),open=SAVE.prog.cleared>=S3_REQ,arcs=["","簽約篇","馬戲團篇","王城篇"];
-  const list=Array.from({length:S3_N},(_,k)=>{const i=S3_FIRST_CH+k,C=CHAPTERS[i];return (k%5===0?`<h3 style="margin-top:14px">${arcs[C.arc]}</h3>`:"")+s3ChapterCard(i);}).join("");
+  const list=chapList(Array.from({length:S3_N},(_,k)=>S3_FIRST_CH+k),i=>((i-S3_FIRST_CH)%5===0?`<h3 class="arc">${arcs[CHAPTERS[i].arc]}</h3>`:"")+s3ChapterCard(i));
   return `<h2>逃殺遠征</h2>${runTabs()}
   <h3>🎪 第三季（主線第 16～30 章・${done}／${S3_N} 章）</h3>
   <div class="panel small dim">📅 每天最多破 ${S3_DAILY} 關（只計第一次通關，已通關的章節可以重打），凌晨 0 點重置。今天已破 <b>${s3TodayClears()}</b>／${S3_DAILY} 關。</div>
   ${open?"":`<div class="panel dim">通關主線第 ${S3_REQ} 章「${CHAPTERS[S3_REQ-1].name}」後開放。</div>`}
-  <div class="chapters">${list}</div>
+  ${list}
   <h3>出戰隊伍</h3><div class="cardgrid">${SAVE.team.map(id=>cardTile(id,`showCard('${id}')`)).join("")||"<span class='dim'>尚未編隊</span>"}</div>`;
 }
 function viewFattyStory(){
@@ -1131,10 +1142,10 @@ function viewRun(){
   if(!RUN&&RUN_TAB==="fatty")return viewFattyStory();
   if(!RUN&&RUN_TAB==="dino")return viewDino();
   if(!RUN)return `<h2>逃殺遠征</h2>${runTabs()}
-    <div class="chapters">${CHAPTERS.map((C,i)=>{if(C.fatty||C.s3)return "";const ok=unlocked(i),n=SAVE.prog.clears[i]||0;
+    ${chapList(CHAPTERS.map((C,i)=>C.fatty||C.s3?-1:i).filter(i=>i>=0),i=>{const C=CHAPTERS[i],ok=unlocked(i),n=SAVE.prog.clears[i]||0;
       return `<div class="chap ${ok?"":"lockc"}" ${ok&&SAVE.team.length?`onclick="${C.abyss?`startRun(${i})`:`openDiff(${i})`}"`:""}><div class="ic">${ok?C.icon:"🔒"}</div>
         <div><b>${C.abyss?"":`第 ${i+1} 章　`}${C.name}</b><div class="dim small">${ok?C.sub:i===ABYSS?"通關第 1 章後解鎖":`通關「${CHAPTERS[i-1].name}」後解鎖`}</div>
-        <div class="small" style="color:var(--gold)">${C.abyss?(SAVE.prog.abyssBest?`最深 D${SAVE.prog.abyssBest}`:""):n?`已逃出 ${n} 次`:ok?`首通獎勵 🪙${FIRST_CLEAR[i]}`:""}</div></div></div>`;}).join("")}</div>
+        <div class="small" style="color:var(--gold)">${C.abyss?(SAVE.prog.abyssBest?`最深 D${SAVE.prog.abyssBest}`:""):n?`已逃出 ${n} 次`:ok?`首通獎勵 🪙${FIRST_CLEAR[i]}`:""}</div></div></div>`;})}
     <div class="panel"><p>每層選一個房間往上爬，打倒最上層的魔王就能逃出。後面的章節敵人更強、獎勵更多。</p>
     <ul class="dim small" style="padding-left:18px;margin:0">
       <li>每上一層消耗 1 份補給，沒有補給全員飢餓 -2。</li>

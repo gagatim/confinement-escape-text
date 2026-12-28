@@ -636,14 +636,15 @@ function actionPanel(B){
     ${groupItems(B.items).map(g=>ITEMS[g.id].battle?`<button data-kb="item${g.i}" onclick="pickItem(${g.i})" title="${ITEMS[g.id].desc}">${ITEMS[g.id].icon}${ITEMS[g.id].name}${g.n>1?`×${g.n}`:""}</button>`:"").join("")||"<span class='dim'>沒有可在戰鬥中使用的道具</span>"}
     <button data-kb="back" onclick="cancelTarget()">返回</button></div>${KB_HINT}</div>`;
   const usable=B.items?B.items.filter(id=>ITEMS[id].battle).length:0;
-  return `<div class="apanel"><div class="who">${who}${nm(u)} 的回合</div><div class="btns">
+  return `<div class="apanel"><div class="who">${who}${nm(u)} 的回合<button class="mini skmore" onclick="SKD_OPEN=!SKD_OPEN;this.closest('.apanel').querySelector('.skd').classList.toggle('open',SKD_OPEN)">❓ 技能說明</button></div><div class="btns">
     <button class="atk" data-kb="attack" onclick="act('attack')">⚔ 攻擊</button>
     ${sks.map((sk,si)=>{const ok=canUseSkill(B,u,si),c=cdsOf(u)[si]||0;return `<button data-kb="${si?"skill"+(si+1):"skill"}" onclick="act('skill',${si})" ${ok?"":"disabled"} class="${ok?"pri":""}">✦ ${sk.name}${c>0?`（${c}）`:""}</button>`;}).join("")}
     <button data-kb="guard" onclick="act('guard')">🛡 防禦</button>
     ${B.items?`<button data-kb="items" onclick="act('items')" ${usable?"":"disabled"}>🎒 道具 ${usable}</button>`:""}
-  </div>${KB_HINT}${B.guest?`<div class="skdesc">（${(B.t2?T2_TIMEOUT:REMOTE_TIMEOUT)/1000} 秒內沒有行動會自動出手）</div>`:""}<div class="skdesc">${sks.map(sk=>`✦ ${sk.name}：${sk.desc}`).join("<br>")}${sks.length>1?"<br>":"　"}◈ ${pasOf(u,DEF(u.id)).name}：${pasOf(u,DEF(u.id)).desc}</div></div>`;
+  </div>${KB_HINT}${B.guest?`<div class="skdesc">（${(B.t2?T2_TIMEOUT:REMOTE_TIMEOUT)/1000} 秒內沒有行動會自動出手）</div>`:""}<div class="skdesc skd${SKD_OPEN?" open":""}">${sks.map(sk=>`✦ ${sk.name}：${sk.desc}`).join("<br>")}${sks.length>1?"<br>":"　"}◈ ${pasOf(u,DEF(u.id)).name}：${pasOf(u,DEF(u.id)).desc}</div></div>`;
 }
 
+let SKD_OPEN=false; // 手機上的技能說明預設收起
 /* ---- 鍵盤操作（戰鬥中） ----
    輪到我方時已經「預先選好一隻目標」（🎯），游標預設在行動列：←→（A D）在 攻擊／技能／防禦／道具 之間切換，Enter 直接執行，攻擊不用再點敵人。
    想換目標：按 ↑（W）把游標移到目標列，←→ 換一隻，Enter 就打這一隻，↓（S）回到行動列；也可以按 Tab 直接換目標。

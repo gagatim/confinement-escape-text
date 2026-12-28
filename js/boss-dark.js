@@ -79,9 +79,9 @@ Object.assign(MONSTERS,{
   puppetbeast:{name:"木偶獸",img:true,emoji:"🪆",emoji2:"🎭",r:"SSR",sureHit:1,leechRed:0.35,drp:.2,regenp:.03,hp:4299,atk:105,def:10,spd:54,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:15},
     quote:"別動。動的話，線會斷。",
     skills:[
-      {name:"牽絲",cd:4,t:"enemy",kind:"dmg",desc:"造成2.0倍攻擊傷害，並用線纏住目標和另外隨機1名敵人（爆氣後2名；被牽連的人不受傷害），使其陷入「控制」（接下來2次行動，每次有50%機率被線操縱、無法操作並普通攻擊隊友；爆氣後70%）。",
+      {name:"牽絲",cd:4,t:"enemy",kind:"dmg",desc:"造成2.0倍攻擊傷害，並用線纏住目標和另外隨機1名敵人（被牽連的人不受傷害），使其陷入「控制」（接下來2次行動，每次有50%機率被線操縱、無法操作並普通攻擊隊友；爆氣後70%）。",
         use(B,u,t){blog(B,`🪆 銀線一抖，${nm(t)} 的手腳不聽使喚了。`,"bad");hit(B,u,t,2.0);
-          const more=aliveOf(B,u).filter(x=>x!==t&&x.id!=="master").sort((a,b)=>!!a.st.ctrl-!!b.st.ctrl||rnd()-.5).slice(0,u.flags.p2?2:1); // 另外牽連的人：優先挑還沒被控制的
+          const more=aliveOf(B,u).filter(x=>x!==t&&x.id!=="master").sort((a,b)=>!!a.st.ctrl-!!b.st.ctrl||rnd()-.5).slice(0,1); // 另外牽連 1 人：優先挑還沒被控制的
           [t,...more].forEach(x=>{if(x.alive)control(B,x,u.flags.p2?.7:.5,2);});}},
       {name:"傀儡劇",cd:4,t:"none",kind:"dmg",desc:"對全體敵人各造成1.0倍攻擊傷害（爆氣後1.2倍），之後被「控制」的敵人立刻被線操縱、普通攻擊隊友一次。",
         when:(B,u)=>aliveOf(B,u).some(x=>x.st.ctrl)||!canUseSkill(B,u,0), // 電腦先放牽絲上線，再用傀儡劇收線

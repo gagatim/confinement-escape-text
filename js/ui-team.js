@@ -125,9 +125,23 @@ function viewTeam(){
 // 圖鑑：全部遊戲角色（含未獲得）＋ 8 位魔王
 let DEX_CLS="";
 function setDexCls(k){DEX_CLS=k;render();}
+// 圖鑑的分頁：角色圖鑑／影片。影片點了才開視窗載入（背景音樂會自動暫停），之後有新的就往 DEX_VIDEOS 加一筆
+let CODEX_TAB="card";
+const DEX_VIDEOS=[{g:"⚔ 魔王對決",list:[{t:"滅世獵手 對 虛空主宰",src:"videos/duel1.mp4",poster:"images/bg/doomhunter.webp"}]}];
+function setCodexTab(t){CODEX_TAB=t;SFX.click();render();}
+const codexTabs=()=>`<div class="row" style="margin-bottom:10px">${[["card","🎴 角色"],["video","🎬 影片"]].map(([k,t])=>`<button class="mini ${CODEX_TAB===k?"pri":""}" onclick="setCodexTab('${k}')">${t}</button>`).join("")}</div>`;
+function codexVideos(){
+  return DEX_VIDEOS.map((c,g)=>`<h3>${c.g}</h3><div class="row" style="gap:8px;flex-wrap:wrap">${c.list.map((e,i)=>`<button class="gold" onclick="openDexVideo(${g},${i})">▶ ${e.t}</button>`).join("")}</div>`).join("");
+}
+function openDexVideo(g,i){
+  const e=DEX_VIDEOS[g].list[i];SFX.click();
+  openModal(`<h3>${e.t}</h3><video src="${e.src}" poster="${e.poster}" controls autoplay playsinline ${SAVE.muted?"muted":""} style="width:100%;border-radius:12px;display:block;background:#000"></video>
+    <div class="row" style="margin-top:10px"><button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
+}
 function viewCodex(){
+  if(CODEX_TAB==="video")return `<h2>圖鑑</h2>${codexTabs()}${codexVideos()}`;
   const ids=sortedIds().concat(Object.keys(CARDS).filter(id=>CARDS[id].off&&!SAVE.owned[id])).filter(id=>!DEX_CLS||CARDS[id].cls===DEX_CLS); // 尚未開放取得的角色也在圖鑑展示
-  return `<h2>圖鑑</h2>
+  return `<h2>圖鑑</h2>${codexTabs()}
   <h3>遊戲角色（${ownedCount()}/${CARD_IDS.length}）</h3>
   ${clsFilter(DEX_CLS,"setDexCls")}
   ${DEX_CLS?`<p class="small dim" style="margin:0 0 8px">${CLASSES[DEX_CLS].icon}${CLASSES[DEX_CLS].name}：${CLASSES[DEX_CLS].desc}</p>`:""}

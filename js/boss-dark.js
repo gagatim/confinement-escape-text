@@ -1,10 +1,10 @@
 "use strict";
 /* ===================== DATA: 小丑系列（後期支線魔王） =====================
    解鎖：第三季通關第 30 章（s3AllClear）。看門狗、偽木偶獸、木偶獸開放給所有玩家；其餘還沒開放，只有 S3_ACCTS 裡的測試帳號看得到。
-   強度：木偶獸＝比照第 6 位「永夜帝王」、機械龍獸＝比照第 7 位「天命霸主」、海龍獸＝比照第 8 位「終焉行者」，小丑皇＝終焉行者的 1.3 倍。四位另外有 2～3 個技能與較高的吸血減免。可以不打。
-   順序：木偶獸 → 機械龍獸 → 海龍獸 → 小丑皇（最後）。獎勵：金條、經驗、突破石（第一版沒有專屬裝備）。
+   強度：木偶獸＝比照第 6 位「永夜帝王」、海龍獸＝比照第 7 位「天命霸主」、機械龍獸＝比照第 8 位「終焉行者」，小丑皇＝終焉行者的 1.3 倍。四位另外有 2～3 個技能與較高的吸血減免。可以不打。
+   順序：木偶獸 → 海龍獸 → 機械龍獸 → 小丑皇（最後）。獎勵：金條、經驗、突破石（第一版沒有專屬裝備）。
    頭像與爆氣圖還沒有：用 emoji（爆氣後換 emoji2）。之後把圖放進 images/bosses/{代號}_1.webp／_2.webp，並把 img:true 補上即可。 */
-const DARK_LIST=["watchdog","fakepuppet","puppetbeast","fakemech","mechdragon","fakesea","seadragon","fakeclown","clownking"];
+const DARK_LIST=["watchdog","fakepuppet","puppetbeast","fakesea","seadragon","fakemech","mechdragon","fakeclown","clownking"];
 const DARK_FAKES={fakepuppet:"puppetbeast",fakemech:"mechdragon",fakesea:"seadragon",fakeclown:"clownking"}; // 偽王 → 本尊
 const DARK_OFFSET=BOSS_LIST.length; // 獎勵公式接在 8 位支線魔王後面
 const darkOpen=()=>s3AllClear();
@@ -14,7 +14,7 @@ const darkLoot=id=>s3Test()||DARK_OPEN.includes(id); // 掉落物（專屬裝備
 const darkUnlocked=i=>darkOpen()&&(i===0||((s3Test()||DARK_OPEN.includes(DARK_LIST[i]))&&(SAVE.bosses[DARK_LIST[i-1]]||0)>=darkNeed(i)));
 // 解鎖第 i 位要打倒上一位幾次：偽王要打倒 30 次（偽木偶獸 10 次）才輪到本尊，其他打倒 1 次
 const darkNeed=i=>{const p=DARK_LIST[i-1];return p==="fakepuppet"?10:DARK_FAKES[p]?30:1;};
-const DARK_KINGS=["puppetbeast","mechdragon","seadragon","clownking"]; // 四天王（看門狗、偽王不算）
+const DARK_KINGS=["puppetbeast","seadragon","mechdragon","clownking"]; // 四天王（看門狗、偽王不算）
 // 第 0 位看門狗是守門關，獎勵比照第 3 位支線魔王；後面四位天王的獎勵不受影響
 // 偽王的獎勵比照它前一位（偽木偶獸比照第 4 位支線魔王）
 const darkReward=i=>{if(i===0)return bossReward(2);const id=DARK_LIST[i];if(id==="fakepuppet")return bossReward(3);return bossReward(DARK_OFFSET+DARK_KINGS.indexOf(DARK_FAKES[id]||id)-(DARK_FAKES[id]?1:0));};
@@ -94,13 +94,13 @@ Object.assign(MONSTERS,{
         when:(B,u)=>B.units.some(x=>x.side===u.side&&!x.alive&&x.id==="puppetbeast_m"),
         use(B,u){const d=B.units.find(x=>x.side===u.side&&!x.alive&&x.id==="puppetbeast_m");if(!d)return;blog(B,`🪆 銀線一收，${nm(d)} 又被吊了起來。`,"bad");revive(B,d,.7);}}],
     passive:{name:"線在我手上",desc:"「絕對命中」：攻擊無法被閃避。｜受到的傷害降低20%；每回合開始恢復3%最大生命。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 35%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
-  fakemech:{name:"偽機械龍獸",emoji:"🦖",emoji2:"🔧",r:"SSR",sureHit:0.85,leechRed:0.6,drp:0.18,hp:8500,atk:520,def:145,spd:100,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:12},
+  fakemech:{name:"偽機械龍獸",emoji:"🦖",emoji2:"🔧",r:"SSR",sureHit:0.9,leechRed:0.65,drp:0.18,hp:18500,atk:1035,def:305,spd:210,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:12},
     quote:"合格。我自己蓋的章。",
     skills:[
       {name:"鬆脫拆甲",cd:3,t:"enemy",kind:"dmg",desc:"造成2.0倍攻擊傷害，目標防禦降低15%（2回合）。",
         use(B,u,t){blog(B,`🦖 生鏽的爪子刮過 ${nm(t)} 的防具。`,"bad");hit(B,u,t,2.0);if(t.alive)buff(B,t,"def",-Math.max(1,Math.round(stat(t,"def")*.15)),2);}}],
-    passive:{name:"仿冒品",desc:"「絕對命中」：每次攻擊有85%機率發動（無法被閃避）。｜受到的傷害降低18%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 60%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
-  mechdragon:{name:"機械龍獸",emoji:"🐉",emoji2:"🔥",r:"SSR",sureHit:1,leechRed:0.7,drp:.2,hp:17000,atk:990,def:290,spd:180,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:20},
+    passive:{name:"仿冒品",desc:"「絕對命中」：每次攻擊有90%機率發動（無法被閃避）。｜受到的傷害降低18%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 65%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
+  mechdragon:{name:"機械龍獸",emoji:"🐉",emoji2:"🔥",r:"SSR",sureHit:1,leechRed:0.7,drp:.2,hp:20000,atk:1080,def:320,spd:240,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:20},
     quote:"不合格的零件，全部拆掉。",
     skills:[
       {name:"拆甲",cd:3,t:"enemy",kind:"dmg",desc:"造成2.2倍攻擊傷害，清除目標身上所有增益，並使其防禦降低25%（2回合）。",
@@ -108,13 +108,13 @@ Object.assign(MONSTERS,{
       {name:"過載噴射",cd:5,t:"none",kind:"dmg",desc:"對全體敵人各造成1.0倍攻擊傷害（爆氣後1.2倍），之後自己攻擊永久+5%。",
         use(B,u){blog(B,"🐉 齒輪高速咬合，爐心噴出赤紅的火焰。","bad");aliveOf(B,u).forEach(t=>hit(B,u,t,u.flags.p2?1.2:1.0,{noSpread:true}));u.perm.atk=(u.perm.atk||0)+Math.max(1,Math.round(u.atk*.05));}}],
     passive:{name:"持續過載",desc:"「絕對命中」：攻擊無法被閃避。｜受到的傷害降低20%；每次施放「過載噴射」，攻擊永久+5%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 70%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
-  fakesea:{name:"偽海龍獸",emoji:"🐡",emoji2:"💧",r:"SSR",sureHit:0.9,leechRed:0.65,drp:0.18,hp:18500,atk:1035,def:305,spd:210,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:8},
+  fakesea:{name:"偽海龍獸",emoji:"🐡",emoji2:"💧",r:"SSR",sureHit:0.85,leechRed:0.6,drp:0.18,hp:8500,atk:520,def:145,spd:100,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:8},
     quote:"水很深。……大概到膝蓋。",
     skills:[
       {name:"漏水潮湧",cd:3,t:"enemy",kind:"dmg",desc:"造成2.0倍攻擊傷害，並使目標溺水（每回合約為自己攻擊的8%，2回合）。",
         use(B,u,t){blog(B,`🐡 一大桶髒水潑向 ${nm(t)}。`,"bad");hit(B,u,t,2.0);if(t.alive)poison(B,t,Math.max(1,Math.round(stat(u,"atk")*.08)),2);}}],
-    passive:{name:"仿冒品",desc:"「絕對命中」：每次攻擊有90%機率發動（無法被閃避）。｜受到的傷害降低18%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 65%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
-  seadragon:{name:"海龍獸",emoji:"🐋",emoji2:"🌊",r:"SSR",sureHit:1,leechRed:0.7,drp:.2,regenp:.02,hp:20000,atk:1080,def:320,spd:240,boss2:{hp:.7,atk:.35,spd:2},gx:{dodge:10},
+    passive:{name:"仿冒品",desc:"「絕對命中」：每次攻擊有85%機率發動（無法被閃避）。｜受到的傷害降低18%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 60%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
+  seadragon:{name:"海龍獸",emoji:"🐋",emoji2:"🌊",r:"SSR",sureHit:1,leechRed:0.7,drp:.2,regenp:.02,hp:17000,atk:990,def:290,spd:180,boss2:{hp:.7,atk:.35,spd:2},gx:{dodge:10},
     quote:"底下很安靜。留下來吧。",
     skills:[
       {name:"潮湧",cd:3,t:"enemy",kind:"dmg",desc:"造成2.2倍攻擊傷害，並使目標速度降低25%（2回合）。",

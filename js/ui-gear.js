@@ -535,7 +535,9 @@ function sellAllGear(q,go){
   SAVE.gear=SAVE.gear.filter(g=>!ids.has(g.uid));SAVE.gold+=p;save();closeModal();toast(`售出 ${list.length} 件，🪙+${p}`);render();
 }
 // 換裝：投入同品質的裝備，換 1 件同品質的隨機裝備（不能指定、不含 EX）。強化等級不會保留
-const GSWAP_COST={N:2,R:2,SR:2,SSR:3,UR:5};
+// UR 例外：投入的 4 件全部同一款時，換回同一款（詞條與品質重抽）；混款才是隨機
+const GSWAP_COST={N:2,R:2,SR:2,SSR:3,UR:4};
+const gswapSame=gs=>GSW.q==="UR"&&gs.length===GSWAP_COST.UR&&gs.every(g=>g.base===gs[0].base)?gs[0].base:null;
 let GSW={q:"N",pick:[]};
 function openGearSwap(q){
   if(q&&q!==GSW.q)GSW={q,pick:[]};
@@ -545,11 +547,12 @@ function openGearSwap(q){
   openModal(`<h3>🔄 裝備兌換</h3>
     <div class="row" style="margin-bottom:8px">${Object.keys(GSWAP_COST).map(k=>`<button class="mini ${k===t?"pri":""}" onclick="openGearSwap('${k}')">${k} ×${GSWAP_COST[k]}</button>`).join("")}${bootFuseOpen()?`<button class="mini gold" onclick="openBootFuse()">👢 聖煌之靴 ×${BOOT_FUSE_NEED}</button>`:""}<button class="mini gold" onclick="openExFuse()">✨ EX 合成 ×${EX_FUSE_NEED}</button></div>
     <p class="dim small">投入 ${need} 件 ${t} 裝備，換 1 件隨機 ${t} 裝備（完全隨機、不能指定，也可能換到同款）。投入的裝備會消失，強化等級不保留，新裝備從 +0 開始。穿在角色身上的要先卸下。</p>
+    ${t==="UR"?`<p class="small" style="color:var(--gold)">※ ${need} 件全部<b>同一款</b>時，換到的是<b>同一款</b>（詞條和品質重新抽）；款式混著放才是隨機。</p>`:""}
     <div class="ggrid">${list.map(g=>{const w=gearOwner(g.uid),on=GSW.pick.includes(g.uid);
       return `<div class="${on?"fitgear sel":""}">${gearCard(g,g.lock?`toast('上鎖中，先解除上鎖才能換')`:w?`toast('穿在角色身上，先卸下才能換')`:`gswapPick(${g.uid})`)}</div>`;}).join("")||`<span class="dim">沒有 ${t} 裝備</span>`}</div>
     <div class="row" style="margin-top:10px"><b style="margin-right:auto;color:${GSW.pick.length===need?"var(--gold)":"inherit"}">已選 ${GSW.pick.length}/${need}</b>
       <button onclick="GSW.pick=[];openGearSwap()">清除</button>
-      <button class="pri" onclick="doGearSwap()" ${GSW.pick.length===need?"":"disabled"}>兌換</button><button onclick="closeModal()">關閉</button></div>`);
+      <button class="pri" onclick="doGearSwap()" ${GSW.pick.length===need?"":"disabled"}>${gswapSame(GSW.pick.map(gearById))?"兌換（同款）":"兌換"}</button><button onclick="closeModal()">關閉</button></div>`);
 }
 function gswapPick(uid){
   const i=GSW.pick.indexOf(uid);
@@ -561,7 +564,7 @@ function gswapPick(uid){
 function doGearSwap(){
   const t=GSW.q,gs=GSW.pick.map(gearById).filter(Boolean);
   if(gs.length!==GSWAP_COST[t]||gs.some(g=>GEAR[g.base].q!==t||g.lock||gearOwner(g.uid)))return;
-  const g=addGear(rollGear(t));
+  const g=addGear(gswapSame(gs)||rollGear(t));
   SAVE.gear=SAVE.gear.filter(x=>!GSW.pick.includes(x.uid)||x===g);GSW.pick=[];
   save();SFX.click();render();
   openModal(`<h3>🔄 兌換完成</h3><div class="ggrid">${gearCard(g,`openGear(${g.uid})`)}</div>

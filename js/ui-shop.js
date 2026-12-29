@@ -26,7 +26,7 @@ function viewShop(){
   let body="";
   if(SHOP_TAB==="gear"){
     body=`<h3>裝備箱</h3><div class="shopsec">${Object.entries(BOXES).map(([k,b])=>`<div class="sitem"><div class="gi">${boxImg(k,"box")}</div><b>${b.name}</b><div class="small dim">${b.desc}</div>
-        <button class="gold" onclick="buyBox('${k}')" ${SAVE.gold<b.price?"disabled":""}>🪙${b.price}</button></div>`).join("")}</div>
+        <div class="row"><button class="gold" style="flex:1" onclick="buyBox('${k}')" ${SAVE.gold<b.price?"disabled":""}>×1<br>🪙${b.price}</button><button class="gold" style="flex:1" onclick="buyBox10('${k}')" ${SAVE.gold<b.price*10?"disabled":""}>×10<br>🪙${b.price*10}</button></div></div>`).join("")}</div>
       <h3>直接購買</h3><div class="shopsec">${Object.keys(GEAR).filter(k=>GEAR_PRICE[GEAR[k].q]&&!GEAR[k].off).map(k=>{const G=GEAR[k];
         return `<div class="sitem" style="border-color:${G.q==="SR"?"var(--purple)":G.q==="R"?"#2c5a86":"#4a525c"}"><div class="gi">${gearImg(k)}</div><b class="r${G.q}">${qTag(G.q)}${G.name}</b>
         <div class="small">${statStr(G.st)} <span class="dim">（±浮動）</span></div><div class="small dim">${GQ_NAME[G.q]}・${SLOTS[G.slot]}・${gearCls(k)} ${reqTag(null,k)}</div>
@@ -68,6 +68,19 @@ function buyBox(k){
     <p style="text-align:center">${statStr(gearStats(g))}${g.fx.length?`<br><span class="gfx">${fxStr(g)}</span>`:""}<br><span class="dim small">${GQ_NAME[q]}・品質 ${g.roll}%・${SLOTS[GEAR[g.base].slot]}・${gearCls(g.base)}・需 Lv.${GEAR_REQ[q]}</span></p>
     <div class="row"><button class="gold" onclick="buyBox('${k}')" ${SAVE.gold<b.price?"disabled":""}>再開一個（🪙${b.price}）</button>
     <button class="pri" onclick="openGear(${g.uid})">查看／裝備</button><button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
+}
+// 十連開：逐個照單抽的方式開（防讀檔重抽的序號一樣往下走），結果一次列出；沒有折扣
+function buyBox10(k){
+  const b=BOXES[k];if(!pay(b.price*10))return;
+  const got=[];
+  for(let i=0;i<10;i++){const [q,g]=seededRoll("box:"+k,()=>{const q=b.roll();return [q,addGear(b.items?b.items[q]:rollGear(q))];});got.push({q,g});}
+  save();const best=Math.max(...got.map(x=>GQ.indexOf(x.q)));
+  best>=GQ.indexOf("SSR")?SFX.ssr():best>=GQ.indexOf("SR")?SFX.sr():SFX.flip();render();
+  got.sort((x,y)=>GQ.indexOf(y.q)-GQ.indexOf(x.q)||gearPower(y.g)-gearPower(x.g));
+  openModal(`<h3>${boxImg(k,"sm")} ${b.name} ×10</h3>
+    <div>${got.map(x=>bagRow(x.g,{simple:false,sq:true,bare:true})).join("")}</div>
+    <div class="row" style="margin-top:10px"><button class="gold" onclick="buyBox10('${k}')" ${SAVE.gold<b.price*10?"disabled":""}>再開 10 個（🪙${b.price*10}）</button>
+    <button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
 }
 /* ===== 能力果實：吃下去永久 +1，每名角色每種最多吃 3 顆 ===== */
 const FRUITS={atk:{name:"攻擊果實",icon:"🍎",stat:"攻擊",price:120},def:{name:"防禦果實",icon:"🍇",stat:"防禦",price:120},spd:{name:"速度果實",icon:"🍋",stat:"速度",price:150}};

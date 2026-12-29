@@ -72,7 +72,11 @@ function gearSort(a,b){
 }
 function sortBar(fit){
   const sorts=Object.entries(GEAR_SORTS).map(([k,l])=>`<button class="${GEAR_SORT===k?"on":""}" onclick="setGearSort('${k}')">${fit&&k==="power"?"提升":l}${GEAR_SORT===k?(GEAR_ASC?" ↑":" ↓"):""}</button>`).join("");
-  return `<div class="filters sortbar"><span class="small dim" style="align-self:center">排序：</span>${sorts}<button class="${GEAR_SIMPLE?"on":""}" style="margin-left:auto" onclick="toggleGearSimple()">${GEAR_SIMPLE?"✓ ":""}簡化清單</button>${GEAR_SIMPLE?`<button class="${GEAR_SQ?"on":""}" onclick="toggleGearSq()">${GEAR_SQ?"✓ ":""}顯示品質</button>`:""}</div>`;
+  return `<div class="filters sortbar"><span class="small dim" style="align-self:center">排序：</span>${sorts}</div>`;
+}
+// 倉庫的「簡化清單」開關放在清單上方，直接看得到（強化轉移另外有自己的一個）
+function simpleBar(){
+  return `<div class="filters" style="justify-content:flex-end"><button class="${GEAR_SIMPLE?"on":""}" onclick="toggleGearSimple()">${GEAR_SIMPLE?"✓ ":""}簡化清單</button>${GEAR_SIMPLE?`<button class="${GEAR_SQ?"on":""}" onclick="toggleGearSq()">${GEAR_SQ?"✓ ":""}顯示品質</button>`:""}</div>`;
 }
 // 簡化清單：只列合計素質（gearStats 本來就含詞條），不重複列詞條、品質、部位、職業；點開詳情看得到完整資料。記在這台裝置上
 let GEAR_SIMPLE=false;
@@ -476,6 +480,7 @@ function viewBag(){
   <details class="fold"${BAG_TOOLS?" open":""} ontoggle="BAG_TOOLS=this.open"><summary>🧰 排序・兌換・一鍵售出 <span class="dim small">目前排序：${GEAR_SORTS[GEAR_SORT]}${GEAR_ASC?" ↑":" ↓"}</span></summary>
     ${sortBar()}
     <div class="row"><button class="mini gold" onclick="openGearSwap()">🔄 裝備兌換</button><button class="mini" onclick="sellAllGear('R')">💰 一鍵售出 R 裝</button><button class="mini" onclick="sellAllGear('SR')">💰 一鍵售出 SR 裝</button></div></details>
+  ${simpleBar()}
   <div>${list.slice(0,BAG_SHOW).map(bagRow).join("")||`<span class="dim">還沒有裝備。去「商店」買一件，或在遠征、競技場打倒敵人掉落。</span>`}</div>
   ${list.length>BAG_SHOW?`<button class="more" onclick="BAG_SHOW+=BAG_PAGE;render()">顯示更多（還有 ${list.length-BAG_SHOW} 件）</button>`:""}`;
 }

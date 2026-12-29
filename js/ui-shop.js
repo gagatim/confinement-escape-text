@@ -4,8 +4,11 @@
 const GEAR_PRICE={N:10,R:25,SR:70};
 const BOXES={
   box:{name:"裝備補給箱",icon:"📦",price:30,desc:"隨機裝備：N 20%／R 53%／SR 26%／SSR 1%",roll:()=>{const r=rnd();return r<.01?"SSR":r<.27?"SR":r<.8?"R":"N";}},
-  goldbox:{name:"黃金裝備箱",icon:"🎁",price:100,desc:"隨機裝備：SR 90%／SSR 8%／UR 2%",roll:()=>{const r=rnd();return r<.02?"UR":r<.10?"SSR":"SR";}}
+  goldbox:{name:"黃金裝備箱",icon:"🎁",price:100,desc:"隨機裝備：SR 90%／SSR 8%／UR 2%",roll:()=>{const r=rnd();return r<.02?"UR":r<.10?"SSR":"SR";}},
+  // 帽子箱：items 指定抽到的裝備。這幾頂帽子維持 off:1（不掉落、不上架、其他箱子抽不到），只有這裡拿得到
+  hatbox:{name:"帽子箱",icon:"🧢",price:20,desc:"隨機帽子：舊毛帽（N）60%／工地安全帽（R）35%／破損防毒面具（SR）5%",items:{N:"woolcap",R:"hardhat",SR:"crackmask"},roll:()=>{const r=rnd();return r<.05?"SR":r<.4?"R":"N";}}
 };
+const inHatBox=k=>Object.values(BOXES.hatbox.items).includes(k);
 const GEAR_HELP=`<div class="sk small"><b>📖 裝備說明</b><ul style="padding-left:18px;margin:4px 0">
   <li><b>稀有度</b>：N 普通 ＜ R 稀有 ＜ SR 精良 ＜ SSR 史詩 ＜ UR 傳說。</li>
   <li><b>穿戴等級</b>：普通、稀有不限；精良要角色 Lv.5、史詩 Lv.10、傳說 Lv.15。等級不足穿不上（之前穿著的會失效）。</li>
@@ -59,7 +62,7 @@ function buyGear(k){
 }
 function buyBox(k){
   const b=BOXES[k];if(!pay(b.price))return;
-  const [q,g]=seededRoll("box:"+k,()=>{const q=b.roll();return [q,addGear(rollGear(q))];});save();q==="SSR"||q==="UR"?SFX.ssr():q==="SR"?SFX.sr():SFX.flip();render();
+  const [q,g]=seededRoll("box:"+k,()=>{const q=b.roll();return [q,addGear(b.items?b.items[q]:rollGear(q))];});save();q==="SSR"||q==="UR"?SFX.ssr():q==="SR"?SFX.sr():SFX.flip();render();
   openModal(`<h3>${boxImg(k,"sm")} 打開${b.name}</h3><div class="bigicon fx-${q}" style="margin:6px 0">${gearImg(g.base)}</div>
     <h2 style="text-align:center;margin:4px 0" class="r${q}">${q}　${GEAR[g.base].name}</h2>
     <p style="text-align:center">${statStr(gearStats(g))}${g.fx.length?`<br><span class="gfx">${fxStr(g)}</span>`:""}<br><span class="dim small">${GQ_NAME[q]}・品質 ${g.roll}%・${SLOTS[GEAR[g.base].slot]}・${gearCls(g.base)}・需 Lv.${GEAR_REQ[q]}</span></p>

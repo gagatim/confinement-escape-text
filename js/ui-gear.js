@@ -176,7 +176,7 @@ function affixTable(){
     <p class="dim small" style="margin:6px 0 0">數值是固定加值，不吃強化；頭部和鞋子的詞條數值範圍減半（上下限各除以 2、四捨五入、最小 1）。普通（N）裝備沒有詞條。骰到該欄最大值會顯示 🌟 發光；另有 ${Math.round(AFFIX_RARE*100)}% 機率出現 💎 稀有詞條，數值為該欄最大值 +1（百分比 +1%、數字 +1）。</p></details>`;
 }
 function viewDex(){
-  const keys=Object.keys(GEAR).filter(k=>dexOwned(k).n||(!LOCKED_SLOTS[GEAR[k].slot]&&(!GEAR[k].test||s3Test())&&(!GEAR[k].dark||darkOpen())&&!(GEAR[k].slot==="helmet"&&GEAR[k].off&&!GEAR[k].dark))).sort((a,b)=>GQ.indexOf(GEAR[a].q)-GQ.indexOf(GEAR[b].q)||Object.keys(SLOTS).indexOf(GEAR[a].slot)-Object.keys(SLOTS).indexOf(GEAR[b].slot));
+  const keys=Object.keys(GEAR).filter(k=>dexOwned(k).n||(!LOCKED_SLOTS[GEAR[k].slot]&&(!GEAR[k].test||s3Test())&&(!GEAR[k].dark||darkOpen())&&!(GEAR[k].slot==="helmet"&&GEAR[k].off&&!GEAR[k].dark&&!inHatBox(k)))).sort((a,b)=>GQ.indexOf(GEAR[a].q)-GQ.indexOf(GEAR[b].q)||Object.keys(SLOTS).indexOf(GEAR[a].slot)-Object.keys(SLOTS).indexOf(GEAR[b].slot));
   const have=keys.filter(k=>dexOwned(k).n).length,show=keys.filter(k=>!DEX_Q||GEAR[k].q===DEX_Q);
   return `<h2>裝備</h2>${modeToggle()}
   <div class="panel"><b>圖鑑收集 ${have}／${keys.length} 種</b><div class="ratebar"><i style="width:${have/keys.length*100}%"></i></div>
@@ -229,7 +229,7 @@ function openDex(k){
     <div class="sk"><b>📊 數值</b><br>基礎：${statStr(G.st)}<br>品質浮動（${lo}%～${hi}%）：${rng}<br>強化到 +${ENH_MAX}：${max}（以 100% 品質計）</div>
     <div class="sk"><b>✦ 隨機詞條</b>（${cnt}）<br><span class="small">${aff}</span></div>
     <div class="sk"><b>🧩 套裝</b>：${SETS[setKeyOf(k)].name}<br>2 件：${statStr(SETS[setKeyOf(k)][2])}　3 件：${statStr(SETS[setKeyOf(k)][3])}</div>
-    <div class="sk"><b>🎁 怎麼取得</b><br>${(ds=>ds.length?ds.map(([Z,d])=>`🥚 恐龍蛋專區${Z.n} ${dinoN(Z)} 關全部通過時有 ${Math.round(d[1]*100)}% 機率掉落（包含在每天 ${Z.daily} 次獎勵內）`).join("<br>"):G.dark?darkDropText(k):G.off?"尚未開放取得":GET_HOW[G.q])(DINO_ZONES.filter(Z=>Z.open&&Z.drop).map(Z=>[Z,Z.drop.find(x=>x[0]===k)]).filter(x=>x[1]))}${boss?`<br><b class="rEX">掉落自：${MONSTERS[boss].name}</b>`:""}</div>
+    <div class="sk"><b>🎁 怎麼取得</b><br>${(ds=>ds.length?ds.map(([Z,d])=>`🥚 恐龍蛋專區${Z.n} ${dinoN(Z)} 關全部通過時有 ${Math.round(d[1]*100)}% 機率掉落（包含在每天 ${Z.daily} 次獎勵內）`).join("<br>"):G.dark?darkDropText(k):inHatBox(k)?"🧢 商店的帽子箱抽取":G.off?"尚未開放取得":GET_HOW[G.q])(DINO_ZONES.filter(Z=>Z.open&&Z.drop).map(Z=>[Z,Z.drop.find(x=>x[0]===k)]).filter(x=>x[1]))}${boss?`<br><b class="rEX">掉落自：${MONSTERS[boss].name}</b>`:""}</div>
     <div class="row" style="margin-top:12px">${GEAR_PRICE[G.q]&&!G.off?`<button class="gold" onclick="closeModal();SHOP_TAB='gear';go('shop')">🛒 去商店</button>`:""}<button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
 }
 let FIT_ALL=false; // 清單預設只列目前角色穿得上的
@@ -318,7 +318,7 @@ function fitItems(id,eq,cur,tiles){
     ${hidden||FIT_ALL?`<button class="mini" style="margin-left:auto" onclick="FIT_ALL=!FIT_ALL;render()">${FIT_ALL?"隱藏穿不了的":`顯示穿不了的（${hidden}）`}</button>`:""}</div>
   ${sortBar(true)}
   ${fitSimpleBar()}
-  ${items?`<div class="${tiles?"ftiles":"flist"}">${items}</div>`:`<span class="dim">${!all.length&&!Object.values(GEAR).some(G=>G.slot===FIT_SLOT&&!G.off)?`目前還沒有可以取得的${SLOTS[FIT_SLOT]}裝備。`:`沒有 ${CARDS[id].name} 穿得上的${SLOTS[FIT_SLOT]}。去「商店」買，或打倒敵人掉落。`}</span>`}`;
+  ${items?`<div class="${tiles?"ftiles":"flist"}">${items}</div>`:`<span class="dim">${!all.length&&!Object.entries(GEAR).some(([k,G])=>G.slot===FIT_SLOT&&(!G.off||inHatBox(k)))?`目前還沒有可以取得的${SLOTS[FIT_SLOT]}裝備。`:`沒有 ${CARDS[id].name} 穿得上的${SLOTS[FIT_SLOT]}。去「商店」買，或打倒敵人掉落。`}</span>`}`;
 }
 // 清單版與格子版：上方角色列＋固定的欄位區
 function fitClassic(id,eq,cur,tiles){

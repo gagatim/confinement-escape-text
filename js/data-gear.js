@@ -62,6 +62,7 @@ const GEAR={
   woolcap:{name:"舊毛帽",icon:"🧢",slot:"helmet",q:"N",off:1,st:{hp:2}},
   hardhat:{name:"工地安全帽",icon:"👷",slot:"helmet",q:"R",off:1,st:{hp:4,def:1}},
   gasmask:{name:"防毒面具",icon:"😷",slot:"helmet",q:"SR",off:1,st:{hp:7,def:2}},
+  crackmask:{name:"破損防毒面具",icon:"😷",slot:"helmet",q:"SR",off:1,st:{hp:6,def:2}}, // 防毒面具的弱化版，只從商店的帽子箱抽取
   riothelm:{name:"防暴頭盔",icon:"⛑️",slot:"helmet",q:"SSR",off:1,st:{hp:12,def:3}},
   wardencap:{name:"典獄長之帽",icon:"🎩",slot:"helmet",q:"UR",off:1,st:{hp:16,def:3,atk:2}}
 };
@@ -140,7 +141,7 @@ function boxImg(k,cls=""){
   const b=BOXES[k];
   return `<img class="gimg ${cls}" src="images/boxes/${k}.webp" alt="${b.name}" draggable="false" onerror="this.outerHTML='${b.icon}'">`;
 }
-const GEAR_IMG=new Set(["knotcap","stringhat","holyboots","gateboots","stick","rags","band","slippers","beachslip","sadslip","oldslip","emperorslip","energyslip","pipe","axe","dagger","rifle","doll","baton","jacket","coin","dogtag","chainsaw","katana","crossbow","grimoire","riot","vest","bracer","railgun","scythe","aegis","exo","watch","gavel","abyssmail","scales","endchain","reaperscythe","fatecompass","doomrifle","voidterm","nightrobe","overlordmantle","abysscrown"]);
+const GEAR_IMG=new Set(["woolcap","hardhat","crackmask","knotcap","stringhat","holyboots","gateboots","stick","rags","band","slippers","beachslip","sadslip","oldslip","emperorslip","energyslip","pipe","axe","dagger","rifle","doll","baton","jacket","coin","dogtag","chainsaw","katana","crossbow","grimoire","riot","vest","bracer","railgun","scythe","aegis","exo","watch","gavel","abyssmail","scales","endchain","reaperscythe","fatecompass","doomrifle","voidterm","nightrobe","overlordmantle","abysscrown"]);
 function gearImg(base,cls=""){
   const G=GEAR[base];if(!GEAR_IMG.has(base))return G.icon;
   return `<img class="gimg ${cls}" src="images/equipment/${base}.webp" alt="${G.name}" draggable="false" loading="lazy" onerror="this.outerHTML='${G.icon}'">`;

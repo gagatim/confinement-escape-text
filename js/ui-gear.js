@@ -84,8 +84,8 @@ try{GEAR_SQ=localStorage.getItem("jbts_gsq")==="1";}catch(e){}
 function toggleGearSq(){GEAR_SQ=!GEAR_SQ;try{localStorage.setItem("jbts_gsq",GEAR_SQ?"1":"0");}catch(e){}SFX.click();render();}
 const showGearQ=()=>!GEAR_SIMPLE||GEAR_SQ;
 // 簡化清單下，名稱旁保留好詞條的記號：💎 稀有詞條、🌟 滿值詞條
-function fxMark(g){
-  if(!GEAR_SIMPLE)return "";
+function fxMark(g,on=GEAR_SIMPLE){
+  if(!on)return "";
   const q=GEAR[g.base].q,sl=GEAR[g.base].slot,fx=g.fx||[];
   const rare=fx.some(f=>!f.oc&&f.v>affixSpan(f.k,q,sl)[1]),max=fx.some(f=>{const t=affixTop(f.k,q,sl);return !f.oc&&t&&f.v===t;});
   return `${rare?` <span title="有稀有詞條">💎</span>`:""}${max?` <span title="有滿值詞條">🌟</span>`:""}`;
@@ -607,29 +607,34 @@ function xferTargets(g){return SAVE.gear.filter(x=>xferOk(g,x));}
 // 目標身上有 ⚡ 超頻額外詞條就不能當目標
 function xferBlocked(t){return (t.fx||[]).some(f=>f.oc);}
 // 一件裝備目前的屬性、詞條、品質（強化轉移的來源與目標清單用）
+// 強化轉移的「簡化清單」自己記一份，不跟倉庫的開關連動，預設關閉
+let XFER_SIMPLE=false;
+try{XFER_SIMPLE=localStorage.getItem("jbts_xsimple")==="1";}catch(e){}
+function toggleXferSimple(uid){XFER_SIMPLE=!XFER_SIMPLE;try{localStorage.setItem("jbts_xsimple",XFER_SIMPLE?"1":"0");}catch(e){}SFX.click();openXfer(uid);}
+const showXferQ=()=>!XFER_SIMPLE||GEAR_SQ;
 function xferInfo(g){
   // 「簡化清單」開著時只列合計素質（gearStats 本來就含詞條），詞條改用名稱旁的 💎🌟 記號表示
-  return `<div class="small">${statStr(gearStats(g))}</div>${GEAR_SIMPLE?"":g.fx&&g.fx.length?`<div class="small gfx">${fxStr(g)}</div>`:`<div class="small dim">沒有隨機詞條</div>`}<div class="small dim">${showGearQ()?`品質 ${g.roll||100}%・`:""}⚡ 強度 ${gearPower(g)}</div>`;
+  return `<div class="small">${statStr(gearStats(g))}</div>${XFER_SIMPLE?"":g.fx&&g.fx.length?`<div class="small gfx">${fxStr(g)}</div>`:`<div class="small dim">沒有隨機詞條</div>`}<div class="small dim">${showXferQ()?`品質 ${g.roll||100}%・`:""}⚡ 強度 ${gearPower(g)}</div>`;
 }
 // 比較頁的一欄：轉移前 → 轉移後的每項數值；詞條與品質不會變
 function xferSide(label,g,lv){
   const after={...g,lv},a=gearStats(g),b=gearStats(after),w=gearOwner(g.uid),q=GEAR[g.base].q;
   return `<div class="fcmp"><div class="small dim">${label}${w?`・👤${CARDS[w].name}`:""}</div>
-    <div>${qTag(q)}<b class="r${q}">${GEAR[g.base].name}</b>${fxMark(g)}</div>
+    <div>${qTag(q)}<b class="r${q}">${GEAR[g.base].name}</b>${fxMark(g,XFER_SIMPLE)}</div>
     <div><b style="color:var(--gold)">+${g.lv} → +${lv}</b></div>
     ${Object.keys(ST_LBL).filter(k=>a[k]||b[k]).map(k=>{const x=a[k]||0,y=b[k]||0,p=ST_PCT[k]?"%":"";
       return `<div class="small">${stIcon(k)}<span class="st-${k}">${ST_LBL[k]}</span> ${x}${p}${x===y?"":` → <b class="${y>x?"dpos":"dneg"}">${y}${p}</b>`}</div>`;}).join("")}
-    ${GEAR_SIMPLE?"":`<div class="small gfx" style="margin-top:4px">${g.fx&&g.fx.length?fxStr(g):`<span class="dim">沒有隨機詞條</span>`}</div>`}
-    ${showGearQ()?`<div class="small dim">品質 ${g.roll||100}%</div>`:""}
+    ${XFER_SIMPLE?"":`<div class="small gfx" style="margin-top:4px">${g.fx&&g.fx.length?fxStr(g):`<span class="dim">沒有隨機詞條</span>`}</div>`}
+    ${showXferQ()?`<div class="small dim">品質 ${g.roll||100}%</div>`:""}
     <div class="small gpow">⚡ 強度 ${gearPower(g)} → ${gearPower(after)}</div></div>`;
 }
 function openXfer(uid){
   const g=gearById(uid);if(!g||!canXfer(g))return closeModal();
   const q=GEAR[g.base].q,cost=XFER_COST[q],list=xferTargets(g).sort((a,b)=>b.lv-a.lv);
   const row=t=>{const w=gearOwner(t.uid),bad=xferBlocked(t);
-    return `<button class="mini" style="display:block;width:100%;text-align:left;margin:3px 0" ${bad?"disabled":""} onclick="confirmXfer(${uid},${t.uid})">${gearName(t)}${t.lv?"":" +0"}${fxMark(t)}　<span class="dim small">${SLOTS[GEAR[t.base].slot]}${w?`・👤${CARDS[w].name}`:""}${bad?"・身上有 ⚡ 超頻額外詞條，不能當目標":""}</span>${xferInfo(t)}</button>`;};
+    return `<button class="mini" style="display:block;width:100%;text-align:left;margin:3px 0" ${bad?"disabled":""} onclick="confirmXfer(${uid},${t.uid})">${gearName(t)}${t.lv?"":" +0"}${fxMark(t,XFER_SIMPLE)}　<span class="dim small">${SLOTS[GEAR[t.base].slot]}${w?`・👤${CARDS[w].name}`:""}${bad?"・身上有 ⚡ 超頻額外詞條，不能當目標":""}</span>${xferInfo(t)}</button>`;};
   openModal(`<h3 class="xwide">🔁 強化轉移</h3>
-    <div class="row" style="align-items:center;margin-bottom:4px"><span style="margin-right:auto">來源：${qTag(q)}<b>${gearName(g)}</b>${fxMark(g)}　費用 🪙${cost}</span><button class="mini ${GEAR_SIMPLE?"pri":""}" onclick="toggleGearSimple();openXfer(${uid})">${GEAR_SIMPLE?"✓ ":""}簡化清單</button></div>
+    <div class="row" style="align-items:center;margin-bottom:4px"><span style="margin-right:auto">來源：${qTag(q)}<b>${gearName(g)}</b>${fxMark(g,XFER_SIMPLE)}　費用 🪙${cost}</span><button class="mini ${XFER_SIMPLE?"pri":""}" onclick="toggleXferSimple(${uid})">${XFER_SIMPLE?"✓ ":""}簡化清單</button></div>
     <div class="fcmp">${xferInfo(g)}</div>
     <p class="dim small">選一件同品質（SSR、UR、EX 可以互轉）、同類型（同一個欄位，例如武器轉武器）、等級比來源低的裝備當目標。來源會變 +0，目標直接變成 +${g.lv}（目標原本的強化等級會被蓋掉）。只轉強化等級，所有詞條（包含 ⚡ 超頻額外詞條）與品質浮動都不變；身上有 ⚡ 超頻額外詞條的裝備不能當目標。</p>
     ${list.length?`<div class="xlist">${list.map(row).join("")}</div>`:`<p class="dim">沒有可以轉移的目標（需要另一件同品質（SSR／UR／EX 互通）、同類型、等級比 +${g.lv} 低的裝備）。</p>`}

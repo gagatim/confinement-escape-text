@@ -92,7 +92,7 @@ h3{margin:14px 0 8px;font-size:16px;color:#c9ced5}
 .mbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:520px;width:100%;max-height:85vh;max-height:85dvh;overflow:auto;padding:18px}
 .mbox:has(.xwide){max-width:860px} /* 強化轉移的視窗加寬（手機仍是滿版） */
 .xlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:0 8px;align-content:start;max-height:46vh;overflow:auto}
-.xlist>button{min-width:0}
+.xlist>.frow{min-width:0;margin:4px 0}
 @media(max-width:560px){.xlist{grid-template-columns:minmax(0,1fr)}}
 button,.door,.ccard,.ucard,.gcard,.chap,.bosscard,.item,.pull{touch-action:manipulation}
 .detail{display:flex;gap:14px}

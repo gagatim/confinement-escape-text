@@ -484,6 +484,8 @@ async function takeTurn(B,u){
     blog(B,`🗡 ${u.name}：「抱歉了，直升機只有三個位子。」——盟友倒戈！`,"bad");SFX.lose();render();await sleep(600);
     if(checkEnd(B))return;
   }
+  // 蓄力中的招式（海龍獸「蓄力主砲」）：這次行動用來發射
+  if(u.flags.charge){const c=u.flags.charge;delete u.flags.charge;B.aim=null;c();render();endTurn(u);return;}
   // 控制：發動的那一回合不能操作；沒有其他隊友可打時不發動。「主人」不會普通攻擊，也不會被操縱著打人
   if(u.st.ctrl){
     const c=u.st.ctrl,ms=mates(B,u).filter(x=>x!==u),go=u.id!=="master"&&ms.length&&rnd()<c.p;

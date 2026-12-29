@@ -117,6 +117,9 @@ Object.assign(MONSTERS,{
   seadragon:{name:"海龍獸",emoji:"🐋",emoji2:"🌊",r:"SSR",sureHit:1,leechRed:0.7,drp:.2,regenp:.02,hp:17000,atk:990,def:290,spd:180,boss2:{hp:.7,atk:.35,spd:2},gx:{dodge:10},
     quote:"底下很安靜。留下來吧。",
     skills:[
+      {name:"蓄力主砲",cd:6,t:"none",kind:"dmg",desc:"鎖定生命最低的敵人開始蓄力，下一次行動發射：造成3.5倍攻擊傷害、無視防禦（爆氣後4.5倍）。暈眩只能延後發射；目標倒下或有人嘲諷時會改打別人。",
+        use(B,u){const f=validTargets(B,u,"enemy").slice().sort((a,b)=>a.hp-b.hp)[0];if(!f)return;blog(B,`🐋 鼻頭的主砲開始發光，牠瞄準了 ${nm(f)}。`,"bad");fx(B,u,"蓄力中","sk");
+          u.flags.charge=()=>{const v=validTargets(B,u,"enemy"),t=v.includes(f)&&f.alive?f:pick(v);if(!t)return;blog(B,`💥 主砲發射！光束吞沒了 ${nm(t)}。`,"bad");castFx(B,u);hit(B,u,t,u.flags.p2?4.5:3.5,{pierce:true,noSpread:true});};}},
       {name:"潮湧",cd:3,t:"enemy",kind:"dmg",desc:"造成2.2倍攻擊傷害，並使目標速度降低25%（2回合）。",
         use(B,u,t){blog(B,`🐋 巨浪拍下，${nm(t)} 被捲進了水底。`,"bad");hit(B,u,t,2.2);if(t.alive)buff(B,t,"spd",-Math.max(1,Math.round(stat(t,"spd")*.25)),2);}},
       {name:"深海壓力",cd:5,t:"none",kind:"dmg",desc:"對全體敵人各造成0.9倍攻擊傷害，並使其溺水（每回合約為自己攻擊的10%，3回合；爆氣後15%）。",

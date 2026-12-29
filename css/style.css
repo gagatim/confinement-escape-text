@@ -899,3 +899,19 @@ html body[class*="bbg-"]{background:transparent} /* body 原本的漸層會蓋�
 .side .ucard .ust:empty{display:none}
 /* 手機：技能說明鈕移到行動區左上的名字旁，避免被右上的自動／速度鈕蓋住 */
 @media (max-width:560px){.bdock .apanel .skmore{float:none;margin-left:6px}}
+/* 電腦戰鬥畫面：角色卡依視窗高度放大（正方形頭像，最小是原始的 112px），下方行動區壓成一條 */
+@media (min-width:561px){
+  .side .ucard{width:clamp(112px,min(calc((100vh - 370px)/2),17vw),190px)}
+  .side .ucard.bossu{width:clamp(128px,min(calc((100vh - 370px)/2),18vw),190px)}
+  .side .uav{aspect-ratio:1}
+  .bdock .apanel{height:92px}
+  .bdock .kbhint{display:none}
+  .bdock .apanel .skd:not(.open){display:none}
+  .bdock .apanel .skmore{display:inline-block;float:none;margin-left:8px;min-height:0;padding:0 8px;line-height:20px;font-weight:400}
+  .bdock .apanel .btns button,.bdock .apanel>button{flex:0 1 170px;min-height:32px;font-size:13px}
+  .bdock .apanel .btns button.atk{font-size:14px}
+}
+/* 電腦戰鬥畫面：敵我兩區高度固定，不因人數、狀態或魔王卡片而變動 */
+@media (min-width:561px){
+  .side.A,.side.B{min-height:clamp(180px,calc((100vh - 370px)/2 + 64px),256px);align-items:center;align-content:center}
+}

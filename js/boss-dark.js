@@ -44,6 +44,12 @@ const darkRate=id=>DARK_DROP_RATE[id]??.04;
 function darkDropText(k){const b=Object.keys(DARK_DROP).find(x=>DARK_DROP[x].includes(k));return b?`🤡 小丑系列・打倒${MONSTERS[b].name}掉落（首次必掉）`:"尚未開放取得";}
 const darkArt=(id,px,p2)=>MONSTERS[id].img?`<img src="images/bosses/${id}_${p2?2:1}.webp" alt="" style="width:${px}px;height:${px}px;border-radius:14px;object-fit:cover">`:`<span class="emo" style="font-size:${Math.round(px*.7)}px">${p2&&MONSTERS[id].emoji2||MONSTERS[id].emoji}</span>`;
 const aliveOf=(B,u)=>foes(B,u).filter(x=>x.alive);
+// 蓄力砲（海龍獸、偽海龍獸）：鎖定生命最低的敵人，下一次行動發射（目標倒下或有人嘲諷時改打別人）
+function chargeShot(B,u,msg,fireMsg,mult,pierce){
+  const f=validTargets(B,u,"enemy").slice().sort((a,b)=>a.hp-b.hp)[0];if(!f)return;
+  blog(B,`${msg}，牠瞄準了 ${nm(f)}。`,"bad");fx(B,u,"蓄力中","sk");
+  u.flags.charge=()=>{const v=validTargets(B,u,"enemy"),t=v.includes(f)&&f.alive?f:pick(v);if(!t)return;blog(B,`${fireMsg}吞沒了 ${nm(t)}。`,"bad");castFx(B,u);hit(B,u,t,mult,{pierce,noSpread:true});};
+}
 Object.assign(MONSTERS,{
   watchdog:{name:"看門狗",img:true,emoji:"🐕",emoji2:"🐺",r:"SSR",sureHit:.5,leechRed:0.3,drp:.1,gx:{ccres:30},hp:1120,atk:91,def:21,spd:28,boss2:{hp:.7,atk:.35,spd:2},
     quote:"票，只能進。不能出。",
@@ -98,7 +104,11 @@ Object.assign(MONSTERS,{
     quote:"合格。我自己蓋的章。",
     skills:[
       {name:"鬆脫拆甲",cd:3,t:"enemy",kind:"dmg",desc:"造成2.0倍攻擊傷害，目標防禦降低15%（2回合）。",
-        use(B,u,t){blog(B,`🦖 生鏽的爪子刮過 ${nm(t)} 的防具。`,"bad");hit(B,u,t,2.0);if(t.alive)buff(B,t,"def",-Math.max(1,Math.round(stat(t,"def")*.15)),2);}}],
+        use(B,u,t){blog(B,`🦖 生鏽的爪子刮過 ${nm(t)} 的防具。`,"bad");hit(B,u,t,2.0);if(t.alive)buff(B,t,"def",-Math.max(1,Math.round(stat(t,"def")*.15)),2);}},
+      {name:"山寨雙砲",cd:6,t:"none",kind:"dmg",desc:"兩根排氣管改成的大砲接連開火，對全體敵人轟擊兩次，每次0.5倍攻擊傷害（爆氣後0.6倍）。",
+        use(B,u){blog(B,"🦖 兩根排氣管「噗、噗」地噴出火光。","bad");for(let n=0;n<2;n++)aliveOf(B,u).forEach(t=>hit(B,u,t,u.flags.p2?.6:.5,{noSpread:true}));}},
+      {name:"漏氣噴射",cd:5,t:"none",kind:"dmg",desc:"對全體敵人各造成0.6倍攻擊傷害（爆氣後0.7倍），之後自己攻擊永久+3%。",
+        use(B,u){blog(B,"🦖 爐心嘶嘶漏氣，還是噴出了一團火。","bad");aliveOf(B,u).forEach(t=>hit(B,u,t,u.flags.p2?.7:.6,{noSpread:true}));u.perm.atk=(u.perm.atk||0)+Math.max(1,Math.round(u.atk*.03));}}],
     passive:{name:"仿冒品",desc:"「絕對命中」：每次攻擊有90%機率發動（無法被閃避）。｜受到的傷害降低18%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 65%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
   mechdragon:{name:"機械龍獸",emoji:"🐉",emoji2:"🔥",r:"SSR",sureHit:1,leechRed:0.7,drp:.2,hp:20000,atk:1080,def:320,spd:240,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:20},
     quote:"不合格的零件，全部拆掉。",
@@ -114,14 +124,17 @@ Object.assign(MONSTERS,{
     quote:"水很深。……大概到膝蓋。",
     skills:[
       {name:"漏水潮湧",cd:3,t:"enemy",kind:"dmg",desc:"造成2.0倍攻擊傷害，並使目標溺水（每回合約為自己攻擊的8%，2回合）。",
-        use(B,u,t){blog(B,`🐡 一大桶髒水潑向 ${nm(t)}。`,"bad");hit(B,u,t,2.0);if(t.alive)poison(B,t,Math.max(1,Math.round(stat(u,"atk")*.08)),2);}}],
+        use(B,u,t){blog(B,`🐡 一大桶髒水潑向 ${nm(t)}。`,"bad");hit(B,u,t,2.0);if(t.alive)poison(B,t,Math.max(1,Math.round(stat(u,"atk")*.08)),2);}},
+      {name:"漏水主砲",cd:6,t:"none",kind:"dmg",desc:"鎖定生命最低的敵人開始蓄力，下一次行動發射：造成2.5倍攻擊傷害（爆氣後3.0倍）。暈眩只能延後發射；目標倒下或有人嘲諷時會改打別人。",
+        use(B,u){chargeShot(B,u,"🐡 道具水管對準前方，咕嚕咕嚕地蓄水","💦 水管噴發！水柱",u.flags.p2?3.0:2.5,false);}},
+      {name:"水槽翻倒",cd:5,t:"none",kind:"dmg",desc:"對全體敵人各造成0.5倍攻擊傷害，並使其溺水（每回合約為自己攻擊的6%，2回合；爆氣後9%）。",
+        use(B,u){blog(B,"🐡 整座道具水槽翻了過來。","bad");const d=Math.max(1,Math.round(stat(u,"atk")*(u.flags.p2?.09:.06)));aliveOf(B,u).forEach(t=>{hit(B,u,t,.5,{noSpread:true});if(t.alive)poison(B,t,d,2);});}}],
     passive:{name:"仿冒品",desc:"「絕對命中」：每次攻擊有85%機率發動（無法被閃避）。｜受到的傷害降低18%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 60%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
   seadragon:{name:"海龍獸",emoji:"🐋",emoji2:"🌊",r:"SSR",sureHit:1,leechRed:0.7,drp:.2,regenp:.02,hp:17000,atk:990,def:290,spd:180,boss2:{hp:.7,atk:.35,spd:2},gx:{dodge:10},
     quote:"底下很安靜。留下來吧。",
     skills:[
       {name:"蓄力主砲",cd:6,t:"none",kind:"dmg",desc:"鎖定生命最低的敵人開始蓄力，下一次行動發射：造成3.5倍攻擊傷害、無視防禦（爆氣後4.5倍）。暈眩只能延後發射；目標倒下或有人嘲諷時會改打別人。",
-        use(B,u){const f=validTargets(B,u,"enemy").slice().sort((a,b)=>a.hp-b.hp)[0];if(!f)return;blog(B,`🐋 鼻頭的主砲開始發光，牠瞄準了 ${nm(f)}。`,"bad");fx(B,u,"蓄力中","sk");
-          u.flags.charge=()=>{const v=validTargets(B,u,"enemy"),t=v.includes(f)&&f.alive?f:pick(v);if(!t)return;blog(B,`💥 主砲發射！光束吞沒了 ${nm(t)}。`,"bad");castFx(B,u);hit(B,u,t,u.flags.p2?4.5:3.5,{pierce:true,noSpread:true});};}},
+        use(B,u){chargeShot(B,u,"🐋 鼻頭的主砲開始發光","💥 主砲發射！光束",u.flags.p2?4.5:3.5,true);}},
       {name:"潮湧",cd:3,t:"enemy",kind:"dmg",desc:"造成2.2倍攻擊傷害，並使目標速度降低25%（2回合）。",
         use(B,u,t){blog(B,`🐋 巨浪拍下，${nm(t)} 被捲進了水底。`,"bad");hit(B,u,t,2.2);if(t.alive)buff(B,t,"spd",-Math.max(1,Math.round(stat(t,"spd")*.25)),2);}},
       {name:"深海壓力",cd:5,t:"none",kind:"dmg",desc:"對全體敵人各造成0.9倍攻擊傷害，並使其溺水（每回合約為自己攻擊的10%，3回合；爆氣後15%）。",

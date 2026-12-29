@@ -275,12 +275,13 @@ function vfxAdd(L,cls,x,y,col,k,base,css){
 }
 function atkFx(B,a,t,crit){
   if(VIEW!=="battle"||a===t||document.body.classList.contains("nobfx"))return;
+  const fxMode=a.fxMode; // 招式結束就會清掉，要在排進下一幀之前先記下來
   requestAnimationFrame(()=>{
     const ea=document.getElementById("u"+a.uid),et=document.getElementById("u"+t.uid),L=$("#fx");
     if(!ea||!et||!L)return;
     const k=B.fast?.45:1,ra=ea.getBoundingClientRect(),rt=et.getBoundingClientRect();
     const ax=ra.left+ra.width/2,ay=ra.top+ra.height/2,tx=rt.left+rt.width/2,ty=rt.top+rt.height*.45;
-    const cls=clsOf(a)||"",col=crit?"#ffd23f":(VFX_COL[cls]||"#ff6b6b"),big=crit?1.5:1;
+    const cls=clsOf(a)||"",col=crit?"#ffd23f":(VFX_COL[cls]||"#ff6b6b"),big=crit?1.5:1,mode=fxMode;
     // 出手前衝
     ea.style.setProperty("--dx",(tx-ax)*.3+"px");ea.style.setProperty("--dy",(ty-ay)*.3+"px");ea.style.setProperty("--lt",.34*k+"s");
     ea.classList.remove("lunge");void ea.offsetWidth;ea.classList.add("lunge");setTimeout(()=>ea.classList.remove("lunge"),360*k);
@@ -296,6 +297,11 @@ function atkFx(B,a,t,crit){
         vfxAdd(L,"flame",ax,ay,"#ff6a2a",k,.45,{"--ang":Math.atan2(ty-ay,tx-ax)+"rad","--len":Math.hypot(tx-ax,ty-ay)+"px","--th":(p2?52:36)+"px"});
         setTimeout(()=>vfxAdd(L,"fireburst",tx,ty,"#ff6a2a",k,.4,{"--s":(p2?2.3:1.6)*big}),190*k);
       }
+      else if(a.id==="watchdog"){ // 看門狗
+        if(mode==="bite")biteFx(L,tx,ty,k,big);
+        else if(mode==="howl")vfxAdd(L,"ring",tx,ty,"#ff7a2a",k,.4,{"--s":2.2*big});
+        else clawFx(L,tx,ty,k,big);
+      }
       else if(cls==="assassin"){vfxAdd(L,"slash",tx,ty,col,k,.3,{"--rot":"-35deg","--s":big});setTimeout(()=>vfxAdd(L,"slash",tx,ty,col,k,.3,{"--rot":"35deg","--s":big}),70*k);}
       else if(cls==="tank"){vfxAdd(L,"ring",tx,ty,col,k,.38,{"--s":2.6*big});vfxAdd(L,"slash",tx,ty,col,k,.3,{"--rot":"-90deg","--s":.7*big});}
       else if(cls==="ranger"||cls==="mage"){vfxAdd(L,"ring",tx,ty,col,k,.34,{"--s":(cls==="mage"?3:1.8)*big});}
@@ -305,6 +311,31 @@ function atkFx(B,a,t,crit){
         vfxAdd(L,"ring",tx,ty,"#fff",k,.4,{"--s":3.4});
       }
     },wait*1000);
+  });
+}
+/* ---- 看門狗專屬特效（純視覺）：普攻＝三道爪痕、撲咬＝獠牙咬合、嗅出弱者＝鎖定圈、狂吠＝聲波。
+   招式在出手期間設定 u.fxMode，atkFx 依它決定畫哪一種 ---- */
+function clawFx(L,x,y,k,big){
+  [-22,0,22].forEach((d,i)=>setTimeout(()=>vfxAdd(L,"slash claw",x+d,y+Math.abs(d)*.2,"#ff4a2a",k,.34,{"--rot":"62deg","--s":1.1*big}),i*45*k));
+}
+function biteFx(L,x,y,k,big){
+  vfxAdd(L,"jaw up",x,y,"#ff3b30",k,.46,{"--s":big});vfxAdd(L,"jaw down",x,y,"#ff3b30",k,.46,{"--s":big});
+  setTimeout(()=>{vfxAdd(L,"ring",x,y,"#ff3b30",k,.36,{"--s":2.4*big});[-16,4,20].forEach(d=>vfxAdd(L,"drop",x+d,y+8,"#c4101a",k,.55));},230*k);
+}
+function lockFx(B,t){ // 嗅出弱者：鎖定目標
+  if(VIEW!=="battle"||document.body.classList.contains("nobfx"))return;
+  requestAnimationFrame(()=>{
+    const e=document.getElementById("u"+t.uid),L=$("#fx");if(!e||!L)return;
+    const r=e.getBoundingClientRect();vfxAdd(L,"lock",r.left+r.width/2,r.top+r.height*.45,"#ff3b30",B.fast?.45:1,.75);
+  });
+}
+function howlFx(B,u){ // 狂吠：從看門狗身上擴出的聲波，畫面震動
+  if(VIEW!=="battle"||document.body.classList.contains("nobfx"))return;
+  requestAnimationFrame(()=>{
+    const e=document.getElementById("u"+u.uid),L=$("#fx");if(!e||!L)return;
+    const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.45,k=B.fast?.45:1;
+    [0,1,2].forEach(i=>setTimeout(()=>vfxAdd(L,"ring howl",x,y,i%2?"#ffd23f":"#ff7a2a",k,.7,{"--s":16}),i*130*k));
+    screenShake(true);
   });
 }
 // 技能出招：施放者發光，畫面四周變暗

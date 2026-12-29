@@ -69,13 +69,13 @@ Object.assign(MONSTERS,{
       {name:"撲咬",cd:3,t:"enemy",kind:"dmg",desc:"造成1.8倍攻擊傷害，目標流血2回合（每回合約為自己攻擊的10%，效果同中毒）。爆氣後同時咬3名敵人。",
         use(B,u,t){blog(B,u.flags.p2?"🐺 三顆頭同時撲了上來！":`🐕 看門狗撲向 ${nm(t)}。`,"bad");
           const d=Math.max(1,Math.round(stat(u,"atk")*.1)),others=u.flags.p2?aliveOf(B,u).filter(x=>x!==t).sort(()=>rnd()-.5).slice(0,2):[];
-          [t,...others].forEach(x=>{if(!x.alive)return;hit(B,u,x,1.8,{noSpread:!!u.flags.p2});if(x.alive)poison(B,x,d,2);});}},
+          u.fxMode="bite";[t,...others].forEach(x=>{if(!x.alive)return;hit(B,u,x,1.8,{noSpread:!!u.flags.p2});if(x.alive)poison(B,x,d,2);});u.fxMode=null;}},
       {name:"嗅出弱者",cd:4,t:"none",kind:"dmg",desc:"盯上生命最低的敵人：防禦降低20%（2回合），再連咬兩口，各0.8倍攻擊傷害。",
         use(B,u){const f=validTargets(B,u,"enemy").slice().sort((a,b)=>a.hp-b.hp)[0];if(!f)return;blog(B,`🐕 牠聞到了 ${nm(f)} 身上的血味。`,"bad");
-          buff(B,f,"def",-Math.max(1,Math.round(stat(f,"def")*.2)),2);for(let n=0;n<2;n++)if(f.alive)hit(B,u,f,.8);}},
+          buff(B,f,"def",-Math.max(1,Math.round(stat(f,"def")*.2)),2);lockFx(B,f);for(let n=0;n<2;n++)if(f.alive)hit(B,u,f,.8);}},
       {name:"狂吠",cd:5,t:"none",kind:"dmg",desc:"對全體敵人各造成0.7倍攻擊傷害，並使其攻擊降低15%（2回合）；存活的看門小犬攻擊提高15%（2回合）。",
-        use(B,u){blog(B,"🐕 汪！汪！整條後台走廊都在震動。","bad");
-          aliveOf(B,u).forEach(t=>{hit(B,u,t,.7,{noSpread:true});if(t.alive)buff(B,t,"atk",-Math.max(1,Math.round(stat(t,"atk")*.15)),2);});
+        use(B,u){blog(B,"🐕 汪！汪！整條後台走廊都在震動。","bad");howlFx(B,u);u.fxMode="howl";
+          aliveOf(B,u).forEach(t=>{hit(B,u,t,.7,{noSpread:true});if(t.alive)buff(B,t,"atk",-Math.max(1,Math.round(stat(t,"atk")*.15)),2);});u.fxMode=null;
           mates(B,u).filter(x=>x.id.startsWith("watchdog_m")&&x.alive).forEach(x=>buff(B,x,"atk",Math.max(1,Math.round(stat(x,"atk")*.15)),2));}}],
     passive:{name:"不讓過",desc:"「狂犬」：每次攻擊有50%機率發動絕對命中（無法被閃避）。｜受到的傷害降低10%；有30%機率抵抗暈眩；每倒下一名敵人或自己的看門小犬，攻擊永久+5%。｜項圈斷開（爆氣）：撲咬改為同時咬3人。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%，且普通攻擊連打兩下。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 30%。"}},
   fakepuppet:{name:"偽木偶獸",img:true,emoji:"🎎",emoji2:"🪆",r:"SSR",sureHit:.75,leechRed:0.3,drp:.15,regenp:.03,hp:1740,atk:57,def:5,spd:40,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:10},

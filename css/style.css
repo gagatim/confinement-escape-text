@@ -202,6 +202,18 @@ b.sA{color:var(--sideA)} b.sB{color:var(--sideB)}
 .vfx.flame{width:var(--len,120px);height:var(--th,36px);transform-origin:0 50%;border-radius:0 60% 60% 0/0 50% 50% 0;background:linear-gradient(90deg,rgba(255,244,170,.95),#ffb020 22%,#ff5a1f 58%,rgba(190,25,0,0));filter:blur(1.5px);box-shadow:0 0 14px #ff6a2a;animation:vflame .45s ease-out forwards}
 @keyframes vfire{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(var(--s,1.6))}}
 .vfx.fireburst{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle,#fff4b0 0,#ffb020 28%,#ff4a1a 55%,rgba(255,60,0,0) 72%);box-shadow:0 0 18px #ff5a1f;animation:vfire .4s ease-out forwards}
+/* 看門狗：爪痕、獠牙咬合、流血、鎖定圈、聲波 */
+.vfx.slash.claw{width:110px;height:7px;background:linear-gradient(90deg,transparent,#ff8a5a 30%,#e0141c 70%,transparent);animation-duration:.34s}
+@keyframes vjawup{0%{opacity:0;transform:translate(-50%,calc(-100% - 38px)) scale(var(--s,1))}20%{opacity:1}55%,75%{opacity:1;transform:translate(-50%,-90%) scale(var(--s,1))}100%{opacity:0;transform:translate(-50%,-90%) scale(var(--s,1))}}
+@keyframes vjawdown{0%{opacity:0;transform:translate(-50%,38px) scale(var(--s,1))}20%{opacity:1}55%,75%{opacity:1;transform:translate(-50%,-10%) scale(var(--s,1))}100%{opacity:0;transform:translate(-50%,-10%) scale(var(--s,1))}}
+.vfx.jaw{width:118px;height:54px;background:center/100% 100% no-repeat;filter:drop-shadow(0 0 7px var(--col)) drop-shadow(0 2px 2px #000)}
+.vfx.jaw.up{background-image:url(../images/fx/fang_up.svg);animation:vjawup .46s ease-in forwards}
+.vfx.jaw.down{background-image:url(../images/fx/fang_down.svg);animation:vjawdown .46s ease-in forwards}
+@keyframes vdrop{0%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,34px) scale(.6)}}
+.vfx.drop{width:7px;height:11px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:var(--col);animation:vdrop .55s ease-in forwards}
+@keyframes vlock{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4) rotate(0)}35%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(90deg)}75%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(90deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(.85) rotate(90deg)}}
+.vfx.lock{width:84px;height:84px;border:3px solid var(--col);border-radius:50%;box-shadow:0 0 14px var(--col);background:linear-gradient(var(--col),var(--col)) center top/3px 22px no-repeat,linear-gradient(var(--col),var(--col)) center bottom/3px 22px no-repeat,linear-gradient(var(--col),var(--col)) left center/22px 3px no-repeat,linear-gradient(var(--col),var(--col)) right center/22px 3px no-repeat;animation:vlock .75s ease-out forwards}
+.vfx.ring.howl{border-width:2px;animation:vring .7s ease-out forwards}
 @keyframes vflash{0%{opacity:.25}100%{opacity:0}}
 .vflash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;animation:vflash .2s ease-out forwards}
 @keyframes vdim{0%{opacity:0}25%{opacity:1}100%{opacity:0}}

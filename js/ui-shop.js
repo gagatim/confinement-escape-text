@@ -24,19 +24,19 @@ const GEAR_HELP=`<div class="sk small"><b>📖 裝備說明</b><ul style="paddin
 const CHARMS={stone:{name:"突破石",icon:"💎",price:15,desc:"角色 5★ 突破用的材料（成功率 30% 起遞減，失敗會消失）"},protect:{name:"保護符",icon:"🧿",price:20,desc:"強化失敗時不掉級（失敗才消耗）"},luck:{name:"幸運符",icon:"🍀",price:12,desc:"強化成功率 +10%（每次強化消耗）"}};
 const SUPPLY={pill:6,adrenaline:8,wine:4,rope:9,gasmask:7,rocket:12,knife:8,pistol:12};
 const STASH_MAX=6,FOOD_PRICE=5,FOOD_MAX=5;
-let SHOP_TAB="gear";
+let SHOP_TAB="gear",SHOP_DIRECT=false,SHOP_HELP=false; // 直接購買、裝備說明預設收合，重畫時記住開合
 function viewShop(){
   const st=SAVE.stash,tabs={gear:"⚔ 裝備",charm:"🔨 強化道具",...(FRUIT_OPEN?{fruit:"🍎 能力果實"}:{}),supply:"🎒 遠征物資"};
   let body="";
   if(SHOP_TAB==="gear"){
     body=`<h3>裝備箱</h3><div class="shopsec">${Object.entries(BOXES).map(([k,b])=>`<div class="sitem"><div class="gi">${boxImg(k,"box")}</div><b>${b.name}</b><div class="small dim">${b.desc}</div>
-        <div class="row"><button class="gold" style="flex:1" onclick="buyBox('${k}')" ${SAVE.gold<b.price?"disabled":""}>×1<br>🪙${b.price}</button><button class="gold" style="flex:1" onclick="buyBox10('${k}')" ${SAVE.gold<b.price*10?"disabled":""}>×10<br>🪙${b.price*10}</button></div></div>`).join("")}</div>
-      <h3>直接購買</h3><div class="shopsec">${Object.keys(GEAR).filter(k=>GEAR_PRICE[GEAR[k].q]&&!GEAR[k].off).map(k=>{const G=GEAR[k];
+        <div class="row boxbuy"><button class="gold" onclick="buyBox('${k}')" ${SAVE.gold<b.price?"disabled":""}>×1<br>🪙${b.price}</button><button class="gold" onclick="buyBox10('${k}')" ${SAVE.gold<b.price*10?"disabled":""}>×10<br>🪙${b.price*10}</button></div></div>`).join("")}</div>
+      <details class="fold shopfold"${SHOP_DIRECT?" open":""} ontoggle="SHOP_DIRECT=this.open"><summary>🛒 直接購買 <span class="dim small">指定款式的 N／R／SR 裝備</span></summary><div class="shopsec">${Object.keys(GEAR).filter(k=>GEAR_PRICE[GEAR[k].q]&&!GEAR[k].off).map(k=>{const G=GEAR[k];
         return `<div class="sitem" style="border-color:${G.q==="SR"?"var(--purple)":G.q==="R"?"#2c5a86":"#4a525c"}"><div class="gi">${gearImg(k)}</div><b class="r${G.q}">${qTag(G.q)}${G.name}</b>
         <div class="small">${statStr(G.st)} <span class="dim">（±浮動）</span></div><div class="small dim">${GQ_NAME[G.q]}・${SLOTS[G.slot]}・${gearCls(k)} ${reqTag(null,k)}</div>
-        <button onclick="buyGear('${k}')" ${SAVE.gold<GEAR_PRICE[G.q]?"disabled":""}>🪙${GEAR_PRICE[G.q]}</button></div>`;}).join("")}</div>
+        <button onclick="buyGear('${k}')" ${SAVE.gold<GEAR_PRICE[G.q]?"disabled":""}>🪙${GEAR_PRICE[G.q]}</button></div>`;}).join("")}</div></details>
       <p class="dim small">SSR（史詩）只能從裝備箱、主線魔王或深淵守門者取得；UR（傳說）只能從黃金裝備箱、第 5 章以後的章節魔王或深淵 D20 以下的守門者取得。</p>
-      ${GEAR_HELP}`;
+      <details class="fold shopfold"${SHOP_HELP?" open":""} ontoggle="SHOP_HELP=this.open"><summary>📖 裝備說明</summary>${GEAR_HELP}</details>`;
   }else if(SHOP_TAB==="charm"){
     body=`<div class="shopsec">${Object.entries(CHARMS).map(([k,c])=>`<div class="sitem"><div class="gi">${c.icon}</div><b>${c.name}</b><div class="small dim">${c.desc}</div>
       <div class="small">持有 ×${SAVE.charms[k]}</div>
@@ -83,7 +83,7 @@ function buyBox10(k){
   got.sort((x,y)=>GQ.indexOf(y.q)-GQ.indexOf(x.q)||gearPower(y.g)-gearPower(x.g));
   openModal(`<h3>${boxImg(k,"sm")} ${b.name} ×10</h3>
     <div>${got.map(x=>bagRow(x.g,{simple:false,sq:true,bare:true})).join("")}</div>
-    <div class="row" style="margin-top:10px"><button class="gold" onclick="buyBox10('${k}')" ${SAVE.gold<b.price*10?"disabled":""}>再開 10 個（🪙${b.price*10}）</button>
+    <div class="row mfoot"><button class="gold" onclick="buyBox10('${k}')" ${SAVE.gold<b.price*10?"disabled":""}>再開 10 個（🪙${b.price*10}）</button>
     <button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
 }
 /* ===== 能力果實：吃下去永久 +1，每名角色每種最多吃 3 顆 ===== */

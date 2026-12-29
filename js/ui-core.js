@@ -157,6 +157,7 @@ function openEgg(i){
   openModal(`<h3>${e.t}</h3><video src="${e.src}" controls autoplay playsinline ${SAVE.muted?"muted":""} style="width:100%;border-radius:12px;display:block;background:#000"></video>
     <div class="row" style="margin-top:10px"><button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
 }
+let HOME_STATS=false;
 function viewHome(){
   const own=Object.keys(SAVE.owned).length,st=SAVE.stats;
   return `<div class="hero"><h1>禁閉逃殺</h1><div class="sub">文 字 獄 ・ 抽 卡 ・ 結 盟 ・ 背 叛</div></div>
@@ -180,7 +181,7 @@ function viewHome(){
     <div class="mode" onclick="go('arena')"><div class="ic">⚔️</div><b>競技場</b><p>對戰 AI 小隊爬塔，第 ${SAVE.arenaTier} 層。贏了拿金條</p></div>
     <div class="mode" onclick="go('duel')"><div class="ic">🆚</div><b>雙人對決</b><p>同機輪流操作，或建立房間和朋友網路連線互毆</p></div>
   </div>
-  <h3>戰績</h3>
+  <details class="fold"${HOME_STATS?" open":""} ontoggle="HOME_STATS=this.open"><summary>📊 戰績與存檔</summary>
   <div class="panel row small">
     <span>遠征 ${st.runs} 次</span><span>成功逃出 ${st.escapes} 次</span><span>主線 ${progText()}</span>
     <span>深淵最深 ${SAVE.prog.abyssBest?"D"+SAVE.prog.abyssBest:"—"}</span>
@@ -192,7 +193,7 @@ function viewHome(){
     <button class="mini" onclick="importSave()">📥 匯入存檔</button>
     ${readBackups().length?'<button class="mini gold" onclick="openRestore()">♻ 還原備份</button>':""}
     <button class="mini" onclick="resetSave()">重置存檔</button>
-  </div>`;
+  </div></details>`;
 }
 function resetSave(){
   openModal(`<h3>確定重置？</h3><p class="dim">所有卡片與金條都會消失。</p><div class="row"><button class="pri" onclick="SAVE=newSave();RUN=null;save();closeModal();go('home')">重置</button><button onclick="closeModal()">取消</button></div>`);

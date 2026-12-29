@@ -864,3 +864,24 @@ body.bbg-puppetbeast{--scene:url(../images/bg/puppetbeast.webp)}
 @media (min-aspect-ratio:1/1){body.bbg-overlord::before{background-position:center,center 30%}} /* 黃金王座廳：王座頂和城市尖塔入鏡 */
 @media (min-aspect-ratio:1/1){body.bbg-endwalker::before{background-position:center,center 36%}} /* 藍焰大廳：火盆和破拱門入鏡 */
 html body[class*="bbg-"]{background:transparent} /* body 原本的漸層會蓋住場景 */
+/* 裝備箱的 ×1／×10：兩顆等寬等高，價格不換行 */
+.boxbuy{align-items:stretch;gap:6px;margin-top:auto}
+.boxbuy button{flex:1;min-width:0;padding-left:2px;padding-right:2px;white-space:nowrap}
+/* 長清單視窗的底部按鈕列固定住（.mbox 內距 18px） */
+.mfoot{position:sticky;bottom:-18px;margin:10px -18px -18px;padding:10px 18px 14px;background:var(--panel);border-top:1px solid var(--line);z-index:2}
+/* 裝備倉庫：部位一行、可左右滑；工具鈕和清單開關同一行 */
+.filters.onerow{flex-wrap:nowrap;overflow-x:auto;gap:4px;margin-bottom:6px}
+.filters.onerow button{flex:none;white-space:nowrap;padding-left:9px;padding-right:9px}
+.bagbar{gap:6px;margin:4px 0 8px}
+.bagbar .bagopts{margin-left:auto;display:flex;gap:6px}
+.bagbar .bagopts .on{border-color:var(--red);color:#fff}
+.swaprow{gap:6px;margin-bottom:6px}
+.shopfold{margin-top:12px}
+/* 手機：主頁模式卡兩欄，說明最多兩行 */
+@media (max-width:560px){
+  .modes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .mode{padding:10px}
+  .mode .ic{font-size:24px}
+  .mode b{font-size:15px}
+  .mode p{font-size:12px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+}

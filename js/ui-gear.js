@@ -84,7 +84,7 @@ function sortBar(fit,then=""){
 }
 // 倉庫的「簡化清單」開關放在清單上方，直接看得到（強化轉移另外有自己的一個）
 function simpleBar(){
-  return `<div class="filters" style="justify-content:flex-end"><button class="${GEAR_SIMPLE?"on":""}" onclick="toggleGearSimple()">${GEAR_SIMPLE?"✓ ":""}簡化清單</button>${GEAR_SIMPLE?`<button class="${GEAR_SQ?"on":""}" onclick="toggleGearSq()">${GEAR_SQ?"✓ ":""}顯示品質</button>`:""}</div>`;
+  return `<span class="bagopts"><button class="mini ${GEAR_SIMPLE?"on":""}" onclick="toggleGearSimple()">${GEAR_SIMPLE?"✓ ":""}簡化清單</button>${GEAR_SIMPLE?`<button class="mini ${GEAR_SQ?"on":""}" onclick="toggleGearSq()">${GEAR_SQ?"✓ ":""}顯示品質</button>`:""}</span>`;
 }
 // 簡化清單：只列合計素質（gearStats 本來就含詞條），不重複列詞條、品質、部位、職業；點開詳情看得到完整資料。記在這台裝置上
 let GEAR_SIMPLE=false;
@@ -485,11 +485,10 @@ function viewBag(){
   強化：+1～+4 失敗沒有損失；+5～+10 失敗會掉 1 級（裝備不會碎）。🧿保護符可以防止掉級。</details>
   <div class="row small"><span>💎 突破石 ×${SAVE.charms.stone}</span><span>🧿 保護符 ×${SAVE.charms.protect}</span><span>🍀 幸運符 ×${SAVE.charms.luck}</span><button class="mini gold" style="margin-left:auto" onclick="go('shop')">🛒 去商店</button></div>
   ${cardInvHtml()}
-  <div class="filters"><button class="${GEAR_TAB?"":"on"}" onclick="GEAR_TAB='';BAG_SHOW=BAG_PAGE;render()">全部（${SAVE.gear.length}）</button>${Object.keys(SLOTS).map(k=>`<button class="${GEAR_TAB===k?"on":""}" onclick="GEAR_TAB='${k}';BAG_SHOW=BAG_PAGE;render()">${SLOTS[k]}</button>`).join("")}</div>
-  <details class="fold"${BAG_TOOLS?" open":""} ontoggle="BAG_TOOLS=this.open"><summary>🧰 排序・兌換・一鍵售出 <span class="dim small">目前排序：${GEAR_SORTS[GEAR_SORT]}${GEAR_ASC?" ↑":" ↓"}</span></summary>
-    ${sortBar()}
-    <div class="row"><button class="mini gold" onclick="openGearSwap()">🔄 裝備兌換</button>${["N","R","SR","SSR"].map(q=>`<button class="mini" onclick="sellAllGear('${q}')">💰 一鍵售出 ${q} 裝</button>`).join("")}</div></details>
-  ${simpleBar()}
+  <div class="filters onerow"><button class="${GEAR_TAB?"":"on"}" onclick="GEAR_TAB='';BAG_SHOW=BAG_PAGE;render()">全部（${SAVE.gear.length}）</button>${Object.keys(SLOTS).map(k=>`<button class="${GEAR_TAB===k?"on":""}" onclick="GEAR_TAB='${k}';BAG_SHOW=BAG_PAGE;render()">${SLOTS[k]}</button>`).join("")}</div>
+  <div class="row bagbar"><button class="mini ${BAG_TOOLS?"pri":""}" onclick="BAG_TOOLS=!BAG_TOOLS;render()">🧰 排序・兌換・售出 ${BAG_TOOLS?"▾":"▸"}</button>${simpleBar()}</div>
+  ${BAG_TOOLS?`${sortBar()}
+    <div class="row" style="margin-bottom:8px"><button class="mini gold" onclick="openGearSwap()">🔄 裝備兌換</button>${["N","R","SR","SSR"].map(q=>`<button class="mini" onclick="sellAllGear('${q}')">💰 一鍵售出 ${q} 裝</button>`).join("")}</div>`:""}
   <div>${list.slice(0,BAG_SHOW).map(g=>bagRow(g)).join("")||`<span class="dim">還沒有裝備。去「商店」買一件，或在遠征、競技場打倒敵人掉落。</span>`}</div>
   ${list.length>BAG_SHOW?`<button class="more" onclick="BAG_SHOW+=BAG_PAGE;render()">顯示更多（還有 ${list.length-BAG_SHOW} 件）</button>`:""}`;
 }
@@ -545,12 +544,13 @@ function openGearSwap(q){
   GSW.pick=GSW.pick.filter(u=>gearById(u));
   const list=SAVE.gear.filter(g=>GEAR[g.base].q===t).sort(gearSort);
   openModal(`<h3>🔄 裝備兌換</h3>
-    <div class="row" style="margin-bottom:8px">${Object.keys(GSWAP_COST).map(k=>`<button class="mini ${k===t?"pri":""}" onclick="openGearSwap('${k}')">${k} ×${GSWAP_COST[k]}</button>`).join("")}${bootFuseOpen()?`<button class="mini gold" onclick="openBootFuse()">👢 聖煌之靴 ×${BOOT_FUSE_NEED}</button>`:""}<button class="mini gold" onclick="openExFuse()">✨ EX 合成 ×${EX_FUSE_NEED}</button></div>
+    <div class="row swaprow"><span class="small dim">隨機兌換</span>${Object.keys(GSWAP_COST).map(k=>`<button class="mini ${k===t?"pri":""}" onclick="openGearSwap('${k}')">${k} ×${GSWAP_COST[k]}</button>`).join("")}</div>
+    <div class="row swaprow"><span class="small dim">同款合成</span>${bootFuseOpen()?`<button class="mini gold" onclick="openBootFuse()">👢 聖煌之靴 ×${BOOT_FUSE_NEED}</button>`:""}<button class="mini gold" onclick="openExFuse()">✨ EX 合成 ×${EX_FUSE_NEED}</button></div>
     <p class="dim small">投入 ${need} 件 ${t} 裝備，換 1 件隨機 ${t} 裝備（完全隨機、不能指定，也可能換到同款）。投入的裝備會消失，強化等級不保留，新裝備從 +0 開始。穿在角色身上的要先卸下。</p>
     ${t==="UR"?`<p class="small" style="color:var(--gold)">※ ${need} 件全部<b>同一款</b>時，換到的是<b>同一款</b>（詞條和品質重新抽）；款式混著放才是隨機。</p>`:""}
     <div class="ggrid">${list.map(g=>{const w=gearOwner(g.uid),on=GSW.pick.includes(g.uid);
       return `<div class="${on?"fitgear sel":""}">${gearCard(g,g.lock?`toast('上鎖中，先解除上鎖才能換')`:w?`toast('穿在角色身上，先卸下才能換')`:`gswapPick(${g.uid})`)}</div>`;}).join("")||`<span class="dim">沒有 ${t} 裝備</span>`}</div>
-    <div class="row" style="margin-top:10px"><b style="margin-right:auto;color:${GSW.pick.length===need?"var(--gold)":"inherit"}">已選 ${GSW.pick.length}/${need}</b>
+    <div class="row mfoot"><b style="margin-right:auto;color:${GSW.pick.length===need?"var(--gold)":"inherit"}">已選 ${GSW.pick.length}/${need}</b>
       <button onclick="GSW.pick=[];openGearSwap()">清除</button>
       <button class="pri" onclick="doGearSwap()" ${GSW.pick.length===need?"":"disabled"}>${gswapSame(GSW.pick.map(gearById))?"兌換（同款）":"兌換"}</button><button onclick="closeModal()">關閉</button></div>`);
 }
@@ -593,7 +593,7 @@ function openFuse(){
     <p class="dim small">投入 ${need} ${unit}${FUSE_EX?"<b>同一款</b> EX，換 1 件新的同款 EX":"聖煌之靴，換 1 雙新的聖煌之靴"}：基礎數值不變，品質浮動與詞條會重新抽（機率跟掉落的完全一樣，不會比較好也不會比較差）。投入的${FUSE_EX?"裝備":"鞋子"}會消失，強化等級不保留。穿在角色身上的要先卸下。</p>
     <div class="ggrid">${list.map(g=>{const w=gearOwner(g.uid),on=BFU.includes(g.uid);
       return `<div class="${on?"fitgear sel":""}">${gearCard(g,g.lock?`toast('上鎖中，先解除上鎖才能合成')`:w?`toast('穿在角色身上，先卸下才能合成')`:`fusePick(${g.uid})`)}</div>`;}).join("")||`<span class="dim">沒有${name}</span>`}</div>
-    <div class="row" style="margin-top:10px"><b style="margin-right:auto;color:${BFU.length===need?"var(--gold)":"inherit"}">已選 ${BFU.length}/${need}</b>
+    <div class="row mfoot"><b style="margin-right:auto;color:${BFU.length===need?"var(--gold)":"inherit"}">已選 ${BFU.length}/${need}</b>
       <button onclick="BFU=[];openFuse()">清除</button>
       <button class="pri" onclick="doFuse()" ${BFU.length===need?"":"disabled"}>合成</button><button onclick="closeModal()">關閉</button></div>`);
 }

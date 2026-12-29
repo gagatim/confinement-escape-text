@@ -110,7 +110,7 @@ function bagRow(g,o={}){
   return `<div class="frow brow ${G.q}${o.off?" cant":""}" ${o.off?"":`onclick="${o.click||`openGear(${g.uid})`}"`}>
     <div class="gi">${gearImg(g.base)}</div>
     <div class="fm"><div>${gearLine(g)}${fxMark(g,simple)}${lockMark(g)}${g.lv>=ENH_OC?` <span class="small" style="color:#ff8fab">⚡超頻</span>`:""}</div><div class="small">${statStr(gearStats(g))}</div>${!simple&&g.fx&&g.fx.length?`<div class="small gfx">${fxStr(g)}</div>`:""}
-      ${simple?"":`<div class="small dim">${SLOTS[G.slot]}・${gearCls(g.base)} ${reqTag(null,g.base)}</div>`}${o.note?`<div class="small dim">${o.note}</div>`:""}</div>
+      ${simple||o.bare?"":`<div class="small dim">${SLOTS[G.slot]}・${gearCls(g.base)} ${reqTag(null,g.base)}</div>`}${o.note?`<div class="small dim">${o.note}</div>`:""}</div>
     <div class="fr small"><div class="gpow">⚡${gearPower(g)}</div>${sq?`<div class="dim">品質 ${g.roll||100}%</div>`:""}${w?`<div style="color:var(--green)">👤${CARDS[w].name}</div>`:""}</div></div>`;
 }
 
@@ -464,8 +464,7 @@ function viewGear(){return GEAR_MODE==="xfer"?viewXfer():GEAR_MODE==="fit"?viewF
 // 強化轉移分頁：列出所有可以轉出的裝備（規則見下面的 openXfer），點一件再挑目標
 function viewXfer(){
   const list=SAVE.gear.filter(canXfer).sort(gearSort);
-  const row=g=>{const q=GEAR[g.base].q,n=xferTargets(g).filter(t=>!xferBlocked(t)).length;
-    return bagRow(g,{simple:XFER_SIMPLE,click:`openXfer(${g.uid})`,note:`${n?`可轉給 ${n} 件`:"目前沒有可轉的目標"}・費用 🪙${XFER_COST[q]}`});};
+  const row=g=>bagRow(g,{simple:XFER_SIMPLE,bare:true,click:`openXfer(${g.uid})`});
   return `<h2>裝備</h2>${modeToggle()}
   <p class="small dim">把一件裝備的強化等級轉給另一件：同品質（SSR、UR、EX 可以互轉）、同部位、等級比它低。只有 SR／SSR／UR／EX 可以轉出；詞條不會跟著走。</p>
   ${list.length?`${sortBar()}<div class="filters" style="justify-content:flex-end">${xferSimpleBtn()}</div>${list.map(row).join("")}`:`<p class="dim">目前沒有可以轉出的裝備（需要已強化的 SR／SSR／UR／EX）。</p>`}`;
@@ -639,7 +638,7 @@ function openXfer(uid){
   const g=gearById(uid);if(!g||!canXfer(g))return closeModal();
   const q=GEAR[g.base].q,cost=XFER_COST[q],list=xferTargets(g).sort(gearSort);
   const row=t=>{const bad=xferBlocked(t);
-    return bagRow(t,{simple:XFER_SIMPLE,off:bad,click:`confirmXfer(${uid},${t.uid})`,note:bad?"有 ⚡ 超頻額外詞條，不能當目標":""});};
+    return bagRow(t,{simple:XFER_SIMPLE,bare:true,off:bad,click:`confirmXfer(${uid},${t.uid})`,note:bad?"有 ⚡ 超頻額外詞條，不能當目標":""});};
   openModal(`<h3 class="xwide">🔁 強化轉移</h3>
     <div class="row" style="align-items:center;margin-bottom:4px"><span style="margin-right:auto">來源：${qTag(q)}<b>${gearName(g)}</b>${fxMark(g,XFER_SIMPLE)}　費用 🪙${cost}</span>${xferSimpleBtn(uid)}</div>
     <div class="fcmp">${xferInfo(g)}</div>

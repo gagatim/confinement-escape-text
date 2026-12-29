@@ -50,6 +50,18 @@ function chargeShot(B,u,msg,fireMsg,mult,pierce){
   blog(B,`${msg}，牠瞄準了 ${nm(f)}。`,"bad");fx(B,u,"蓄力中","sk");
   u.flags.charge=()=>{const v=validTargets(B,u,"enemy"),t=v.includes(f)&&f.alive?f:pick(v);if(!t)return;blog(B,`${fireMsg}吞沒了 ${nm(t)}。`,"bad");castFx(B,u);hit(B,u,t,mult,{pierce,noSpread:true});};
 }
+// 結尾標籤（小丑皇、偽小丑皇）：先打一下再掛標籤（結算與撕掉在 battle.js）
+function writeEnding(B,u,mult,msg){
+  const f=validTargets(B,u,"enemy").filter(x=>!x.st.ending);if(!f.length)return;
+  const t=pick(f);blog(B,msg,"bad");hit(B,u,t,1.0);
+  if(t.alive){t.st.ending={t:2,m:mult,by:u.uid};blog(B,`🎬 ${nm(t)} 身上被掛上了結尾標籤。把血補滿才撕得掉！`,"bad");fx(B,t,"結尾","sk");}
+}
+// 收成吊飾（小丑皇、偽小丑皇）：至少留一名敵人在場（離場與救回在 battle.js）
+function makeCharm(B,u,turns,msg){
+  const free=aliveOf(B,u).filter(x=>!x.st.charm),f=free.filter(x=>x.id!=="master");if(free.length<2||!f.length)return;
+  const t=pick(f);blog(B,msg,"bad");
+  t.st.charm={t:turns,by:u.uid,hp:u.hp-Math.round(u.maxHp*.1)};blog(B,`🧸 ${nm(t)} 被收成了吊飾！`,"bad");fx(B,t,"吊飾","sk");
+}
 Object.assign(MONSTERS,{
   watchdog:{name:"看門狗",img:true,emoji:"🐕",emoji2:"🐺",r:"SSR",sureHit:.5,leechRed:0.3,drp:.1,gx:{ccres:30},hp:1120,atk:91,def:21,spd:28,boss2:{hp:.7,atk:.35,spd:2},
     quote:"票，只能進。不能出。",
@@ -140,17 +152,46 @@ Object.assign(MONSTERS,{
       {name:"深海壓力",cd:5,t:"none",kind:"dmg",desc:"對全體敵人各造成0.9倍攻擊傷害，並使其溺水（每回合約為自己攻擊的10%，3回合；爆氣後15%）。",
         use(B,u){blog(B,"🐋 水壓從四面八方擠壓過來，連呼吸都變得沉重。","bad");const d=Math.max(2,Math.round(stat(u,"atk")*(u.flags.p2?.15:.10)));aliveOf(B,u).forEach(t=>{hit(B,u,t,.9,{noSpread:true});if(t.alive)poison(B,t,d,3);});}}],
     passive:{name:"深海之軀",desc:"「絕對命中」：攻擊無法被閃避。｜受到的傷害降低20%；每回合開始恢復2%最大生命。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 70%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
-  fakeclown:{name:"偽小丑皇",emoji:"🤹",emoji2:"🎪",r:"SSR",sureHit:0.95,leechRed:0.75,drp:0.22,hp:23000,atk:1230,def:365,spd:275,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:15},
+  fakeclown:{name:"偽小丑皇",emoji:"🤹",emoji2:"🎪",r:"SSR",absEvade:.075,sureHit:0.95,leechRed:0.75,drp:0.22,hp:23000,atk:1230,def:365,spd:275,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:15},
     quote:"掌聲呢？我明明有放錄音。",
     skills:[
       {name:"山寨落幕",cd:3,t:"none",kind:"dmg",desc:"挑生命最低的敵人，造成2.0倍攻擊傷害、無視防禦。",
-        use(B,u){const f=aliveOf(B,u).sort((a,b)=>a.hp-b.hp)[0];if(!f)return;blog(B,`🤹 「${nm(f)}，你的結尾……我抄一下。」`,"bad");hit(B,u,f,2.0,{pierce:true});}}],
-    passive:{name:"仿冒品",desc:"「絕對命中」：每次攻擊有95%機率發動（無法被閃避）。｜受到的傷害降低22%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 75%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
-  clownking:{name:"小丑皇",emoji:"🤡",emoji2:"🃏",r:"SSR",sureHit:1,leechRed:0.8,drp:.25,hp:26000,atk:1404,def:416,spd:312,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:20,steal:10},
+        use(B,u){const f=aliveOf(B,u).sort((a,b)=>a.hp-b.hp)[0];if(!f)return;blog(B,`🤹 「${nm(f)}，你的結尾……我抄一下。」`,"bad");hit(B,u,f,2.0,{pierce:true});}},
+      {name:"抄來的結尾",cd:6,t:"none",kind:"dmg",desc:"對一名敵人造成1.0倍攻擊傷害並掛上結尾標籤：目標再行動2次後，受到2.5倍攻擊傷害、無視防禦。期間把目標的生命補滿就能撕掉標籤。",
+        when:(B,u)=>aliveOf(B,u).some(x=>!x.st.ending),
+        use(B,u){writeEnding(B,u,2.5,"🤹 「這張標籤我撿到的，名字改一改還能用。」");}},
+      {name:"先鞠個躬",cd:5,t:"enemy",kind:"dmg",desc:"造成1.0倍攻擊傷害，目標防禦降低15%（2回合）。",
+        use(B,u,t){blog(B,`🤹 他自己先深深一鞠躬，再一把按下 ${nm(t)} 的頭。`,"bad");hit(B,u,t,1.0);if(t.alive)buff(B,t,"def",-Math.max(1,Math.round(stat(t,"def")*.15)),2);}},
+      {name:"夾娃娃機",cd:7,t:"none",kind:"dmg",desc:"用一塊布蓋住一名敵人，收成小吊飾：1次行動內離場（無法行動，也不會被攻擊）。在那之前把施術者打掉最大生命的10%，就能提早救回。",
+        when:(B,u)=>aliveOf(B,u).filter(x=>!x.st.charm&&x.id!=="master").length>1,
+        use(B,u){makeCharm(B,u,1,"🤹 他拿出一塊桌巾，「咻」地蓋了下去。");}},
+      {name:"道具雙劍",cd:4,t:"none",kind:"dmg",desc:"隨機射出2把劍，每把0.7倍攻擊傷害（爆氣後0.8倍），可能重複打中同一人。",
+        use(B,u){blog(B,"🤹 兩把塑膠劍歪歪扭扭地飛了出去。","bad");for(let i=0;i<2;i++){const f=aliveOf(B,u);if(!f.length)return;hit(B,u,pick(f),u.flags.p2?0.8:0.7,{noSpread:true});}}},
+      {name:"罐頭掌聲",cd:4,t:"none",kind:"dmg",desc:"對全體敵人各造成0.6倍攻擊傷害（爆氣後0.7倍）。",
+        use(B,u){blog(B,"🤹 他按下錄音機，「啪啪啪」的掌聲震得人發疼。","bad");aliveOf(B,u).forEach(t=>hit(B,u,t,u.flags.p2?.7:.6,{noSpread:true}));}},
+      {name:"山寨謝幕",cd:5,t:"none",kind:"dmg",desc:"對全體敵人各造成0.4倍攻擊傷害。爆氣後，再模仿三位天王的招式：操縱1名敵人攻擊隊友（1.0倍）、使全體溺水（每回合約攻擊的6%，2回合）、並使生命最低的敵人防禦降低15%（2回合）。",
+        use(B,u){blog(B,"🤹 「接下來……呃，壓軸好戲！」","bad");aliveOf(B,u).forEach(t=>hit(B,u,t,.4,{noSpread:true}));
+          if(!u.flags.p2)return;
+          blog(B,"🤹 他翻了翻小抄：「這招我有偷學。」","bad");
+          const a=aliveOf(B,u).filter(x=>x.id!=="master").sort(()=>rnd()-.5)[0];if(a){const o=aliveOf(B,u).filter(x=>x!==a);if(o.length)hit(B,a,pick(o),1.0,{noSpread:true});}
+          const d=Math.max(1,Math.round(stat(u,"atk")*.06));aliveOf(B,u).forEach(t=>poison(B,t,d,2));
+          const f=aliveOf(B,u).sort((a,b)=>a.hp-b.hp)[0];if(f)buff(B,f,"def",-Math.max(1,Math.round(stat(f,"def")*.15)),2);}}],
+    passive:{name:"仿冒品",desc:"「絕對命中」：每次攻擊有95%機率發動（無法被閃避）。｜「絕對閃避」：受到攻擊時有7.5%機率完全閃掉（任何攻擊都適用）。｜受到的傷害降低22%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 75%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
+  clownking:{name:"小丑皇",emoji:"🤡",emoji2:"🃏",r:"SSR",absEvade:.15,sureHit:1,leechRed:0.8,drp:.25,hp:26000,atk:1404,def:416,spd:312,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:20,steal:10},
     quote:"落幕最精彩。……而你們，是我的壓軸。",
     skills:[
       {name:"落幕",cd:3,t:"none",kind:"dmg",desc:"挑生命最低的敵人，造成2.4倍攻擊傷害、無視防禦（爆氣後3.0倍）。",
         use(B,u){const f=aliveOf(B,u).sort((a,b)=>a.hp-b.hp)[0];if(!f)return;blog(B,`🤡 「${nm(f)}，你的結尾，我來寫。」`,"bad");hit(B,u,f,u.flags.p2?3.0:2.4,{pierce:true});}},
+      {name:"寫下結尾",cd:6,t:"none",kind:"dmg",desc:"對一名敵人造成1.0倍攻擊傷害並掛上結尾標籤：目標再行動2次後，受到4.0倍攻擊傷害、無視防禦。期間把目標的生命補滿就能撕掉標籤。",
+        when:(B,u)=>aliveOf(B,u).some(x=>!x.st.ending),
+        use(B,u){writeEnding(B,u,4.0,"🤡 「意外落幕、悲壯離場，還是英勇犧牲？我幫你選。」");}},
+      {name:"鞠個躬吧",cd:5,t:"enemy",kind:"dmg",desc:"造成1.5倍攻擊傷害，使目標暈眩（1次行動）、防禦降低25%（2回合）。",
+        use(B,u,t){blog(B,`🤡 「離場要有個漂亮的結尾。來，${nm(t)}，鞠個躬吧。」`,"bad");hit(B,u,t,1.5);if(t.alive){stun(B,t,1);buff(B,t,"def",-Math.max(1,Math.round(stat(t,"def")*.25)),2);}}},
+      {name:"收成吊飾",cd:7,t:"none",kind:"dmg",desc:"用一塊布蓋住一名敵人，收成小吊飾：2次行動內離場（無法行動，也不會被攻擊）。在那之前把施術者打掉最大生命的10%，就能提早救回。",
+        when:(B,u)=>aliveOf(B,u).filter(x=>!x.st.charm&&x.id!=="master").length>1,
+        use(B,u){makeCharm(B,u,2,"🤡 一塊布輕輕落下——「這個，我收藏了。」");}},
+      {name:"王牌四劍",cd:4,t:"none",kind:"dmg",desc:"隨機射出4把劍，每把0.9倍攻擊傷害（爆氣後1.1倍），可能重複打中同一人。",
+        use(B,u){blog(B,"🤡 他抽出背後的四把劍，隨手一拋。","bad");for(let i=0;i<4;i++){const f=aliveOf(B,u);if(!f.length)return;hit(B,u,pick(f),u.flags.p2?1.1:0.9,{noSpread:true});}}},
       {name:"鼓掌",cd:4,t:"none",kind:"dmg",desc:"對全體敵人各造成1.0倍攻擊傷害（爆氣後1.2倍）。",
         use(B,u){blog(B,"🤡 啪、啪、啪。每一聲掌聲，都是一次重擊。","bad");aliveOf(B,u).forEach(t=>hit(B,u,t,u.flags.p2?1.2:1.0,{noSpread:true}));}},
       {name:"謝幕演出",cd:5,t:"none",kind:"dmg",desc:"對全體敵人各造成0.6倍攻擊傷害。爆氣後，再借三位天王的招式：操縱2名敵人攻擊隊友（1.3倍）、使全體溺水（每回合約攻擊的10%，3回合）、並使生命最低的敵人防禦降低25%（2回合）。",
@@ -161,7 +202,7 @@ Object.assign(MONSTERS,{
           ps.forEach(a=>{const o=aliveOf(B,u).filter(x=>x!==a);if(o.length&&a.alive)hit(B,a,pick(o),1.3,{noSpread:true});});
           const d=Math.max(2,Math.round(stat(u,"atk")*.10));aliveOf(B,u).forEach(t=>poison(B,t,d,3));
           const f=aliveOf(B,u).sort((a,b)=>a.hp-b.hp)[0];if(f)buff(B,f,"def",-Math.max(1,Math.round(stat(f,"def")*.25)),2);}}],
-    passive:{name:"最後一幕",desc:"「絕對命中」：攻擊無法被閃避。｜受到的傷害降低25%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 80%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}}
+    passive:{name:"最後一幕",desc:"「絕對命中」：攻擊無法被閃避。｜「絕對閃避」：受到攻擊時有15%機率完全閃掉（任何攻擊都適用）。｜受到的傷害降低25%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 80%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}}
 });
 // 看門狗帶 5 隻小犬（素質另外指定）；偽木偶獸和木偶獸帶 4 名、其他偽王和四天王各帶 2 名隨從（生命、攻擊、防禦、速度都是本尊的 1/3）
 const DARK_MINION={

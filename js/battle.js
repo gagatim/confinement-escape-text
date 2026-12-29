@@ -21,7 +21,7 @@ function mkUnit(o){
 }
 const nm=u=>`<b class="s${u.side}">${u.name}</b>`;
 const mates=(B,u)=>B.units.filter(x=>x.side===u.side&&x.alive);
-const foes=(B,u)=>B.units.filter(x=>x.side!==u.side&&x.alive);
+const foes=(B,u)=>{const a=B.units.filter(x=>x.side!==u.side&&x.alive),f=a.filter(x=>!x.st.charm);return f.length?f:a;}; // 被收成吊飾（charm）的打不到；全部都是吊飾時除外
 const deadMates=(B,u)=>B.units.filter(x=>x.side===u.side&&!x.alive&&!(x.flags&&x.flags.noRevive)); // 不可被復活的（天幻葉解放技後）不算在可復活的名單裡
 function stat(u,k){
   let v=u[k]+(u.perm[k]||0);
@@ -69,6 +69,7 @@ function heal(B,u,n){
   }
   const h=Math.min(n,u.maxHp-u.hp);
   if(h>0){u.hp+=h;sxOf(B.active&&B.active.side===u.side?B.active:u).heal+=h;fx(B,u,"+"+h,"heal");SFX.heal();}
+  if(u.st.ending&&u.hp>=u.maxHp){delete u.st.ending;blog(B,`✂ ${nm(u)} 把寫著結尾的標籤撕掉了！`,"big");} // 小丑皇「寫下結尾」
   return h;
 }
 // 控制（木偶獸「牽絲」）：之後的 turns 次行動，每次有 p 的機率被操縱、用普通攻擊打隊友（見 takeTurn）；控抗和暈眩一樣可以抵抗
@@ -116,6 +117,8 @@ function hit(B,a,t,mult,o={}){
   }
   const evadeChance=Math.min(DODGE_CAP/100,(t.id==="lucky"?.15:(DEF(t.id).evade||0))+(t.id==="tianye"?.15:0)+((t.gx&&t.gx.dodge)||0)/100+(clsOf(t)==="assassin"?.05:0)); // 刺客職業特色：閃避率 +5%；閃避率總和上限 DODGE_CAP
   const evadeEff=Math.max(0,evadeChance-((a.gx&&a.gx.acc)||0)/100); // 攻擊者的「命中」：先套上限、再從目標的閃避率扣掉（最低 0）；目前還沒有任何來源（尚未開放取得）
+  if(DEF(t.id).absEvade&&rnd()<DEF(t.id).absEvade){ // absEvade＝「絕對閃避」的機率：任何攻擊都可能閃掉（含無視防禦、固定傷害、絕對命中）
+    blog(B,`${nm(t)} 發動絕對閃避，${nm(a)} 的攻擊落空了！`);fx(B,t,"MISS","miss");SFX.miss();return 0;}
   if(!o.fixed&&!o.pierce&&((t.st.evade||0)>0||rnd()<evadeEff)&&!(DEF(a.id).sureHit&&rnd()<DEF(a.id).sureHit)){ // sureHit＝發動「絕對命中」（無法被閃避）的機率 0～1；目前只有暗黑系列魔王有
     if(t.st.evade>0)t.st.evade--;
     blog(B,`${nm(a)} 的攻擊被 ${nm(t)} 閃過了。`);fx(B,t,"MISS","miss");SFX.miss();
@@ -453,6 +456,10 @@ async function battleLoopInner(B){
 async function takeTurn(B,u){
   B.active=u;u.flags.extraUsed=0;u.flags.extraPending=0;
   delete u.st.guard;
+  // 小丑皇「收成吊飾」：離場中不行動、不受中毒；時間到，或出手的魔王被打掉夠多生命就回來
+  if(u.st.charm){const c=u.st.charm,by=B.units.find(x=>x.uid===c.by);
+    if(by&&by.alive&&by.hp>c.hp&&c.t>0){c.t--;blog(B,`${nm(u)} 還是一只小吊飾，無法行動。`);render();return;}
+    delete u.st.charm;blog(B,`✨ ${nm(u)} 從吊飾變回來了！`,"big");}
   if(B.wall[u.side]===u.uid)delete B.wall[u.side];
   u.cds.forEach((c,i)=>{if(c>0)u.cds[i]--;});
   // 回合開始：中毒、回血類被動
@@ -477,6 +484,10 @@ async function takeTurn(B,u){
   if(u.id==="medic"){const h=mates(B,u).filter(m=>m.hp<m.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(h)heal(B,h,2);}
   if(u.id==="witch"&&rnd()<.3){const f=foes(B,u);if(f.length){const t=pick(f);poison(B,t,2,2);blog(B,`🧪 女巫的大釜冒泡，${nm(t)} 中毒了。`);}}
   render();
+  // 小丑皇「寫下結尾」：掛著標籤行動 2 次之後，下一次輪到時結算；生命全滿就撕掉
+  if(u.st.ending){const e=u.st.ending,by=B.units.find(x=>x.uid===e.by);
+    if(!by||!by.alive||u.hp>=u.maxHp)delete u.st.ending;
+    else if(e.t--<=0){delete u.st.ending;B.aim=null;blog(B,`🎬 ${nm(u)} 的結尾到了。`,"bad");hit(B,by,u,e.m,{pierce:true,noSpread:true});render();if(checkEnd(B)||!u.alive)return;}}
   if(u.st.stun>0){u.st.stun--;blog(B,`${nm(u)} 暈眩中，無法行動。`);endTurn(u);return;}
   // 盟友背叛：信任太低時有機率在戰鬥中倒戈
   if(u.ally&&u.side==="A"&&u.ref&&u.ref.trust<40&&rnd()<(40-u.ref.trust)/60+.1){
@@ -603,6 +614,8 @@ function unitCard(B,u){
   if(u.st.poison)st.push("☠"+u.st.poison.t);
   if(u.st.stun)st.push("💫");
   if(u.st.ctrl)st.push("🪢"+u.st.ctrl.t);
+  if(u.st.ending)st.push("🎬"+u.st.ending.t);
+  if(u.st.charm)st.push("🧸");
   if(u.st.taunt)st.push("📢");
   if(u.st.evade)st.push(stIcon("dodge")+"×"+u.st.evade);
   if(u.st.guard)st.push("🛡");

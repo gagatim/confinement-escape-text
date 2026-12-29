@@ -33,8 +33,7 @@ function viewShop(){
   }else if(SHOP_TAB==="charm"){
     body=`<div class="shopsec">${Object.entries(CHARMS).map(([k,c])=>`<div class="sitem"><div class="gi">${c.icon}</div><b>${c.name}</b><div class="small dim">${c.desc}</div>
       <div class="small">持有 ×${SAVE.charms[k]}</div>
-      <div class="row"><button style="flex:1" onclick="buyCharm('${k}',1)" ${SAVE.gold<c.price?"disabled":""}>×1 🪙${c.price}</button>
-      <button style="flex:1" onclick="buyCharm('${k}',5)" ${SAVE.gold<c.price*5?"disabled":""}>×5 🪙${c.price*5}</button></div></div>`).join("")}</div>`;
+      <div class="row" style="flex-wrap:wrap">${[1,5,10,50,100].map(n=>`<button style="flex:1 0 30%;padding-left:2px;padding-right:2px;white-space:nowrap" onclick="buyCharm('${k}',${n})" ${SAVE.gold<c.price*n?"disabled":""}>×${n}<br>🪙${c.price*n}</button>`).join("")}</div></div>`).join("")}</div>`;
   }else if(SHOP_TAB==="fruit"&&FRUIT_OPEN){
     body=`<div class="panel small" style="margin-bottom:10px">吃下去永久 +1，<b>每名角色每種最多吃 ${FRUIT_MAX} 顆</b>。到「隊伍」點角色就能吃。主線首次通關、深淵守門者也會掉。</div>
       <div class="shopsec">${Object.entries(FRUITS).map(([k,F])=>`<div class="sitem"><div class="gi">${F.icon}</div><b>${F.name}</b><div class="small dim">吃了${F.stat}永久 +1</div>

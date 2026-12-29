@@ -543,7 +543,7 @@ function openGearSwap(q){
   GSW.pick=GSW.pick.filter(u=>gearById(u));
   const list=SAVE.gear.filter(g=>GEAR[g.base].q===t).sort(gearSort);
   openModal(`<h3>🔄 裝備兌換</h3>
-    <div class="row" style="margin-bottom:8px">${Object.keys(GSWAP_COST).map(k=>`<button class="mini ${k===t?"pri":""}" onclick="openGearSwap('${k}')">${k} ×${GSWAP_COST[k]}</button>`).join("")}${bootFuseOpen()?`<button class="mini gold" onclick="openBootFuse()">👢 聖煌之靴 ×${BOOT_FUSE_NEED}</button>`:""}</div>
+    <div class="row" style="margin-bottom:8px">${Object.keys(GSWAP_COST).map(k=>`<button class="mini ${k===t?"pri":""}" onclick="openGearSwap('${k}')">${k} ×${GSWAP_COST[k]}</button>`).join("")}${bootFuseOpen()?`<button class="mini gold" onclick="openBootFuse()">👢 聖煌之靴 ×${BOOT_FUSE_NEED}</button>`:""}<button class="mini gold" onclick="openExFuse()">✨ EX 合成 ×${EX_FUSE_NEED}</button></div>
     <p class="dim small">投入 ${need} 件 ${t} 裝備，換 1 件隨機 ${t} 裝備（完全隨機、不能指定，也可能換到同款）。投入的裝備會消失，強化等級不保留，新裝備從 +0 開始。穿在角色身上的要先卸下。</p>
     <div class="ggrid">${list.map(g=>{const w=gearOwner(g.uid),on=GSW.pick.includes(g.uid);
       return `<div class="${on?"fitgear sel":""}">${gearCard(g,g.lock?`toast('上鎖中，先解除上鎖才能換')`:w?`toast('穿在角色身上，先卸下才能換')`:`gswapPick(${g.uid})`)}</div>`;}).join("")||`<span class="dim">沒有 ${t} 裝備</span>`}</div>
@@ -571,43 +571,52 @@ function doGearSwap(){
 const BOOT_FUSE_BASE="holyboots",BOOT_FUSE_NEED=3;
 function bootFuseOpen(){return true;}
 let BFU=[];
-function openBootFuse(){
-  if(!bootFuseOpen())return;
+// EX 合成：投入 3 件同一款 EX，換 1 件新的同款（抽法與王掉落相同）。跟靴子合成共用畫面與流程；FUSE_EX＝目前開的是哪一種
+const EX_FUSE_NEED=3;
+let FUSE_EX=false;
+const fuseNeed=()=>FUSE_EX?EX_FUSE_NEED:BOOT_FUSE_NEED;
+// 這次合成的款式：靴子固定；EX 由第一件選的決定（還沒選是 null）
+const fuseBase=()=>FUSE_EX?(gearById(BFU[0])||{}).base||null:BOOT_FUSE_BASE;
+const fuseOk=(g,base)=>g.base===base&&!g.lock&&!gearOwner(g.uid);
+function openBootFuse(){if(!bootFuseOpen())return;if(FUSE_EX){FUSE_EX=false;BFU=[];}openFuse();}
+function openExFuse(){if(!FUSE_EX){FUSE_EX=true;BFU=[];}openFuse();}
+function openFuse(){
   BFU=BFU.filter(u=>gearById(u));
-  const list=SAVE.gear.filter(g=>g.base===BOOT_FUSE_BASE).sort(gearSort);
-  openModal(`<h3>👢 聖煌之靴合成</h3>
+  const need=fuseNeed(),base=fuseBase(),unit=FUSE_EX?"件":"雙",name=FUSE_EX?"EX 裝備":"聖煌之靴";
+  const list=SAVE.gear.filter(g=>FUSE_EX?GEAR[g.base].q==="EX"&&(!base||g.base===base):g.base===base)
+    .sort((a,b)=>a.base===b.base?gearSort(a,b):a.base<b.base?-1:1);
+  openModal(`<h3>${FUSE_EX?"✨ EX 裝備合成":"👢 聖煌之靴合成"}</h3>
     <div class="row" style="margin-bottom:8px"><button class="mini" onclick="openGearSwap()">← 回裝備兌換</button></div>
-    <p class="dim small">投入 ${BOOT_FUSE_NEED} 雙聖煌之靴，換 1 雙新的聖煌之靴：基礎數值不變，品質浮動與詞條會重新抽（機率跟掉落的新鞋完全一樣，不會比較好也不會比較差）。投入的鞋子會消失，強化等級不保留。穿在角色身上的要先卸下。</p>
+    <p class="dim small">投入 ${need} ${unit}${FUSE_EX?"<b>同一款</b> EX，換 1 件新的同款 EX":"聖煌之靴，換 1 雙新的聖煌之靴"}：基礎數值不變，品質浮動與詞條會重新抽（機率跟掉落的完全一樣，不會比較好也不會比較差）。投入的${FUSE_EX?"裝備":"鞋子"}會消失，強化等級不保留。穿在角色身上的要先卸下。</p>
     <div class="ggrid">${list.map(g=>{const w=gearOwner(g.uid),on=BFU.includes(g.uid);
-      return `<div class="${on?"fitgear sel":""}">${gearCard(g,g.lock?`toast('上鎖中，先解除上鎖才能合成')`:w?`toast('穿在角色身上，先卸下才能合成')`:`bootFusePick(${g.uid})`)}</div>`;}).join("")||`<span class="dim">沒有聖煌之靴</span>`}</div>
-    <div class="row" style="margin-top:10px"><b style="margin-right:auto;color:${BFU.length===BOOT_FUSE_NEED?"var(--gold)":"inherit"}">已選 ${BFU.length}/${BOOT_FUSE_NEED}</b>
-      <button onclick="BFU=[];openBootFuse()">清除</button>
-      <button class="pri" onclick="doBootFuse()" ${BFU.length===BOOT_FUSE_NEED?"":"disabled"}>合成</button><button onclick="closeModal()">關閉</button></div>`);
+      return `<div class="${on?"fitgear sel":""}">${gearCard(g,g.lock?`toast('上鎖中，先解除上鎖才能合成')`:w?`toast('穿在角色身上，先卸下才能合成')`:`fusePick(${g.uid})`)}</div>`;}).join("")||`<span class="dim">沒有${name}</span>`}</div>
+    <div class="row" style="margin-top:10px"><b style="margin-right:auto;color:${BFU.length===need?"var(--gold)":"inherit"}">已選 ${BFU.length}/${need}</b>
+      <button onclick="BFU=[];openFuse()">清除</button>
+      <button class="pri" onclick="doFuse()" ${BFU.length===need?"":"disabled"}>合成</button><button onclick="closeModal()">關閉</button></div>`);
 }
-function bootFusePick(uid){
+function fusePick(uid){
   const i=BFU.indexOf(uid);
   if(i>=0)BFU.splice(i,1);
-  else if(BFU.length>=BOOT_FUSE_NEED){toast(`已經選滿 ${BOOT_FUSE_NEED} 雙了`);return;}
+  else if(BFU.length>=fuseNeed()){toast(`已經選滿 ${fuseNeed()} 件了`);return;}
   else BFU.push(uid);
-  SFX.click();openBootFuse();
+  SFX.click();openFuse();
 }
-function doBootFuse(sure){
-  if(!bootFuseOpen())return;
-  const gs=BFU.map(gearById).filter(Boolean);
-  if(gs.length!==BOOT_FUSE_NEED||gs.some(g=>g.base!==BOOT_FUSE_BASE||g.lock||gearOwner(g.uid)))return;
+function doFuse(sure){
+  const need=fuseNeed(),base=fuseBase(),gs=BFU.map(gearById).filter(Boolean);
+  if(!base||gs.length!==need||gs.some(g=>!fuseOk(g,base)))return;
   const enh=gs.filter(g=>g.lv>0);
   if(enh.length&&!sure){
-    return openModal(`<h3>⚠️ 有已強化的鞋子</h3>
-      <p>這 ${BOOT_FUSE_NEED} 雙裡有 ${enh.length} 雙已經強化過：${enh.map(g=>`<b style="color:var(--gold)">+${g.lv}</b>`).join("、")}。</p>
-      <p class="dim small">合成後這些鞋子會消失，強化等級與花掉的金條都<b>不會退還</b>，新鞋從 +0 開始。確定要繼續嗎？</p>
-      <div class="row" style="margin-top:12px"><button class="pri" onclick="doBootFuse(true)">確定合成</button><button onclick="openBootFuse()">返回</button></div>`);
+    return openModal(`<h3>⚠️ 有已強化的裝備</h3>
+      <p>投入的裝備裡有 ${enh.length} 件已經強化過：${enh.map(g=>`<b style="color:var(--gold)">+${g.lv}</b>`).join("、")}。</p>
+      <p class="dim small">合成後這些裝備會消失，強化等級與花掉的金條都<b>不會退還</b>，新裝備從 +0 開始。確定要繼續嗎？</p>
+      <div class="row" style="margin-top:12px"><button class="pri" onclick="doFuse(true)">確定合成</button><button onclick="openFuse()">返回</button></div>`);
   }
   const used=new Set(BFU);
   SAVE.gear=SAVE.gear.filter(x=>!used.has(x.uid));BFU=[];
-  const g=addGear(BOOT_FUSE_BASE);
+  const g=seededRoll("fuse:"+base,()=>addGear(base));
   save();SFX.click();render();
-  openModal(`<h3>👢 合成完成</h3><div class="ggrid">${gearCard(g,`openGear(${g.uid})`)}</div>
-    <div class="row" style="margin-top:12px"><button class="pri" onclick="openBootFuse()">繼續合成</button><button onclick="closeModal()">關閉</button></div>`);
+  openModal(`<h3>${FUSE_EX?"✨":"👢"} 合成完成</h3><div class="ggrid">${gearCard(g,`openGear(${g.uid})`)}</div>
+    <div class="row" style="margin-top:12px"><button class="pri" onclick="openFuse()">繼續合成</button><button onclick="closeModal()">關閉</button></div>`);
 }
 // 強化：成功率依目前等級遞減；幸運符 +10%；保護符防止失敗時掉級。裝備不會因強化失敗而損毀
 // 強化轉移：只轉強化等級，把一件裝備的強化等級完整轉給同品質、同類型、等級比它低的另一件；來源變 +0，目標原本的等級直接蓋掉。詞條（含超頻額外詞條）都不動

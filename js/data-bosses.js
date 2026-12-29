@@ -80,7 +80,7 @@ BOSS_MINION.fakenight={...BOSS_MINION.nightemperor,name:"偽夜行者"}; // 偽�
 Object.keys(BOSS_MINION).forEach(k=>{const M=MONSTERS[k];
   MONSTERS[k+"_m"]={...BOSS_MINION[k],r:"R",pic:true, // 圖放在 images/monsters/{魔王代號}_m.webp，沒有圖會自動退回表情符號
     hp:Math.max(1,Math.round(M.hp/3)),atk:Math.max(1,Math.round(M.atk/3)),def:Math.round(M.def/3),spd:Math.max(1,Math.round(M.spd/3)),minionOf:k};});
-const BOSS_BG={doomhunter:"doomhunter",voidlord:"voidlord",fatejudge:"fatejudge",reaper:"reaper",abyssking:"abyssking",nightemperor:"nightemperor"}; // 有專屬戰鬥背景的魔王（圖在 images/bg/，樣式在 style.css 的 body.bbg-*）
+const BOSS_BG={doomhunter:"doomhunter",voidlord:"voidlord",fatejudge:"fatejudge",reaper:"reaper",abyssking:"abyssking",nightemperor:"nightemperor",overlord:"overlord"}; // 有專屬戰鬥背景的魔王（圖在 images/bg/，樣式在 style.css 的 body.bbg-*）
 const bossMinions=id=>BOSS_MINION[id]?[0,1].map(()=>({id:id+"_m",stars:1,gx:BOSS_MINION[id].gx||{}})):[];
 // 魔王的個人故事
 const BOSS_STORY={
@@ -137,7 +137,7 @@ function openBoss(id){
     <div class="row" style="margin-top:12px"><button class="pri" onclick="startBoss('${id}')" ${SAVE.team.length?"":"disabled"}>⚔ 挑戰</button><button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
 }
 // 魔王短片（videos/{魔王代號}.mp4）：圖鑑點開播放；戰鬥開場每天第一次挑戰該魔王時播放，沒有短片的魔王維持立繪
-const BOSS_VIDEO={doomhunter:1,voidlord:1,fatejudge:1,reaper:1,abyssking:1,nightemperor:1};
+const BOSS_VIDEO={doomhunter:1,voidlord:1,fatejudge:1,reaper:1,abyssking:1,nightemperor:1,overlord:1};
 function bossVideoHtml(id,auto){
   return `<video src="videos/${id}.mp4" ${auto?"autoplay":""} controls playsinline ${SAVE.muted?"muted":""} poster="images/bosses/${id}_1.webp" style="width:100%;border-radius:10px;background:#000;margin-bottom:8px"></video>`;
 }

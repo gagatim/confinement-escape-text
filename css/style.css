@@ -837,10 +837,12 @@ body.bbg-fatejudge{--scene:url(../images/bg/fatejudge.webp)}
 body.bbg-reaper{--scene:url(../images/bg/reaper.webp)}
 body.bbg-abyssking{--scene:url(../images/bg/abyssking.webp)}
 body.bbg-nightemperor{--scene:url(../images/bg/nightemperor.webp)}
+body.bbg-overlord{--scene:url(../images/bg/overlord.webp)}
 body.bbg-watchdog{--scene:url(../images/bg/watchdog.webp)}
 body.bbg-fakepuppet{--scene:url(../images/bg/fakepuppet.webp)}
 body.bbg-puppetbeast{--scene:url(../images/bg/puppetbeast.webp)}
 @media (min-aspect-ratio:1/1){body[class*="bbg-"]::before{background-position:center,center 68%}} /* 橫式畫面：鋪滿寬度，取偏下方的一段（兩側看台、道具） */
 @media (min-aspect-ratio:1/1){body.bbg-reaper::before{background-position:center,center 50%}} /* 停屍間：空抽屜和鐮刀刀刃在畫面中段，往上取 */
 @media (min-aspect-ratio:1/1){body.bbg-nightemperor::before{background-position:center,center 16%}} /* 王座大廳：往上取，日蝕和王座頂才看得到 */
+@media (min-aspect-ratio:1/1){body.bbg-overlord::before{background-position:center,center 30%}} /* 黃金王座廳：王座頂和城市尖塔入鏡 */
 html body[class*="bbg-"]{background:transparent} /* body 原本的漸層會蓋住場景 */

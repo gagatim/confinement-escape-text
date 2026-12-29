@@ -901,8 +901,8 @@ html body[class*="bbg-"]{background:transparent} /* body 原本的漸層會蓋�
 @media (max-width:560px){.bdock .apanel .skmore{float:none;margin-left:6px}}
 /* 電腦戰鬥畫面：角色卡依視窗高度放大（正方形頭像，最小是原始的 112px），下方行動區壓成一條 */
 @media (min-width:561px){
-  .side .ucard{width:clamp(112px,min(calc((100vh - 370px)/2 - 20px),15vw),170px)}
-  .side .ucard.bossu{width:clamp(128px,min(calc((100vh - 370px)/2),18vw),190px)}
+  .side .ucard{width:112px}
+  .side .ucard.bossu{width:170px}
   .side .uav{aspect-ratio:1}
   .bdock .apanel{height:92px}
   .bdock .kbhint{display:none}

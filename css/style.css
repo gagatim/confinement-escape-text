@@ -832,6 +832,8 @@ html[class*="th-"] body.btnglass button:not(.pri):not(.gold):not(.ok){background
 /* 魔王專屬戰鬥場景：鋪在最底層，上面蓋一層半透明黑讓文字看得清楚。畫面一律鋪滿 */
 body[class*="bbg-"]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.3)),var(--scene) center/cover no-repeat #08060a}
 body.bbg-doomhunter{--scene:url(../images/bg/doomhunter.webp)}
+body.bbg-voidlord{--scene:url(../images/bg/voidlord.webp)}
+body.bbg-fatejudge{--scene:url(../images/bg/fatejudge.webp)}
 body.bbg-watchdog{--scene:url(../images/bg/watchdog.webp)}
 body.bbg-fakepuppet{--scene:url(../images/bg/fakepuppet.webp)}
 body.bbg-puppetbeast{--scene:url(../images/bg/puppetbeast.webp)}

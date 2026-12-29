@@ -222,7 +222,7 @@ function darkCard(id,i){
 function viewDarkBosses(){
   if(!darkOpen())return `<h3 style="margin-top:18px">🤡 小丑系列</h3><div class="panel dim">通關第三季第 30 章「天亮之前」後開放。</div>`;
   return `<h3 style="margin-top:18px">🤡 小丑系列（後期支線・可以不打）</h3>
-    <p class="dim small">第三季的結尾，小丑皇留下的邀請。入口有看門狗守著。戰鬥固定 0.5 倍速，打倒第一條命後會<b style="color:var(--red)">爆氣</b>。${s3Test()?"（四天王測試中，只有測試帳號看得到，頭像先用表情符號。）":""}</p>
+    <p class="dim small">第三季的結尾，小丑皇留下的邀請。入口有看門狗守著。戰鬥固定 1 倍速（無法加速），打倒第一條命後會<b style="color:var(--red)">爆氣</b>。${s3Test()?"（四天王測試中，只有測試帳號看得到，頭像先用表情符號。）":""}</p>
     <div class="bossgrid">${darkShown().map(darkCard).join("")}</div>`;
 }
 function openDark(id){
@@ -256,7 +256,7 @@ function beginDark(id){
   if(DARK_DAILY[id]){const x=darkToday();if(id==="watchdog")x.n++;else(x.m=x.m||{})[id]=darkUsed(id)+1;SAVE.darkday=x;save();}
   if(DARK_KINGS.includes(id)){darkTks()[id]=darkTk(id)-1;save();}
   const i=DARK_LIST.indexOf(id),M=MONSTERS[id],r=darkReward(i),ids=SAVE.team.slice();
-  startBattle({title:`小丑系列・${M.name}`,home:"boss",bg:DARK_BG[id],slow:true,maxRound:200,A:ids.map(teamUnit),B:[{id,stars:1,gx:M.gx}].concat(darkMinions(id)),bgm:BOSS_BGM[id],
+  startBattle({title:`小丑系列・${M.name}`,home:"boss",bg:DARK_BG[id],lock1x:true,maxRound:200,A:ids.map(teamUnit),B:[{id,stars:1,gx:M.gx}].concat(darkMinions(id)),bgm:BOSS_BGM[id],
     intro:`「${M.quote}」（${DARK_MINION[id].name} ×${darkCount(id)} 站到了他的身後）`,
     resultNote:B=>B.over==="A"?`${M.name} 倒下了。`:`${M.name} 太強了……升級、升星、換裝備後再來。`,
     onEnd(win,B){

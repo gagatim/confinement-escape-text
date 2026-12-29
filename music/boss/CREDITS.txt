@@ -3,3 +3,8 @@
 - boss_hard_battle_2.ogg   ← Hard Boss Battle 2   https://opengameart.org/content/hard-boss-battle-2
 - boss_heavy_battle_1.ogg  ← Heavy Boss Battle 1  https://opengameart.org/node/183631
 - boss_heavy_battle_2.ogg  ← Heavy Boss Battle 2  https://opengameart.org/content/heavy-boss-battle-2
+
+看門狗／偽木偶獸／木偶獸專屬配樂（OpenGameArt，授權 CC0）
+- heat_boss_battle.ogg      ← Heat Boss Battle（MintoDog）              https://opengameart.org/content/heat-boss-battle
+- battle_rpg_theme_var.ogg  ← Battle RPG Theme Var（Cleyton Kauffman，https://soundcloud.com/cleytonkauffman）  https://opengameart.org/content/boss-battle-theme
+- basilisk_boss_battle.ogg  ← Basilisk Boss Battle Loop（beardalaxy）   https://opengameart.org/content/basilisk-boss-battle-loop

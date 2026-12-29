@@ -341,4 +341,4 @@ function beginDark(id){
 // 有專屬戰鬥場景的王（其他王沒有，沿用一般底色）
 const DARK_BG={watchdog:"watchdog",fakepuppet:"fakepuppet",puppetbeast:"puppetbeast"};
 // 戰鬥背景音樂沿用現有魔王的曲子
-Object.assign(BOSS_BGM,{fakemech:"boss_heavy2",fakesea:"boss_heavy1",fakeclown:"boss_heavy1",watchdog:"boss_hard2",fakepuppet:"boss_hard2",puppetbeast:"boss_hard2",mechdragon:"boss_heavy2",seadragon:"boss_heavy1",clownking:"boss_heavy1"});
+Object.assign(BOSS_BGM,{fakemech:"boss_heavy2",fakesea:"boss_heavy1",fakeclown:"boss_heavy1",watchdog:"boss_watchdog",fakepuppet:"boss_fakepuppet",puppetbeast:"boss_puppet",mechdragon:"boss_heavy2",seadragon:"boss_heavy1",clownking:"boss_heavy1"});

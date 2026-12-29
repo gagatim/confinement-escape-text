@@ -91,7 +91,7 @@ function openSettings(){
 // 戰鬥中與逃出成功的畫面 battle 改播 YouTube 嵌入播放器（不下載音檔）。
 // 瀏覽器規定要使用者點過頁面才能出聲，所以第一次點擊時才開始播
 const BGM_ID="2uGf8-vfFLI";
-const BGM_KEYS=["main","town","shop","ach","train","run","abyss","story","arena","duel","dino","boss_hard1","boss_hard2","boss_heavy1","boss_heavy2","xmas"];
+const BGM_KEYS=["main","town","shop","ach","train","run","abyss","story","arena","duel","dino","boss_hard1","boss_hard2","boss_heavy1","boss_heavy2","boss_watchdog","boss_fakepuppet","boss_puppet","xmas"];
 // 限時聖誕歌：首頁三首輪播，到 XMAS_END（2027/1/1 0:00，依裝置時間）自動換回原本的主頁音樂
 const XMAS_END=new Date(2027,0,1).getTime();
 const XMAS_SONGS=["music/xmas/xmas1.mp3","music/xmas/xmas2.mp3","music/xmas/xmas3.mp3"];

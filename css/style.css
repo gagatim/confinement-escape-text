@@ -930,3 +930,13 @@ html body[class*="bbg-"]{background:transparent} /* body 原本的漸層會蓋�
   .bdock .apanel{height:88px}
 }
 @media (max-width:560px){.bdock .kbhint{display:none}}
+/* 電腦版行動區併成一排：名字＋技能說明｜行動按鈕｜自動／速度。技能說明打開時浮在按鈕上方，不撐高 */
+@media (min-width:561px){
+  .bdock{padding-top:6px}
+  .bdock .apanel{position:relative;display:flex;align-items:center;gap:12px;height:60px;padding:6px 160px 6px 10px;overflow:visible}
+  .bdock .apanel .who{flex:none;margin:0;padding:0;white-space:nowrap}
+  .bdock .apanel .btns{flex:1;min-width:0;flex-wrap:nowrap}
+  .bdock .apanel .btns button{min-width:0}
+  .bdock .apanel .skd.open{position:absolute;left:0;right:0;bottom:calc(100% + 6px);margin:0;padding:8px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;max-height:30vh;overflow:auto;z-index:2}
+  .bdock .bctl{top:23px}
+}

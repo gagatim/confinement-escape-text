@@ -80,6 +80,7 @@ BOSS_MINION.fakenight={...BOSS_MINION.nightemperor,name:"偽夜行者"}; // 偽�
 Object.keys(BOSS_MINION).forEach(k=>{const M=MONSTERS[k];
   MONSTERS[k+"_m"]={...BOSS_MINION[k],r:"R",pic:true, // 圖放在 images/monsters/{魔王代號}_m.webp，沒有圖會自動退回表情符號
     hp:Math.max(1,Math.round(M.hp/3)),atk:Math.max(1,Math.round(M.atk/3)),def:Math.round(M.def/3),spd:Math.max(1,Math.round(M.spd/3)),minionOf:k};});
+const BOSS_BG={doomhunter:"doomhunter"}; // 有專屬戰鬥背景的魔王（圖在 images/bg/，樣式在 style.css 的 body.bbg-*）
 const bossMinions=id=>BOSS_MINION[id]?[0,1].map(()=>({id:id+"_m",stars:1,gx:BOSS_MINION[id].gx||{}})):[];
 // 魔王的個人故事
 const BOSS_STORY={
@@ -165,7 +166,7 @@ function beginBoss(id){
   if(!SAVE.team.length)return;
   stopBossVoice();closeModal();
   const i=BOSS_LIST.indexOf(id),M=MONSTERS[id],r=bossReward(i),ids=SAVE.team.slice();
-  startBattle({title:`魔王討伐・${M.name}`,home:"boss",maxRound:200,A:ids.map(teamUnit),B:[{id,stars:1,gx:M.gx}].concat(bossMinions(id)),bgm:BOSS_BGM[id],
+  startBattle({title:`魔王討伐・${M.name}`,home:"boss",bg:BOSS_BG[id],maxRound:200,A:ids.map(teamUnit),B:[{id,stars:1,gx:M.gx}].concat(bossMinions(id)),bgm:BOSS_BGM[id],
     intro:`「${M.quote}」${BOSS_MINION[id]?`（${BOSS_MINION[id].name} ×2 站到了他的身後）`:""}`,
     resultNote:B=>B.over==="A"?`${M.name} 倒下了。`:"魔王太強了……升級、升星、換裝備後再來。",
     onEnd(win,B){

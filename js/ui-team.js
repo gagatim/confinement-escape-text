@@ -135,7 +135,27 @@ function viewCodex(){
   <h3 style="margin-top:22px">👑 魔王角色 <span class="dim small">（無法獲取・僅供展示）</span></h3>
   <p class="dim small" style="margin-top:0">支線「魔王討伐」的 8 位魔王。點開可以看一般型態、爆氣型態、技能和個人故事。</p>
   <div class="bossgrid">${BOSS_LIST.map(id=>`<div class="bosscard" onclick="openBossShow('${id}')"><div class="bav"><img src="images/bosses/${id}_1.webp" alt=""></div>
-    <div class="bn">${MONSTERS[id].name}</div><div class="small dim">${MONSTERS[id].quote}</div></div>`).join("")}</div>`;
+    <div class="bn">${MONSTERS[id].name}</div><div class="small dim">${MONSTERS[id].quote}</div>${killedTag(id)}</div>`).join("")}</div>${darkDexHtml()}`;
+}
+const killedTag=id=>SAVE.bosses[id]?`<div class="small" style="color:var(--green)">✅ 已討伐</div>`:"";
+// 圖鑑的小丑系列：只列打倒過的王（沒打過的不顯示，避免提早曝光）
+function darkDexHtml(){
+  const ids=DARK_LIST.filter(id=>SAVE.bosses[id]);
+  if(!ids.length)return "";
+  return `<h3 style="margin-top:22px">🤡 小丑系列 <span class="dim small">（打倒過的魔王才會收錄）</span></h3>
+  <div class="bossgrid">${ids.map(id=>`<div class="bosscard" onclick="openDarkShow('${id}',1)"><div class="bav">${MONSTERS[id].img?`<img src="images/bosses/${id}_1.webp" alt="">`:darkArt(id,96)}</div>
+    <div class="bn">${MONSTERS[id].name}</div><div class="small dim">${MONSTERS[id].quote}</div>${killedTag(id)}</div>`).join("")}</div>`;
+}
+function openDarkShow(id,ph){
+  const M=MONSTERS[id],p2=ph===2;
+  openModal(`<div class="detail"><div class="av" style="width:150px;min-width:150px;box-shadow:0 0 18px ${p2?"rgba(229,72,77,.8)":"rgba(176,124,255,.5)"}">${darkArt(id,150,p2)}</div>
+    <div style="flex:1"><div class="rEX">小丑系列・無法獲取</div><h2 style="margin:2px 0">${M.name}</h2>
+    <div class="small" style="font-style:italic">「${M.quote}」</div>
+    <div class="row" style="margin-top:8px"><button class="mini ${p2?"":"pri"}" onclick="openDarkShow('${id}',1)">一般型態</button><button class="mini ${p2?"pri":""}" onclick="openDarkShow('${id}',2)">💢 爆氣型態</button></div></div></div>
+    <div class="sk"><b>📜 ${M.name}的故事</b>${DARK_STORY[id].map(t=>`<p style="margin:6px 0">${t}</p>`).join("")}</div>
+    ${skillHtml(M)}
+    <div class="sk"><b>💢 爆氣</b><br>第一條命打完後爆氣：生命回復到 ${Math.round(M.boss2.hp*100)}%、攻擊+${Math.round(M.boss2.atk*100)}%、速度+${M.boss2.spd}、解除減益與中毒、技能冷卻 -1。</div>
+    <div class="row" style="margin-top:12px"><button class="pri" onclick="closeModal();go('boss')">前往魔王討伐</button><button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
 }
 // 魔王展示：一般／爆氣兩種型態都看得到（魔王只在遠征的魔王討伐出現，不能獲得）
 let BOSS_PH=1;

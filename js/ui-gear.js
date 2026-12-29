@@ -488,7 +488,7 @@ function viewBag(){
   <div class="filters"><button class="${GEAR_TAB?"":"on"}" onclick="GEAR_TAB='';BAG_SHOW=BAG_PAGE;render()">全部（${SAVE.gear.length}）</button>${Object.keys(SLOTS).map(k=>`<button class="${GEAR_TAB===k?"on":""}" onclick="GEAR_TAB='${k}';BAG_SHOW=BAG_PAGE;render()">${SLOTS[k]}</button>`).join("")}</div>
   <details class="fold"${BAG_TOOLS?" open":""} ontoggle="BAG_TOOLS=this.open"><summary>🧰 排序・兌換・一鍵售出 <span class="dim small">目前排序：${GEAR_SORTS[GEAR_SORT]}${GEAR_ASC?" ↑":" ↓"}</span></summary>
     ${sortBar()}
-    <div class="row"><button class="mini gold" onclick="openGearSwap()">🔄 裝備兌換</button><button class="mini" onclick="sellAllGear('R')">💰 一鍵售出 R 裝</button><button class="mini" onclick="sellAllGear('SR')">💰 一鍵售出 SR 裝</button></div></details>
+    <div class="row"><button class="mini gold" onclick="openGearSwap()">🔄 裝備兌換</button>${["N","R","SR","SSR"].map(q=>`<button class="mini" onclick="sellAllGear('${q}')">💰 一鍵售出 ${q} 裝</button>`).join("")}</div></details>
   ${simpleBar()}
   <div>${list.slice(0,BAG_SHOW).map(g=>bagRow(g)).join("")||`<span class="dim">還沒有裝備。去「商店」買一件，或在遠征、競技場打倒敵人掉落。</span>`}</div>
   ${list.length>BAG_SHOW?`<button class="more" onclick="BAG_SHOW+=BAG_PAGE;render()">顯示更多（還有 ${list.length-BAG_SHOW} 件）</button>`:""}`;

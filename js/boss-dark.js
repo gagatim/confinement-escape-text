@@ -105,6 +105,8 @@ Object.assign(MONSTERS,{
     skills:[
       {name:"拆甲",cd:3,t:"enemy",kind:"dmg",desc:"造成2.2倍攻擊傷害，清除目標身上所有增益，並使其防禦降低25%（2回合）。",
         use(B,u,t){blog(B,`🐉 利爪撕開了 ${nm(t)} 的防具。`,"bad");hit(B,u,t,2.2);if(t.alive){t.buffs=t.buffs.filter(b=>b.v<=0);buff(B,t,"def",-Math.max(1,Math.round(stat(t,"def")*.25)),2);}}},
+      {name:"雙砲齊射",cd:6,t:"none",kind:"dmg",desc:"背上兩門大砲接連開火，對全體敵人轟擊兩次，每次0.8倍攻擊傷害（爆氣後1.0倍）。",
+        use(B,u){blog(B,"🐉 背上的雙砲轉向，砲口同時亮了起來。","bad");for(let n=0;n<2;n++)aliveOf(B,u).forEach(t=>hit(B,u,t,u.flags.p2?1.0:.8,{noSpread:true}));}},
       {name:"過載噴射",cd:5,t:"none",kind:"dmg",desc:"對全體敵人各造成1.0倍攻擊傷害（爆氣後1.2倍），之後自己攻擊永久+5%。",
         use(B,u){blog(B,"🐉 齒輪高速咬合，爐心噴出赤紅的火焰。","bad");aliveOf(B,u).forEach(t=>hit(B,u,t,u.flags.p2?1.2:1.0,{noSpread:true}));u.perm.atk=(u.perm.atk||0)+Math.max(1,Math.round(u.atk*.05));}}],
     passive:{name:"持續過載",desc:"「絕對命中」：攻擊無法被閃避。｜受到的傷害降低20%；每次施放「過載噴射」，攻擊永久+5%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 70%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},

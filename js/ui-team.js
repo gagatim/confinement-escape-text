@@ -198,7 +198,7 @@ function showCard(id){
     <div>${clsTag(id)} <span class="dim small">${CLASSES[c.cls].desc}</span></div>${o?lvBar(id):""}
     <div>${stRow([["hp",sv("hp",s.maxHp)],["atk",sv("atk",s.atk)],["def",sv("def",s.def)],["spd",sv("spd",s.spd)]])}</div>
     ${o?fruitBonusLine(id):""}
-    ${o?`<div class="gslots">${Object.keys(SLOTS).map(sl=>{const g=gearById(o.eq&&o.eq[sl]);
+    ${o?`<div class="gslots">${slotsOf(id).map(sl=>{const g=gearById(o.eq&&o.eq[sl]);
       return `<div class="gslot ${g?"has "+GEAR[g.base].q:""}" onclick="openSlot('${id}','${sl}')"><div class="gi">${g?gearImg(g.base):"＋"}</div>${g?`<b class="r${GEAR[g.base].q}">${qTag(GEAR[g.base].q)}${GEAR[g.base].name}${g.lv?" +"+g.lv:""}</b>${lvOk(id,g.base)?"":`<div class="req bad">⚠ 需 Lv.${GEAR_REQ[GEAR[g.base].q]}，未生效</div>`}`:`<span class="dim">${SLOTS[sl]}</span>`}</div>`;}).join("")}${lockedSlotsHtml()}</div>
     ${setHtml(id)}${e.crit||e.steal||e.dodge||e.dr||e.acc||e.pen||e.ccres?`<div class="gfx">裝備特效：${statStr({crit:e.crit,steal:e.steal,dodge:e.dodge,dr:e.dr,acc:e.acc,pen:e.pen,ccres:e.ccres})}</div>`:""}`:""}
     </div></div>

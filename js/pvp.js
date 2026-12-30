@@ -170,7 +170,7 @@ function sanOwn(arr,max=3){
     const base=cardStats(x.id,stars,scale,br);
     out.push({id:x.id,stars,scale,br,maxHp:Math.round(cl(x.maxHp,base.maxHp,base.maxHp+2000)),
       atk:Math.round(cl(x.atk,0,300)),def:Math.round(cl(x.def,0,200)),spd:Math.round(cl(x.spd,0,60)),
-      gx:{crit:cl(g.crit,0,100),steal:cl(g.steal,0,100),dodge:cl(g.dodge,0,100),dr:cl(g.dr,0,DR_CAP),acc:cl(g.acc,0,100),pen:cl(g.pen,0,PEN_CAP),ccres:cl(g.ccres,0,CCRES_CAP)}});
+      gx:{crit:cl(g.crit,0,100),steal:cl(g.steal,0,100),dodge:cl(g.dodge,0,100),dr:cl(g.dr,0,DR_CAP),acc:cl(g.acc,0,100),pen:cl(g.pen,0,PEN_CAP),ccres:cl(g.ccres,0,CCRES_CAP),noise:g.noise?1:0}});
   });
   return out;
 }
@@ -283,7 +283,7 @@ function t2Gear(id){
   const o=SAVE.owned[id],e=equipBonus(id,true,true);
   openModal(`<h3>${CARDS[id].name} 的裝備 ${clsTag(id)}</h3>
     <div class="small">加成：${statStr(e)||"無"}</div>
-    <div class="gslots">${Object.keys(SLOTS).map(sl=>{const g=gearById(o.eq&&o.eq[sl]);
+    <div class="gslots">${slotsOf(id).map(sl=>{const g=gearById(o.eq&&o.eq[sl]);
       return `<div class="gslot ${g?"has "+GEAR[g.base].q:""}" onclick="t2Slot('${id}','${sl}')"><div class="gi">${g?gearImg(g.base):"＋"}</div>${g?`<b class="r${GEAR[g.base].q}">${qTag(GEAR[g.base].q)}${GEAR[g.base].name}${g.lv?" +"+g.lv:""}</b>${lvOk(id,g.base)?"":`<div class="req bad">⚠ 需 Lv.${GEAR_REQ[GEAR[g.base].q]}，未生效</div>`}`:`<span class="dim">${SLOTS[sl]}</span>`}</div>`;}).join("")}</div>
     ${setHtml(id)}
     <div class="row" style="margin-top:12px"><button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);

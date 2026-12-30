@@ -159,6 +159,7 @@ function openEgg(i){
 }
 let HOME_STATS=false;
 function viewHome(){
+  if(s3Test()&&!SAVE.gear.some(g=>g.base==="noisecancel")){addGear("noisecancel");save();} // 測試帳號試穿用：沒有就發一件（取得方式還沒決定）
   const own=Object.keys(SAVE.owned).length,st=SAVE.stats;
   return `<div class="hero"><h1>禁閉逃殺</h1><div class="sub">文 字 獄 ・ 抽 卡 ・ 結 盟 ・ 背 叛</div></div>
   <div class="panel" style="text-align:center">

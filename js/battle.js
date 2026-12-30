@@ -148,6 +148,7 @@ function hit(B,a,t,mult,o={}){
   if(t.buffs.some(b=>b.k==="dr"&&b.t>0))d*=.8; // 主人「乖，過來」：受到的傷害 −20%
   if(B.wall[t.side]){const w=B.units.find(x=>x.uid===B.wall[t.side]);if(w&&w.alive)d*=.5;}
   if(t.id==="fatty")d-=2;
+  if(B.units.some(x=>x.side===t.side&&x.alive&&x.gx.noise&&x.st.taunt>0))d-=2; // 肥宅專屬「降噪電競耳機」：嘲諷期間全隊受到的傷害 -2
   if(["ghost","warden","zero","guard","chief","host"].includes(t.id))d-=1;
   if(DEF(t.id).dr)d-=DEF(t.id).dr;
   if(DEF(t.id).drp)d*=1-DEF(t.id).drp;

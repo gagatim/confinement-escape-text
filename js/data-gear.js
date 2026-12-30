@@ -58,6 +58,8 @@ const GEAR={
   fakecap:{name:"山寨丑角帽",icon:"🃏",slot:"helmet",q:"EX",off:1,dark:1,test:1,st:{hp:24,def:4,atk:4}},
   curtainshoes:{name:"謝幕尖頭靴",icon:"👞",slot:"boots",q:"EX",off:1,dark:1,test:1,st:{hp:26,atk:7,def:5,spd:7}},
   curtaincap:{name:"謝幕丑角帽",icon:"🃏",slot:"helmet",q:"EX",off:1,dark:1,test:1,st:{hp:30,def:7,atk:6}},
+  // 角色專屬（slot:"sig"，who＝只有這些角色能穿）：測試中，只有測試帳號看得到
+  noisecancel:{name:"降噪電競耳機",icon:"🎧",slot:"sig",q:"EX",set:"sig",who:["fatty","fatty2"],off:1,test:1,st:{hp:12,def:2},note:"嘲諷期間，全隊受到的傷害 -2。"},
   // 頭部（欄位已開放給所有玩家）：off＝不掉落、不上架；裝備本身還沒開放取得。
   woolcap:{name:"舊毛帽",icon:"🧢",slot:"helmet",q:"N",off:1,st:{hp:2}},
   hardhat:{name:"工地安全帽",icon:"👷",slot:"helmet",q:"R",off:1,st:{hp:4,def:1}},
@@ -121,6 +123,7 @@ function affixTop(k,q,slot){
 function affixCount(q){return q==="N"?0:q==="R"?(rnd()<.3?1:0):q==="SR"?1:q==="SSR"?1+(rnd()<.5?1:0):q==="EX"?3:2+(rnd()<.3?1:0);}
 // 套裝：同稀有度的裝備穿 2 件、3 件有額外效果（3 件會同時拿到 2 件的效果）
 const SETS={
+  sig:{name:"專屬裝備",cls:"EX",2:{},3:{}}, // 專屬裝備不算套裝
   N:{name:"破爛套裝",2:{hp:3},3:{atk:1,spd:1}},
   R:{name:"囚犯套裝",2:{hp:6},3:{atk:2,crit:3}},
   SR:{name:"特勤套裝",2:{def:2,hp:6},3:{atk:2,crit:6}},
@@ -131,7 +134,10 @@ const SETS={
   throne:{name:"終焉王座套裝",cls:"EX",2:{atk:11,hp:20,def:2},3:{crit:12,steal:15,dodge:8,dr:10}} // ＝魔王套裝 ＋攻擊+5（2件）＋減傷+10%（3件）
 };
 const setKeyOf=base=>GEAR[base].set||GEAR[base].q;
-const SLOTS={helmet:"頭部",weapon:"武器",armor:"防具",acc:"飾品",boots:"鞋子"};
+const SLOTS={helmet:"頭部",weapon:"武器",armor:"防具",acc:"飾品",boots:"鞋子",sig:"專屬"};
+// 「專屬」欄只在這個角色有看得到的專屬裝備時才出現（沒有 id＝整體有沒有）
+const sigOpen=id=>Object.values(GEAR).some(G=>G.slot==="sig"&&(!id||G.who.includes(id))&&(!G.test||s3Test()));
+const slotsOf=id=>Object.keys(SLOTS).filter(sl=>sl!=="sig"||sigOpen(id));
 // 尚未開放的部位：只顯示鎖住的欄位，沒有對應裝備、也不能點；開放時搬進 SLOTS 即可
 const LOCKED_SLOTS={ring:"戒指"};
 const lockedSlotsHtml=()=>Object.keys(LOCKED_SLOTS).map(sl=>`<div class="gslot locked"><div class="small dim">${LOCKED_SLOTS[sl]}</div><div class="gi">🔒</div><span class="dim small">尚未開放</span></div>`).join("");
@@ -187,7 +193,7 @@ function fxStr(g){const q=GEAR[g.base].q,sl=GEAR[g.base].slot;return (g.fx||[]).
 // 稀有度標籤：N／R／SR／SSR／UR／EX，放在裝備名稱旁邊
 function qTag(q){return `<span class="qtag r${q}">${q}</span>`;}
 function gearName(g){return `${GEAR[g.base].icon}${GEAR[g.base].name}${g.lv?" +"+g.lv:""}`;}
-function gearCls(base){const c=GEAR[base].cls;return c?c.map(k=>CLASSES[k].icon+CLASSES[k].name).join("／"):"全職業";}
+function gearCls(base){const w=GEAR[base].who;if(w)return CARDS[w[0]].name+"專屬";const c=GEAR[base].cls;return c?c.map(k=>CLASSES[k].icon+CLASSES[k].name).join("／"):"全職業";}
 
 function avatar(id,p2,plain){ // plain：敵人、對手、盟友，不套自己的造型
   if(JUNK[id])return `<img class="avimg" loading="lazy" src="images/avatars/${id}.webp" alt="" draggable="false" onerror="this.outerHTML='<span class=emo>${JUNK[id].emoji}</span>'">`;

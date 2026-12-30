@@ -3,7 +3,7 @@
 // 裝備放在 SAVE.gear，角色身上只記 uid（SAVE.owned[id].eq[slot]）；角色被遣散／合成掉時裝備自動回到倉庫
 function gearById(uid){return uid?SAVE.gear.find(g=>g.uid===uid):null;}
 function gearOwner(uid){return Object.keys(SAVE.owned).find(id=>{const e=SAVE.owned[id].eq;return e&&Object.values(e).includes(uid);})||null;}
-function canWear(id,base){const c=GEAR[base].cls;return !c||c.includes(CARDS[id].cls);}
+function canWear(id,base){const G=GEAR[base],c=G.cls;return (!G.who||G.who.includes(id))&&(!c||c.includes(CARDS[id].cls));}
 function lvOk(id,base){return lvOf(id)>=GEAR_REQ[GEAR[base].q];}
 function reqTag(id,base){const r=GEAR_REQ[GEAR[base].q];if(r<=1)return "";return `<span class="req ${id&&!lvOk(id,base)?"bad":""}">需 Lv.${r}</span>`;}
 // 新裝備：數值在範圍內浮動，並依稀有度抽隨機詞條（同一種詞條不重複）
@@ -24,7 +24,7 @@ function bonusOf(id,eq,noStore,noTal){
   if(!noTal){const t=talentBonusOf(id);for(const k in t)s[k]=(s[k]||0)+t[k];} // 天賦（測試中；真人對戰不套用）
   if(!noTal){const t=cardBonusOf(id,eq);for(const k in t)s[k]=(s[k]||0)+t[k];} // 王卡（測試中；真人對戰不套用）
   if(!noStore){const t=storeBonusOf(id);for(const k in t)s[k]=(s[k]||0)+t[k];} // 存入角色加成（團隊賽不套用）
-  wornOf(id,eq).forEach(g=>{const t=gearStats(g);for(const k in t)s[k]+=t[k];});
+  wornOf(id,eq).forEach(g=>{const t=gearStats(g);for(const k in t)s[k]+=t[k];if(g.base==="noisecancel")s.noise=1;}); // noise：降噪電競耳機的戰鬥效果
   Object.entries(setCountsOf(id,eq)).forEach(([q,n])=>[2,3].forEach(k=>{if(n>=k)for(const st in SETS[q][k])s[st]+=SETS[q][k][st];}));
   if(SAVE.owned[id]){const f=fruitOf(id),g=gfruitOf(id);s.atk+=f.atk+g.atk*GFRUIT_GAIN;s.def+=f.def+g.def*GFRUIT_GAIN;s.spd+=f.spd+g.spd*GFRUIT_GAIN;} // 能力果實（含金色）
   return s;
@@ -33,7 +33,7 @@ function wornGear(id){const o=SAVE.owned[id];return o?wornOf(id,o.eq):[];}
 function setCounts(id){const o=SAVE.owned[id];return o?setCountsOf(id,o.eq):{};}
 function equipBonus(id,noStore,noTal){const o=SAVE.owned[id];return bonusOf(id,o&&o.eq,noStore,noTal);}
 function setHtml(id){
-  const c=setCounts(id),qs=Object.keys(c).filter(q=>c[q]>=1);
+  const c=setCounts(id),qs=Object.keys(c).filter(q=>c[q]>=1&&q!=="sig");
   if(!qs.length)return "";
   return `<div class="setb">${qs.map(q=>`<div><b class="r${SETS[q].cls||q}">${SETS[q].name}</b> ${Math.min(3,c[q])}/3　<span class="${c[q]>=2?"on":"off"}">2件：${statStr(SETS[q][2])}</span>　<span class="${c[q]>=3?"on":"off"}">3件：${statStr(SETS[q][3])}</span></div>`).join("")}</div>`;
 }
@@ -226,6 +226,7 @@ function openDex(k){
     <div class="r${G.q}">${G.q}（${GQ_NAME[G.q]}）・${SLOTS[G.slot]}</div><h2 style="margin:2px 0">${qTag(G.q)}${G.name}</h2>
     <div class="small">${o.n?`倉庫裡有 <b>${o.n}</b> 件，最高 +${o.best}`:`<span class="dim">倉庫裡還沒有</span>`}</div>
     <div class="small dim">可裝備：${gearCls(k)}・穿戴等級 Lv.${GEAR_REQ[G.q]}</div></div></div>
+    ${G.note?`<div class="sk"><b>🎧 專屬效果</b><br>${G.note}</div>`:""}
     <div class="sk"><b>📊 數值</b><br>基礎：${statStr(G.st)}<br>品質浮動（${lo}%～${hi}%）：${rng}<br>強化到 +${ENH_MAX}：${max}（以 100% 品質計）</div>
     <div class="sk"><b>✦ 隨機詞條</b>（${cnt}）<br><span class="small">${aff}</span></div>
     <div class="sk"><b>🧩 套裝</b>：${SETS[setKeyOf(k)].name}<br>2 件：${statStr(SETS[setKeyOf(k)][2])}　3 件：${statStr(SETS[setKeyOf(k)][3])}</div>
@@ -251,7 +252,7 @@ function fitTakeAll(){const o=SAVE.owned[FIT_CHAR];if(!o||!o.eq||!Object.keys(o.
 function fitDiff(a,b){
   return FIT_ROWS.map(([k,l])=>{const d=b[k]-a[k];if(!d)return "";return `<span class="${d>0?"dpos":"dneg"}">${l}${d>0?"▲":"▼"}${Math.abs(d)}${ST_PCT[k]?"%":""}</span>`;}).join(" ");
 }
-function fitWhy(id,g){return !canWear(id,g.base)?"職業不符":!lvOk(id,g.base)?`需 Lv.${GEAR_REQ[GEAR[g.base].q]}`:"";}
+function fitWhy(id,g){return !canWear(id,g.base)?(GEAR[g.base].who?"限定角色":"職業不符"):!lvOk(id,g.base)?`需 Lv.${GEAR_REQ[GEAR[g.base].q]}`:"";}
 function gearLine(g){const G=GEAR[g.base];return `${qTag(G.q)}<b class="r${G.q}">${G.name}</b>${g.lv?` <b style="color:var(--gold)">+${g.lv}</b>`:""}`;}
 function fitRow(id,eq,cur,g,dp){
   const sl=FIT_SLOT,isCur=eq[sl]===g.uid,w=gearOwner(g.uid),why=fitWhy(id,g),ne={...eq,[sl]:g.uid};
@@ -287,7 +288,7 @@ function viewBar(){return `<div class="filters fviews"><span class="small dim" s
 // 角色排序：出戰的在前，再依稀有度
 function fitChars(){return Object.keys(SAVE.owned).sort((a,b)=>(SAVE.team.includes(b)?1:0)-(SAVE.team.includes(a)?1:0)||R_ORDER[CARDS[a].r]-R_ORDER[CARDS[b].r]||a.localeCompare(b));}
 function charStrip(id){
-  const mini=c=>{const e=SAVE.owned[c].eq||{};return Object.keys(SLOTS).map(sl=>{const g=gearById(e[sl]);return `<i class="${g?GEAR[g.base].q:""}">${g?gearImg(g.base):""}</i>`;}).join("");};
+  const mini=c=>{const e=SAVE.owned[c].eq||{};return slotsOf(c).map(sl=>{const g=gearById(e[sl]);return `<i class="${g?GEAR[g.base].q:""}">${g?gearImg(g.base):""}</i>`;}).join("");};
   return `<div class="fitchars">${fitChars().map(c=>`<div class="fchar ${c===id?"on":""}" onclick="fitSel('${c}')"><div class="av">${avatar(c)}</div>
     <div class="fn">${CARDS[c].name}</div><div class="small dim">Lv.${lvOf(c)}${SAVE.team.includes(c)?" <span style='color:var(--red)'>出戰</span>":""}</div><div class="fmini">${mini(c)}</div></div>`).join("")}</div>`;
 }
@@ -308,6 +309,7 @@ function fitTile(id,eq,g,dp){
 }
 // 目前欄位的裝備清單（含標題、隱藏開關、排序）；tiles=true 排成格子
 function fitItems(id,eq,cur,tiles){
+  if(!slotsOf(id).includes(FIT_SLOT))FIT_SLOT="weapon"; // 換到沒有專屬欄的角色
   const all=SAVE.gear.filter(g=>GEAR[g.base].slot===FIT_SLOT).sort(gearSort);
   const curP=fitPow(id,eq),gain={};all.forEach(g=>{gain[g.uid]=fitWhy(id,g)?-1e9:eq[FIT_SLOT]===g.uid?0:fitPow(id,{...eq,[FIT_SLOT]:g.uid})-curP;});
   const list=all.filter(g=>FIT_ALL||!fitWhy(id,g)||eq[FIT_SLOT]===g.uid),hidden=all.length-all.filter(g=>!fitWhy(id,g)||eq[FIT_SLOT]===g.uid).length;
@@ -325,7 +327,7 @@ function fitClassic(id,eq,cur,tiles){
   return `${charStrip(id)}
   <div class="fithead">
     <div class="row" style="align-items:center;gap:8px"><b class="r${CARDS[id].r}">${CARDS[id].name}</b>${clsTag(id)}<span class="small dim">Lv.${lvOf(id)}</span>${fitActions()}</div>
-    <div class="fslots">${Object.keys(SLOTS).map(sl=>fitSlotBtn(id,eq,sl)).join("")}</div>
+    <div class="fslots">${slotsOf(id).map(sl=>fitSlotBtn(id,eq,sl)).join("")}</div>
     ${fitNow(cur)}
   </div>
   ${setHtml(id)}
@@ -333,7 +335,7 @@ function fitClassic(id,eq,cur,tiles){
 }
 // 紙娃娃版：大頭像在中間，欄位圍在兩側；點裝備時下方素質直接預覽
 function fitDoll(id,eq,cur){
-  const sls=Object.keys(SLOTS),half=Math.ceil(sls.length/2),pick=gearById(FIT_PICK);
+  const sls=slotsOf(id),half=Math.ceil(sls.length/2),pick=gearById(FIT_PICK);
   const nw=pick&&GEAR[pick.base].slot===FIT_SLOT&&!fitWhy(id,pick)?fitStats(id,{...eq,[FIT_SLOT]:pick.uid}):null;
   const col=l=>`<div class="dcol">${l.map(sl=>fitSlotBtn(id,eq,sl)).join("")}</div>`;
   return `${charStrip(id)}
@@ -358,7 +360,7 @@ function fitTeam(){
     const eq=SAVE.owned[c].eq||{},open=TEAM_OPEN&&c===FIT_CHAR;
     return `<div class="trow ${open?"open":""}">
       <div class="thead"><div class="av">${avatar(c)}</div><b class="r${CARDS[c].r}">${CARDS[c].name}</b><span class="small dim">Lv.${lvOf(c)}${SAVE.team.includes(c)?" <span style='color:var(--red)'>出戰</span>":""}</span><span class="small gpow">⚡${fitPow(c,eq)}</span></div>
-      <div class="tslots">${Object.keys(SLOTS).map(sl=>{const g=gearById(eq[sl]);
+      <div class="tslots">${slotsOf(c).map(sl=>{const g=gearById(eq[sl]);
         return `<div class="gslot ${g?"has "+GEAR[g.base].q:""} ${open&&FIT_SLOT===sl?"fitsel":""}" onclick="teamPick('${c}','${sl}')"><div class="gi">${g?gearImg(g.base):"＋"}</div>
           <div class="fsn ${g?"r"+GEAR[g.base].q:"dim"}">${g?GEAR[g.base].name+(g.lv?" +"+g.lv:""):SLOTS[sl]}</div>${g&&!lvOk(c,g.base)?`<div class="req bad">需 Lv.${GEAR_REQ[GEAR[g.base].q]}</div>`:""}</div>`;}).join("")}</div>
       ${open?`<div class="row" style="margin-top:8px;align-items:center">${clsTag(c)}${fitActions()}</div>${fitNow(fitStats(c,eq))}${setHtml(c)}${fitItems(c,eq,fitStats(c,eq),false)}`:""}
@@ -384,7 +386,7 @@ try{const v=JSON.parse(localStorage.getItem("jbts_bestpri"));if(Array.isArray(v)
 // 每個欄位逐一挑最高分的裝備（跑兩輪，讓套裝效果也算進去）
 function fitSearch(id,score){
   const o=SAVE.owned[id],eq={...(o.eq||{})};
-  for(let pass=0;pass<2;pass++)Object.keys(SLOTS).forEach(sl=>{
+  for(let pass=0;pass<2;pass++)slotsOf(id).forEach(sl=>{
     let best=eq[sl]&&!fitWhy(id,gearById(eq[sl]))?eq[sl]:0,bp=best?score(eq):-1e9;
     SAVE.gear.filter(g=>GEAR[g.base].slot===sl&&!fitWhy(id,g)&&(!gearOwner(g.uid)||gearOwner(g.uid)===id)).forEach(g=>{
       const p=score({...eq,[sl]:g.uid});if(p>bp){bp=p;best=g.uid;}});
@@ -440,7 +442,7 @@ function openMove(to){
   openModal(`<h3>⇄ ${CARDS[from].name} → ${CARDS[b].name}</h3>
     <div class="filters" style="margin-top:0"><button class="${MV.swap?"":"on"}" onclick="MV.swap=false;openMove(MV.to)">搬過去</button><button class="${MV.swap?"on":""}" onclick="MV.swap=true;openMove(MV.to)">兩人互換</button></div>
     <p class="dim small">${MV.swap?"勾選的欄位，兩人的裝備對調。":`勾選的欄位搬給 ${CARDS[b].name}；${CARDS[b].name} 原本那件放回倉庫。`}</p>
-    ${Object.keys(SLOTS).map(sl=>{const x=gearById(src[sl]),y=gearById(dst[sl]),ok=plan.ok[sl];
+    ${slotsOf(from).map(sl=>{const x=gearById(src[sl]),y=gearById(dst[sl]),ok=plan.ok[sl];
       if(!x&&!(MV.swap&&y))return "";
       return `<label class="mvrow ${ok?"":"cant"}"><input type="checkbox" ${plan.use[sl]?"checked":""} ${ok?"":"disabled"} onchange="MV.off['${sl}']=!this.checked;openMove(MV.to)">
         <div><div class="small dim">${SLOTS[sl]}</div><div class="small">${cell(x,b)} ${MV.swap?"⇄":"→"} ${cell(y,MV.swap?from:b)}</div></div></label>`;}).join("")||`<p class="dim">${CARDS[from].name} 身上沒有裝備。</p>`}
@@ -450,7 +452,7 @@ function openMove(to){
 // 算出交換後兩人的裝備組合；接手的人穿不上（職業、等級）的欄位不能勾
 function movePlan(from,to){
   const a={...(SAVE.owned[from].eq||{})},b={...(SAVE.owned[to].eq||{})},ok={},use={};
-  Object.keys(SLOTS).forEach(sl=>{
+  slotsOf(from).forEach(sl=>{
     const x=gearById(a[sl]),y=gearById(b[sl]);
     ok[sl]=MV.swap?!!(x||y)&&(!x||!fitWhy(to,x))&&(!y||!fitWhy(from,y)):!!x&&!fitWhy(to,x);
     use[sl]=ok[sl]&&!MV.off[sl];
@@ -485,7 +487,7 @@ function viewBag(){
   強化：+1～+4 失敗沒有損失；+5～+10 失敗會掉 1 級（裝備不會碎）。🧿保護符可以防止掉級。</details>
   <div class="row small"><span>💎 突破石 ×${SAVE.charms.stone}</span><span>🧿 保護符 ×${SAVE.charms.protect}</span><span>🍀 幸運符 ×${SAVE.charms.luck}</span><button class="mini gold" style="margin-left:auto" onclick="go('shop')">🛒 去商店</button></div>
   ${cardInvHtml()}
-  <div class="filters onerow"><button class="${GEAR_TAB?"":"on"}" onclick="GEAR_TAB='';BAG_SHOW=BAG_PAGE;render()">全部（${SAVE.gear.length}）</button>${Object.keys(SLOTS).map(k=>`<button class="${GEAR_TAB===k?"on":""}" onclick="GEAR_TAB='${k}';BAG_SHOW=BAG_PAGE;render()">${SLOTS[k]}</button>`).join("")}</div>
+  <div class="filters onerow"><button class="${GEAR_TAB?"":"on"}" onclick="GEAR_TAB='';BAG_SHOW=BAG_PAGE;render()">全部（${SAVE.gear.length}）</button>${Object.keys(SLOTS).filter(k=>k!=="sig"||sigOpen()).map(k=>`<button class="${GEAR_TAB===k?"on":""}" onclick="GEAR_TAB='${k}';BAG_SHOW=BAG_PAGE;render()">${SLOTS[k]}</button>`).join("")}</div>
   <div class="row bagbar"><button class="mini ${BAG_TOOLS?"pri":""}" onclick="BAG_TOOLS=!BAG_TOOLS;render()">🧰 排序・兌換・售出 ${BAG_TOOLS?"▾":"▸"}</button>${simpleBar()}</div>
   ${BAG_TOOLS?`${sortBar()}
     <div class="row" style="margin-bottom:8px"><button class="mini gold" onclick="openGearSwap()">🔄 裝備兌換</button>${["N","R","SR","SSR"].map(q=>`<button class="mini" onclick="sellAllGear('${q}')">💰 一鍵售出 ${q} 裝</button>`).join("")}</div>`:""}
@@ -502,7 +504,8 @@ function openGear(uid){
     <div class="small dim">品質 ${g.roll||100}%（同種裝備數值會浮動）</div>
     ${g.fx&&g.fx.length?`<div class="gfx">隨機詞條：${fxStr(g)}</div>`:`<div class="small dim">沒有隨機詞條</div>`}
     <div class="small dim">可裝備：${gearCls(g.base)}・穿戴等級 Lv.${GEAR_REQ[G.q]}</div>
-    <div class="small dim">套裝：${SETS[setKeyOf(g.base)].name}（2件 ${statStr(SETS[setKeyOf(g.base)][2])}／3件 ${statStr(SETS[setKeyOf(g.base)][3])}）</div>
+    ${G.note?`<div class="small" style="color:var(--gold)">專屬效果：${G.note}</div>`:""}
+    ${G.slot==="sig"?"":`<div class="small dim">套裝：${SETS[setKeyOf(g.base)].name}（2件 ${statStr(SETS[setKeyOf(g.base)][2])}／3件 ${statStr(SETS[setKeyOf(g.base)][3])}）</div>`}
     ${w?`<div class="small" style="color:var(--green)">👤 ${CARDS[w].name} 正在使用</div>`:""}</div></div>
     ${cardSlotsHtml(g)}
     <div class="row" style="margin-top:12px">
@@ -586,7 +589,7 @@ function openExFuse(){if(!FUSE_EX){FUSE_EX=true;BFU=[];}openFuse();}
 function openFuse(){
   BFU=BFU.filter(u=>gearById(u));
   const need=fuseNeed(),base=fuseBase(),unit=FUSE_EX?"件":"雙",name=FUSE_EX?"EX 裝備":"聖煌之靴";
-  const list=SAVE.gear.filter(g=>FUSE_EX?GEAR[g.base].q==="EX"&&(!base||g.base===base):g.base===base)
+  const list=SAVE.gear.filter(g=>FUSE_EX?GEAR[g.base].q==="EX"&&!GEAR[g.base].who&&(!base||g.base===base):g.base===base)
     .sort((a,b)=>a.base===b.base?gearSort(a,b):a.base<b.base?-1:1);
   openModal(`<h3>${FUSE_EX?"✨ EX 裝備合成":"👢 聖煌之靴合成"}</h3>
     <div class="row" style="margin-bottom:8px"><button class="mini" onclick="openGearSwap()">← 回裝備兌換</button></div>

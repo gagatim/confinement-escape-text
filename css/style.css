@@ -912,7 +912,16 @@ html body[class*="bbg-"]{background:transparent} /* body 原本的漸層會蓋�
 }
 /* 電腦戰鬥畫面：敵我兩區高度固定，不因人數、狀態或魔王卡片而變動 */
 @media (min-width:561px){
-  .side.A,.side.B{min-height:clamp(196px,calc((100vh - 370px)/2 + 80px),272px);align-items:center;align-content:center}
+  /* 固定高度：敵方靠上、我方靠下，只縮外側空白，敵我距離不變（魔王卡較高，另外算） */
+  .side.A,.side.B{align-items:center}
+  .side.B{align-content:flex-start}
+  .side.A{align-content:flex-end}
+  .side.A,.side.B{min-height:calc((clamp(196px,calc((100vh - 370px)/2 + 80px),272px) + 203px)/2)}
+  .side.B:has(.bossu){min-height:calc((clamp(196px,calc((100vh - 370px)/2 + 80px),272px) + 261px)/2)}
+}
+@media (min-width:561px) and (max-height:860px){ /* 矮視窗的戰鬥框內距較小 */
+  .side.A,.side.B{min-height:calc((clamp(196px,calc((100vh - 370px)/2 + 80px),272px) + 195px)/2)}
+  .side.B:has(.bossu){min-height:calc((clamp(196px,calc((100vh - 370px)/2 + 80px),272px) + 253px)/2)}
 }
 /* 手機戰鬥畫面：頭像改正方形；下方行動區壓成「名字＋一排按鈕」 */
 @media (max-width:560px){

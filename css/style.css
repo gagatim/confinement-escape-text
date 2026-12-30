@@ -894,9 +894,8 @@ html body[class*="bbg-"]{background:transparent} /* body 原本的漸層會蓋�
 .bdock .bctl{position:absolute;right:8px;top:14px;margin:0;z-index:1;display:flex;gap:6px}
 .bdock .bctl button{min-height:26px;padding:1px 10px;font-size:12px}
 @media (max-width:560px) and (max-height:700px){.bdock .apanel{height:118px}}
-/* 戰鬥中角色卡高度固定：狀態圖示疊在頭像上方，不佔版面高度，出現或消失都不跳動 */
-.side .ucard .ust{position:absolute;left:8px;right:8px;top:28px;height:18px;min-height:0;line-height:18px;font-size:11px;white-space:nowrap;overflow:hidden;text-align:center;background:rgba(0,0,0,.72);border-radius:6px;pointer-events:none}
-.side .ucard .ust:empty{display:none}
+/* 戰鬥中角色卡高度固定：狀態放在數值下方，固定保留一行，出現或消失都不跳動 */
+.side .ucard .ust{height:18px;line-height:18px;font-size:11px;white-space:nowrap;overflow:hidden;text-align:center}
 /* 手機：技能說明鈕移到行動區左上的名字旁，避免被右上的自動／速度鈕蓋住 */
 @media (max-width:560px){.bdock .apanel .skmore{float:none;margin-left:6px}}
 /* 電腦戰鬥畫面：角色卡依視窗高度放大（正方形頭像，最小是原始的 112px），下方行動區壓成一條 */

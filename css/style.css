@@ -900,8 +900,8 @@ html body[class*="bbg-"]{background:transparent} /* body 原本的漸層會蓋�
 @media (max-width:560px){.bdock .apanel .skmore{float:none;margin-left:6px}}
 /* 電腦戰鬥畫面：角色卡依視窗高度放大（正方形頭像，最小是原始的 112px），下方行動區壓成一條 */
 @media (min-width:561px){
-  .side .ucard{width:112px}
-  .side .ucard.bossu{width:170px}
+  .side .ucard{width:130px}
+  .side .ucard.bossu{width:195px}
   .side .uav{aspect-ratio:1}
   .bdock .apanel{height:92px}
   .bdock .kbhint{display:none}
@@ -916,12 +916,8 @@ html body[class*="bbg-"]{background:transparent} /* body 原本的漸層會蓋�
   .side.A,.side.B{align-items:center}
   .side.B{align-content:flex-start}
   .side.A{align-content:flex-end}
-  .side.A,.side.B{min-height:calc((clamp(196px,calc((100vh - 370px)/2 + 80px),272px) + 203px)/2)}
-  .side.B:has(.bossu){min-height:calc((clamp(196px,calc((100vh - 370px)/2 + 80px),272px) + 261px)/2)}
-}
-@media (min-width:561px) and (max-height:860px){ /* 矮視窗的戰鬥框內距較小 */
-  .side.A,.side.B{min-height:calc((clamp(196px,calc((100vh - 370px)/2 + 80px),272px) + 195px)/2)}
-  .side.B:has(.bossu){min-height:calc((clamp(196px,calc((100vh - 370px)/2 + 80px),272px) + 253px)/2)}
+  .side.A,.side.B{min-height:274px}
+  .side.B:has(.bossu){min-height:303px}
 }
 /* 手機戰鬥畫面：頭像改正方形；下方行動區壓成「名字＋一排按鈕」 */
 @media (max-width:560px){

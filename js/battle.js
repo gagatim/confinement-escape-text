@@ -839,7 +839,6 @@ function viewBattle(){
     </div>`;
   return `<div class="btop"><div class="ttl">${B.title}　<span class="dim small">第 ${B.round} 回合</span></div></div>${orderBarHtml(B)}
     <div class="side B ${B.units.filter(u=>u.side===op).length>3?"big":""}">${B.units.filter(u=>u.side===op).map(u=>unitCard(B,u)).join("")}</div>
-    <div class="vs">— ${B.labels[op]} ／ ${B.labels[me]} —</div>
     <div class="side A ${B.units.filter(u=>u.side===me).length>3?"big":""}">${B.units.filter(u=>u.side===me).map(u=>unitCard(B,u)).join("")}</div>
     <div class="bdock">${ctl}${actionPanel(B)}</div>
     <div class="blog" id="blog">${B.log.map(l=>`<div class="${l.cls}">${l.html}</div>`).join("")}</div>`;

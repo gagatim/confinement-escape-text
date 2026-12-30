@@ -913,7 +913,7 @@ html body[class*="bbg-"]{background:transparent} /* body 原本的漸層會蓋�
 }
 /* 電腦戰鬥畫面：敵我兩區高度固定，不因人數、狀態或魔王卡片而變動 */
 @media (min-width:561px){
-  .side.A,.side.B{min-height:clamp(180px,calc((100vh - 370px)/2 + 64px),256px);align-items:center;align-content:center}
+  .side.A,.side.B{min-height:clamp(196px,calc((100vh - 370px)/2 + 80px),272px);align-items:center;align-content:center}
 }
 /* 手機戰鬥畫面：頭像改正方形；下方行動區壓成「名字＋一排按鈕」 */
 @media (max-width:560px){
@@ -939,4 +939,13 @@ html body[class*="bbg-"]{background:transparent} /* body 原本的漸層會蓋�
   .bdock .apanel .btns button{min-width:0}
   .bdock .apanel .skd.open{position:absolute;left:0;right:0;bottom:calc(100% + 6px);margin:0;padding:8px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;max-height:30vh;overflow:auto;z-index:2}
   .bdock .bctl{top:23px}
+}
+/* 行動按鈕大小比照 12/28 版；行動區高度與自動／速度位置不變 */
+@media (min-width:561px){
+  .bdock .apanel .btns button,.bdock .apanel>button{flex:1 1 110px;min-height:46px;font-size:16px;padding:4px 14px}
+  .bdock .apanel .btns button.atk{flex-grow:1.4;font-size:18px}
+}
+@media (max-width:560px){
+  .bdock .apanel .btns button{min-height:44px;font-size:15px}
+  .bdock .apanel .btns button.atk{font-size:16px}
 }

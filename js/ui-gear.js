@@ -567,7 +567,7 @@ function gswapPick(uid){
 function doGearSwap(){
   const t=GSW.q,gs=GSW.pick.map(gearById).filter(Boolean);
   if(gs.length!==GSWAP_COST[t]||gs.some(g=>GEAR[g.base].q!==t||g.lock||gearOwner(g.uid)))return;
-  const g=addGear(gswapSame(gs)||rollGear(t));
+  const same=gswapSame(gs),g=seededRoll("gswap:"+(same||t),()=>addGear(same||rollGear(t))); // 防讀檔重抽
   SAVE.gear=SAVE.gear.filter(x=>!GSW.pick.includes(x.uid)||x===g);GSW.pick=[];
   save();SFX.click();render();
   openModal(`<h3>🔄 兌換完成</h3><div class="ggrid">${gearCard(g,`openGear(${g.uid})`)}</div>

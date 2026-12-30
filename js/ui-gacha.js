@@ -130,7 +130,7 @@ function doBreak(id){
   const o=SAVE.owned[id],b=brOf(id),need=brCost(b);
   if(SAVE.charms.stone<need){toast("突破石不足");return;}
   SAVE.charms.stone-=need;
-  if(rnd()*100<brRate(b)){
+  if(seededRoll("br:"+id,()=>rnd()*100<brRate(b))){ // 防讀檔重抽：這名角色第幾次突破，成敗固定
     o.br=b+1;o.stars=1;BR_RES={id,ok:true,msg:`✨ 突破成功！${CARDS[id].name} 到達突破 ${o.br}`};SFX.ssr();save();render();
     return openModal(`<h3>✨ 突破成功</h3><div class="enhres ok">${CARDS[id].name} 到達突破 ${o.br}！星星回到 1★，全能力再 +1.5%。</div>
       <div class="row"><button class="pri" onclick="BR_RES=null;showCard('${id}')">查看角色</button><button onclick="BR_RES=null;closeModal()">關閉</button></div>`);
@@ -142,10 +142,11 @@ function doPull(n){
   const cost=n===50?FIFTY_COST:n===10?TEN_COST:PULL_COST;
   if(SAVE.gold<cost){toast("金條不足！去遠征或競技場賺一些吧");return;}
   SAVE.gold-=cost;SAVE.pulls+=n;
-  const rs=[];for(let i=0;i<n;i++)rs.push(rollRarity());
+  // 防讀檔重抽：每一張依「第幾抽」固定結果（稀有度、角色各一組序號），單抽、十連、五十連共用
+  const rs=[];for(let i=0;i<n;i++)rs.push(seededRoll("pull",rollRarity));
   if(n===10&&SAVE.firstTen){SAVE.firstTen=false;if(!rs.includes("SSR")){rs[9]="SSR";SAVE.pity=0;}}
   if(n>=10)for(let b=0;b<n;b+=10)if(!rs.slice(b,b+10).some(r=>r==="SR"||r==="SSR"))rs[b+9]="SR"; // 每 10 張一組，至少 1 張 SR 以上
-  const res=rs.map(r=>r==="N"?grantJunk(pick(JUNK_IDS)):grant(pickGacha(r)));
+  const res=rs.map(r=>{const id=seededRoll("pullid",()=>r==="N"?pick(JUNK_IDS):pickGacha(r));return r==="N"?grantJunk(id):grant(id);});
   save();renderHeader();
   showGacha(res);
 }

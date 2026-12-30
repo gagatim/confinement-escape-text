@@ -152,27 +152,27 @@ function confirmEvolve(){
     <div class="row"><button class="pri" onclick="evolveFatty()">🆙 進化</button><button onclick="closeModal()" style="margin-left:auto">取消</button></div>`);
 }
 const FATTY_EXCHANGE=10;
-function fattyCopies(){return SAVE.fattyCopies||0;}
+function fattyCopies(){const o=SAVE.owned.fatty;return o&&o.dup||0;} // 可兌換的數量＝手上的 SR 肥宅重複卡
 const fattyExchangeOpen=()=>(SAVE.prog.fatty||0)>=5; // 通關肥宅物語第 5 章後才開放兌換
 const fattyCanExchange=()=>fattyExchangeOpen()&&fattyCopies()>=FATTY_EXCHANGE;
 function confirmFattyExchange(){
   if(!fattyExchangeOpen()){toast("通關肥宅物語第 5 章後，才能兌換 SSR 肥宅");return;}
-  if(fattyCopies()<FATTY_EXCHANGE){toast(`SR 肥宅還不夠（${fattyCopies()}／${FATTY_EXCHANGE} 張）`);return;}
+  if(fattyCopies()<FATTY_EXCHANGE){toast(`SR 肥宅重複卡還不夠（${fattyCopies()}／${FATTY_EXCHANGE} 張）`);return;}
   const have=SAVE.owned.fatty2;
   openModal(`<h3>🔁 兌換 SSR 肥宅</h3><div class="detail"><div class="av fx-SSR">${avatar("fatty2")}</div><div style="flex:1">
     <div class="rSSR">SSR</div><h2 style="margin:2px 0">肥宅</h2></div></div>
-    <p>用 <b>${FATTY_EXCHANGE} 張</b> SR 肥宅換 1 張 SSR 肥宅（目前 ${fattyCopies()} 張）。${have?`你已經有 SSR 肥宅，兌換會讓他 <b>升 1★</b>${have.stars>=5?"（已滿星，改記成 1 張重複卡）":""}。`:"他會以 1★、Lv.1 加入收藏。"}</p>
-    <p class="dim small">只會扣掉「抽到的張數」，你手上的 SR 肥宅不會消失。</p>
+    <p>用 <b>${FATTY_EXCHANGE} 張</b> SR 肥宅重複卡換 1 張 SSR 肥宅（目前 ${fattyCopies()} 張）。${have?`你已經有 SSR 肥宅，兌換會讓他 <b>升 1★</b>${have.stars>=5?"（已滿星，改記成 1 張重複卡）":""}。`:"他會以 1★、Lv.1 加入收藏。"}</p>
+    <p class="dim small">會扣掉 ${FATTY_EXCHANGE} 張重複卡，SR 肥宅本體和星數不動。</p>
     <div class="row"><button class="pri" onclick="fattyExchange()">🔁 兌換</button><button onclick="closeModal()" style="margin-left:auto">取消</button></div>`);
 }
 function fattyExchange(){
   if(!fattyCanExchange())return;
-  SAVE.fattyCopies-=FATTY_EXCHANGE;
+  SAVE.owned.fatty.dup-=FATTY_EXCHANGE;
   const o=SAVE.owned.fatty2;
   if(!o)SAVE.owned.fatty2={stars:1};
   else if(o.stars<5)o.stars++;
   else o.dup=(o.dup||0)+1; // 已經滿星：記成重複卡，突破後可以用
-  save();SFX.ssr();glog("🔁EXCHANGE","10 張 SR 肥宅換 SSR 肥宅");
+  save();SFX.ssr();glog("🔁EXCHANGE","10 張 SR 肥宅重複卡換 SSR 肥宅");
   render();showCard("fatty2");toast("🔁 兌換成功！");
 }
 function evolveFatty(){

@@ -1115,9 +1115,9 @@ function viewFattyStory(){
   else if(done>=5)evo=SAVE.owned.fatty?`<div class="panel"><b>🆙 肥宅可以進化了！</b><p class="small dim" style="margin:6px 0">SR 肥宅 → SSR 肥宅，等級、星數、突破、裝備全部保留。</p><button class="pri" onclick="confirmEvolve()">🆙 進化</button></div>`
     :`<div class="panel small dim">你還沒有 SR 肥宅。到招募所抽到他之後，就能在這裡進化成 SSR。</div>`;
   else evo=`<div class="panel small dim">🆙 通關第 5 章後，SR 肥宅可以進化成 SSR。（目前進度 ${done}／5 章）</div>`;
-  evo+=`<div class="panel"><b>🔁 SR 肥宅兌換</b>　<span class="small dim">抽到 SR 肥宅 ${fattyCopies()}／${FATTY_EXCHANGE} 張</span>
+  evo+=`<div class="panel"><b>🔁 SR 肥宅兌換</b>　<span class="small dim">擁有 SR 肥宅重複卡 ${fattyCopies()}／${FATTY_EXCHANGE} 張</span>
     <div class="ratebar"><i style="width:${Math.min(100,fattyCopies()/FATTY_EXCHANGE*100)}%"></i></div>
-    <p class="small dim" style="margin:6px 0">${fattyExchangeOpen()?`抽到 ${FATTY_EXCHANGE} 張 SR 肥宅就能換 1 張 SSR 肥宅（已經有的話升 1★）。`:`🔒 通關肥宅物語第 5 章後開放。開放後，抽到 ${FATTY_EXCHANGE} 張 SR 肥宅就能換 1 張 SSR 肥宅（已經有的話升 1★）。`}</p>
+    <p class="small dim" style="margin:6px 0">${fattyExchangeOpen()?`${FATTY_EXCHANGE} 張 SR 肥宅重複卡就能換 1 張 SSR 肥宅（已經有的話升 1★）。`:`🔒 通關肥宅物語第 5 章後開放。開放後，${FATTY_EXCHANGE} 張 SR 肥宅重複卡就能換 1 張 SSR 肥宅（已經有的話升 1★）。`}</p>
     <button class="pri" onclick="confirmFattyExchange()" ${fattyCanExchange()?"":"disabled"}>${fattyExchangeOpen()?"🔁 兌換":"🔒 兌換（尚未開放）"}</button></div>`;
   return `<h2>逃殺遠征</h2>${runTabs()}
   <h3>🍔 肥宅物語（支線・${done}／5 章）</h3>

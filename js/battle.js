@@ -57,7 +57,8 @@ function poison(B,t,d,turns){
   if(d*turns>p.d*p.t)t.st.poison={d,t:turns,by:((B.casting||B.active)||{}).uid||0}; // 不累加：已經中毒時，整份比「每回合傷害×剩餘回合」，只保留總傷害較高的那一份（一樣就保留原本的），不再把兩份拼成更強的毒
 }
 // 暈眩判定：施放者比目標快 +5%、比目標慢 −5%（比當下速度，敵我通用）；p＝技能的基本機率
-function stunRoll(u,t,p){const a=stat(u,"spd"),b=stat(t,"spd");return rnd()<p+(a>b?.05:a<b?-.05:0);}
+const spdAdj=(x,y)=>{const a=stat(x,"spd"),b=stat(y,"spd");return a>b?.05:a<b?-.05:0;}; // x 比 y 快 +5%、慢 −5%（暈眩、閃避共用）
+function stunRoll(u,t,p){return rnd()<p+spdAdj(u,t);}
 function stun(B,t,n){
   if(t.gx&&t.gx.ccres&&rnd()<Math.min(CCRES_CAP,t.gx.ccres)/100){blog(B,`${nm(t)} 抵抗了暈眩！`);fx(B,t,"抵抗","sk");return;} // 控制抗性（尚無來源）
   t.st.stun=Math.max(t.st.stun||0,n);blog(B,`${nm(t)} 被暈眩了！`);fx(B,t,"暈眩","sk");}
@@ -117,7 +118,7 @@ function hit(B,a,t,mult,o={}){
       if(g&&rnd()<.4){blog(B,`${nm(g)} 撲過去替 ${nm(t)} 擋刀！`);t=g;}
     }
   }
-  const evadeChance=Math.min(DODGE_CAP/100,(t.id==="lucky"?.15:(DEF(t.id).evade||0))+(t.id==="tianye"?.15:0)+((t.gx&&t.gx.dodge)||0)/100+(clsOf(t)==="assassin"?.05:0)); // 刺客職業特色：閃避率 +5%；閃避率總和上限 DODGE_CAP
+  const evadeChance=Math.max(0,Math.min(DODGE_CAP/100,spdAdj(t,a)+(t.id==="lucky"?.15:(DEF(t.id).evade||0))+(t.id==="tianye"?.15:0)+((t.gx&&t.gx.dodge)||0)/100+(clsOf(t)==="assassin"?.05:0))); // 刺客職業特色：閃避率 +5%；被打的人比攻擊者快 +5%、慢 −5%；閃避率總和上限 DODGE_CAP、最低 0
   const evadeEff=Math.max(0,evadeChance-((a.gx&&a.gx.acc)||0)/100); // 攻擊者的「命中」：先套上限、再從目標的閃避率扣掉（最低 0）；目前還沒有任何來源（尚未開放取得）
   if(DEF(t.id).absEvade&&rnd()<DEF(t.id).absEvade){ // absEvade＝「絕對閃避」的機率：任何攻擊都可能閃掉（含無視防禦、固定傷害、絕對命中）
     blog(B,`${nm(t)} 發動絕對閃避，${nm(a)} 的攻擊落空了！`);fx(B,t,"MISS","miss");SFX.miss();return 0;}

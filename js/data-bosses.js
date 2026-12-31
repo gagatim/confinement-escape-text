@@ -12,8 +12,8 @@ Object.assign(MONSTERS,{
     passive:{name:"獵殺本能",desc:"暴擊率+25%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 10%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
   voidlord:{name:"虛空主宰",img:true,r:"SSR",leechRed:0.1,hp:667,atk:63,def:8,spd:21,boss2:{hp:.7,atk:.35,spd:2},gx:{dodge:15},
     quote:"我掌控的不只是數據，而是整個禁閉區的規則。",
-    skill:{name:"系統覆寫",cd:3,t:"none",kind:"dmg",desc:"對全體敵人各造成0.8倍攻擊傷害，每人40%機率暈眩1回合。爆氣後再清除敵人所有增益，並使其攻擊降低25%（2回合）。",
-      use(B,u){blog(B,"💠 所有螢幕同時跳出同一行字：「權限已轉移」。","bad");foes(B,u).forEach(t=>{hit(B,u,t,.8,{noSpread:true});if(t.alive&&rnd()<.4)stun(B,t,1);
+    skill:{name:"系統覆寫",cd:3,t:"none",kind:"dmg",desc:"對全體敵人各造成0.8倍攻擊傷害，每人40%機率暈眩1回合。爆氣後再清除敵人所有增益，並使其攻擊降低25%（2回合）。暈眩機率依雙方速度±5%。",
+      use(B,u){blog(B,"💠 所有螢幕同時跳出同一行字：「權限已轉移」。","bad");foes(B,u).forEach(t=>{hit(B,u,t,.8,{noSpread:true});if(t.alive&&stunRoll(u,t,.4))stun(B,t,1);
         if(u.flags.p2&&t.alive){t.buffs=t.buffs.filter(b=>b.v<0);buff(B,t,"atk",-Math.max(1,Math.round(stat(t,"atk")*.25)),2);}});}},
     passive:{name:"虛體",desc:"閃避率+15%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 10%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
   fatejudge:{name:"命運裁決者",img:true,r:"SSR",leechRed:0.3,hp:1666,atk:138,def:32,spd:36,drp:.15,boss2:{hp:.7,atk:.35,spd:2},
@@ -47,8 +47,8 @@ Object.assign(MONSTERS,{
     passive:{name:"霸者之威",desc:"受到的傷害降低25%；暴擊率+15%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 50%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}},
   endwalker:{name:"終焉行者",img:true,r:"SSR",leechRed:0.7,hp:20000,atk:1080,def:320,spd:240,drp:.25,boss2:{hp:.7,atk:.35,spd:2},gx:{crit:15,steal:15},
     quote:"最後一個活著的，才是真正的勝者",
-    skill:{name:"終焉",cd:3,t:"none",kind:"dmg",desc:"對全體敵人各造成1.2倍攻擊傷害。爆氣後改為1.6倍，每人30%機率暈眩。",
-      use(B,u){blog(B,"⛓ 「遊戲結束。」","bad");foes(B,u).forEach(t=>{hit(B,u,t,u.flags.p2?1.6:1.2,{noSpread:true});if(u.flags.p2&&t.alive&&rnd()<.3)stun(B,t,1);});}},
+    skill:{name:"終焉",cd:3,t:"none",kind:"dmg",desc:"對全體敵人各造成1.2倍攻擊傷害。爆氣後改為1.6倍，每人30%機率暈眩。暈眩機率依雙方速度±5%。",
+      use(B,u){blog(B,"⛓ 「遊戲結束。」","bad");foes(B,u).forEach(t=>{hit(B,u,t,u.flags.p2?1.6:1.2,{noSpread:true});if(u.flags.p2&&t.alive&&stunRoll(u,t,.3))stun(B,t,1);});}},
     passive:{name:"最後的勝者",desc:"受到的傷害降低25%；暴擊率+15%、吸血15%。｜吸血減免：玩家對自己造成傷害時，吸血效果減少 70%。｜激動模式（面對 5 人以上的隊伍時啟動）：單體攻擊擴散 20%，技能傷害 +10%，普通攻擊 +10%。"}}
 });
 // 偽永夜帝王：雙帳號合作討伐專用（不在 BOSS_LIST 裡，只能從「網路對戰」開合作房間打）。素質目前與永夜帝王相同，圖片是永夜帝王調暗的版本（images/bosses/fakenight_1／2.webp）
@@ -73,7 +73,7 @@ const BOSS_MINION={
     skill:{name:"天命一擊",cd:3,t:"enemy",kind:"dmg",desc:"造成2.0倍攻擊傷害。",use(B,u,t){blog(B,"⚔️ 近衛高舉長劍：「奉天命！」","bad");hit(B,u,t,2.0);}},
     passive:{name:"近衛之威",desc:"暴擊率+15%。"}},
   endwalker:{name:"終焉信徒",emoji:"🕯️",regenp:.03,
-    skill:{name:"終焉低語",cd:3,t:"none",kind:"dmg",desc:"對全體敵人各造成0.6倍攻擊傷害，每人20%機率暈眩1回合。",use(B,u){blog(B,"🕯️ 信徒們低聲吟誦：「終焉將至。」","bad");foes(B,u).forEach(t=>{hit(B,u,t,.6);if(t.alive&&rnd()<.2)stun(B,t,1);});}},
+    skill:{name:"終焉低語",cd:3,t:"none",kind:"dmg",desc:"對全體敵人各造成0.6倍攻擊傷害，每人20%機率暈眩1回合。暈眩機率依雙方速度±5%。",use(B,u){blog(B,"🕯️ 信徒們低聲吟誦：「終焉將至。」","bad");foes(B,u).forEach(t=>{hit(B,u,t,.6);if(t.alive&&stunRoll(u,t,.2))stun(B,t,1);});}},
     passive:{name:"殉道者",desc:"每回合開始恢復3%最大生命。"}}
 };
 BOSS_MINION.fakenight={...BOSS_MINION.nightemperor,name:"偽夜行者"}; // 偽永夜帝王帶 4 隻（見 startCoopBattle），素質同樣是偽王的 1/3

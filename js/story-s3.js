@@ -358,8 +358,8 @@ Object.assign(S3_CH[5],{
 Object.assign(MONSTERS,{
   puppeteer:{name:"提線師",emoji:"🎭",r:"SSR",pic:true,hp:178,atk:23,def:8,spd:9,dr:3,
     skills:[
-      {name:"牽線",cd:3,t:"enemy",kind:"dmg",desc:"造成1.7倍攻擊傷害，目標有50%機率被線纏住，暈眩1回合。",
-        use(B,u,t){blog(B,`🎭 銀線一抖，${nm(t)} 的手腳不聽使喚了。`,"bad");hit(B,u,t,1.7);if(t.alive&&rnd()<.5)stun(B,t,1);}},
+      {name:"牽線",cd:3,t:"enemy",kind:"dmg",desc:"造成1.7倍攻擊傷害，目標有50%機率被線纏住，暈眩1回合。暈眩機率依雙方速度±5%。",
+        use(B,u,t){blog(B,`🎭 銀線一抖，${nm(t)} 的手腳不聽使喚了。`,"bad");hit(B,u,t,1.7);if(t.alive&&stunRoll(u,t,.5))stun(B,t,1);}},
       {name:"演出開始",cd:5,t:"none",kind:"dmg",desc:"對全體敵人各造成0.7倍攻擊傷害，並使其速度-2（2回合）。",
         use(B,u){blog(B,"🎭 「各位觀眾，演出開始。」所有人的手腳，都被線輕輕提了起來。","bad");foes(B,u).forEach(t=>{hit(B,u,t,.7,{noSpread:true});if(t.alive)buff(B,t,"spd",-2,2);});}}],
     passive:{name:"線在我手上",desc:"受到的傷害-3。"}}

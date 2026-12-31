@@ -190,8 +190,8 @@ function hit(B,a,t,mult,o={}){
 }
 // 天幻葉：幻葉亂舞的兩次攻擊（ign＝額外無視的防禦比例）
 function tianyeDance(B,u,t,ign){
-  hit(B,u,t,1,{defIgn:ign});
-  if(t.alive)hit(B,u,t,1,{defIgn:ign});
+  hit(B,u,t,1.3,{defIgn:ign});
+  if(t.alive)hit(B,u,t,1.3,{defIgn:ign});
 }
 // 主人（同隊、活著）在場時，天幻葉的羈絆「主人的寵愛」生效
 const tianyeBond=(B,u)=>B.units.some(x=>x.side===u.side&&x.alive&&x.id==="master");

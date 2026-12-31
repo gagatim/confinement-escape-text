@@ -8,7 +8,7 @@ function viewStory(){
 /* ---- 分析：所有角色的初始素質（1★、Lv.1，不含裝備與突破），點表頭排序 ---- */
 function viewAnalysis(){
   const cols=[["name","角色"],["r","稀有度"],["hp","生命"],["atk","攻擊"],["def","防禦"],["spd","速度"],["sum","總和"]];
-  const rows=Object.keys(CARDS).map(id=>{const c=CARDS[id];return {id,name:c.name,r:c.r,hp:c.hp,atk:c.atk,def:c.def,spd:c.spd,sum:c.hp+c.atk+c.def+c.spd,story:!!c.story};});
+  const rows=Object.keys(CARDS).filter(id=>!CARDS[id].hide).map(id=>{const c=CARDS[id];return {id,name:c.name,r:c.r,hp:c.hp,atk:c.atk,def:c.def,spd:c.spd,sum:c.hp+c.atk+c.def+c.spd,story:!!c.story};});
   const key=ANA_SORT;
   rows.sort((a,b)=>key==="name"?a.name.localeCompare(b.name):key==="r"?R_ORDER[a.r]-R_ORDER[b.r]||b.sum-a.sum:b[key]-a[key]||R_ORDER[a.r]-R_ORDER[b.r]);
   const top={};["hp","atk","def","spd","sum"].forEach(k=>top[k]=Math.max(...rows.map(x=>x[k])));

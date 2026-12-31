@@ -141,6 +141,7 @@ function hit(B,a,t,mult,o={}){
   if(a.id==="tianye"&&a.flags.leaf)d*=1.15; // 天幻葉被動「葉影」：閃避成功後，下一次攻擊（普通攻擊或整個技能）傷害 +15%
   if(a.flags&&a.flags.frenzy)d*=1.1; // 激動模式
   if(t.st.mark)d*=1.5;
+  if(t.st.bitten){d*=1.1;t.st.bitten=0;} // 獸王「獵物標記」：只加成下一次受到的攻擊
   if(t.st.curse)d*=1.15; // 占卜師「厄運宣告」的標記：另一個狀態，和偵探的標記相乘
   if(a.id==="editor"&&t.st.mark)d*=1.25; // 剪輯師「無情剪輯」
   if(a.id==="scribe"&&t.st.mark)d*=1.25; // 代筆人「白紙黑字」
@@ -182,12 +183,15 @@ function hit(B,a,t,mult,o={}){
   if(t.id==="fatty2"&&t.hp>0)fattyExp(B,t); // 肥宅（SSR）「肥肉坦克 Lv.99」
   if(t.hp<=0)handleDeath(B,t,a);
   else if(!o.counter&&a.alive&&a!==t){
-    if(t.id==="tamer"&&rnd()<.25){blog(B,`🐕 獵犬撲向 ${nm(a)}！`);hit(B,t,a,1,{fixed:3,counter:true});}
+    if(t.id==="beastking"&&rnd()<.35){blog(B,`🐕 獵犬撲向 ${nm(a)}！`);houndHit(B,t,a,.6,{counter:true});}
+    else if(t.id==="tamer"&&rnd()<.25){blog(B,`🐕 獵犬撲向 ${nm(a)}！`);hit(B,t,a,1,{fixed:3,counter:true});}
     else if(t.id==="magistrate"&&rnd()<.3){blog(B,`🔨 ${nm(t)}：「法不容情。」反手一槌。`);hit(B,t,a,1.3,{counter:true});} // 法官被動「法不容情」：30% 反擊 1.3 倍
     else if(t.st.counter>0){blog(B,`${nm(t)} 反擊！`);hit(B,t,a,.8,{counter:true});}
   }
   return d;
 }
+// 獸王的獵犬攻擊：咬中且目標還活著就掛上「獵物標記」
+function houndHit(B,u,t,mult,o){if(hit(B,u,t,mult,o)&&t.alive)t.st.bitten=1;}
 // 天幻葉：幻葉亂舞的兩次攻擊（ign＝額外無視的防禦比例）
 function tianyeDance(B,u,t,ign){
   hit(B,u,t,1.3,{defIgn:ign});
@@ -652,6 +656,7 @@ function unitCard(B,u){
   if(u.st.evade)st.push(stIcon("dodge")+"×"+u.st.evade);
   if(u.st.guard)st.push("🛡");
   if(u.st.mark)st.push("🎯");
+  if(u.st.bitten)st.push("🐾");
   if(u.st.curse)st.push("🔮");
   if(u.st.counter)st.push("⚡");
   if(B.wall[u.side])st.push("🧱");

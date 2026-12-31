@@ -140,7 +140,7 @@ function openDexVideo(g,i){
 }
 function viewCodex(){
   if(CODEX_TAB==="video")return `<h2>圖鑑</h2>${codexTabs()}${codexVideos()}`;
-  const ids=sortedIds().concat(Object.keys(CARDS).filter(id=>CARDS[id].off&&!SAVE.owned[id])).filter(id=>!DEX_CLS||CARDS[id].cls===DEX_CLS); // 尚未開放取得的角色也在圖鑑展示
+  const ids=sortedIds().concat(Object.keys(CARDS).filter(id=>CARDS[id].off&&!CARDS[id].hide&&!SAVE.owned[id])).filter(id=>!DEX_CLS||CARDS[id].cls===DEX_CLS); // 尚未開放取得的角色也在圖鑑展示
   return `<h2>圖鑑</h2>${codexTabs()}
   <h3>遊戲角色（${ownedCount()}/${CARD_IDS.length}）</h3>
   ${clsFilter(DEX_CLS,"setDexCls")}
@@ -204,9 +204,11 @@ function showCard(id){
     </div></div>
     ${skillHtml(c)}
     ${o?skinHtml(id):""}
-    ${c.evolveFrom?`<div class="sk small"><b>🆙 進化角色</b><br>《肥宅物語》通關後由 SR 肥宅進化，或用 10 張 SR 肥宅重複卡兌換取得，不進招募池。<b>無法合成、熔煉、遣散</b>，不能當「轉換」的來源（可以當轉換的目標）。</div>`:""}
+    ${id==="fatty2"?`<div class="sk small"><b>🆙 進化角色</b><br>《肥宅物語》通關後由 SR 肥宅進化，或用 10 張 SR 肥宅重複卡兌換取得，不進招募池。<b>無法合成、熔煉、遣散</b>，不能當「轉換」的來源（可以當轉換的目標）。</div>`:""}
     ${id==="fatty"?`<div class="sk small"><b>🔁 SSR 肥宅</b><br>擁有 SR 肥宅重複卡 ${fattyCopies()}／${FATTY_EXCHANGE} 張，${fattyExchangeOpen()?`滿 ${FATTY_EXCHANGE} 張可以換 1 張 SSR 肥宅。`:`🔒 通關肥宅物語第 5 章後，滿 ${FATTY_EXCHANGE} 張可以換 1 張 SSR 肥宅。`}SR 肥宅不提供合成。<div class="row" style="margin-top:6px"><button class="mini ${fattyCanExchange()?"pri":""}" onclick="closeModal();confirmFattyExchange()" ${fattyCanExchange()?"":"disabled"}>${fattyExchangeOpen()?"🔁 兌換 SSR 肥宅":"🔒 兌換（尚未開放）"}</button></div></div>`:""}
     ${id==="fatty"&&o&&(SAVE.prog.fatty||0)>=5&&!SAVE.owned.fatty2?`<div class="sk small"><b>🆙 可以進化！</b><br>《肥宅物語》已通關，這位肥宅可以進化成 SSR。<div class="row" style="margin-top:6px"><button class="pri" onclick="closeModal();confirmEvolve()">🆙 進化成 SSR</button></div></div>`:""}
+    ${c.evolveFrom&&id!=="fatty2"?`<div class="sk small"><b>🆙 進化角色</b><br>用 ${EVO_EXCHANGE[id].copies} 張 SR ${CARDS[c.evolveFrom].name}重複卡兌換取得（需${EVO_EXCHANGE[id].need}），不進招募池。<b>無法合成、熔煉、遣散</b>，不能當「轉換」的來源（可以當轉換的目標）。</div>`:""}
+    ${Object.entries(EVO_EXCHANGE).filter(([to,E])=>to!=="fatty2"&&E.from===id&&!CARDS[to].off).map(([to,E])=>`<div class="sk small"><b>🔁 SSR ${CARDS[to].name}</b><br>擁有 SR ${c.name}重複卡 ${evoCopies(to)}／${E.copies} 張，${E.open()?"":"🔒 "+E.need+"後，"}滿 ${E.copies} 張可以換 1 張 SSR ${CARDS[to].name}。<div class="row" style="margin-top:6px"><button class="mini ${evoCan(to)?"pri":""}" onclick="closeModal();confirmExchange('${to}')" ${evoCan(to)?"":"disabled"}>🔁 兌換 SSR ${CARDS[to].name}</button></div></div>`).join("")}
     ${c.off?`<div class="sk small"><b>🔒 尚未開放</b><br>這位角色還在準備中，目前無法取得，只先在圖鑑展示。</div>`:""}
     ${c.story&&!c.evolveFrom?`<div class="sk small"><b>📖 劇情角色</b><br>《名冊》故事線的同伴。通關第 ${c.gachaCh} 章後可以在招募所抽到。<b>無法合成、熔煉、遣散</b>，不能當「轉換」的來源（可以當轉換的目標）。</div>`:""}
     ${o&&fruitVisible(id)?fruitHtml(id):""}

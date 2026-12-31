@@ -217,7 +217,8 @@ const COIN_WAVES=[
   [["dragon",2400,60,14,18]],
   [["champ",900,35,12,16],["flame",900,35,12,16],["skull",900,35,12,16]],
   [["vamp",900,35,12,16],["merchant",3000,80,18,20],["poison",900,35,12,16]]];
-const coinWave=w=>COIN_WAVES[w-1].map(([k,hp,atk,def,spd])=>{const id="coin"+k,D=MONSTERS[id];return {id,stars:1,maxHp:hp,atk:atk-D.atk,def:def-D.def,spd:spd-D.spd};});
+const COIN_POWER=1.4; // 敵人強度倍率（生命、攻擊、防禦；速度不變）。要調難度改這個數字就好
+const coinWave=w=>COIN_WAVES[w-1].map(([k,h,a,d,spd])=>{const [hp,atk,def]=[h,a,d].map(v=>Math.round(v*COIN_POWER)),id="coin"+k,D=MONSTERS[id];return {id,stars:1,maxHp:hp,atk:atk-D.atk,def:def-D.def,spd:spd-D.spd};});
 function coinTriesLeft(){const c=SAVE.coin;return c&&c.d===coopToday()?Math.max(0,COIN_TRIES-c.a):COIN_TRIES;}
 function viewCoin(){
   return `<h2>逃殺遠征</h2>${runTabs()}

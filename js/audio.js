@@ -166,7 +166,7 @@ function bgmWant(){
   if(VIEW==="duel")return "duel";
   if(VIEW==="run"&&RUN&&RUN.active)return RUN.ch===ABYSS?"abyss":"run";
   if(VIEW==="story")return "story"; // 老國王的故事頁：莊嚴的合唱曲
-  if(VIEW==="gacha"||VIEW==="team"||VIEW==="dex"||VIEW==="gear"||VIEW==="log"||VIEW==="qa"||VIEW==="tips"||VIEW==="plan")return "town"; // 招募、隊伍、裝備、更新說明、Q&A：輕鬆的中世紀風
+  if(VIEW==="gacha"||VIEW==="team"||VIEW==="dex"||VIEW==="gear"||VIEW==="fuse"||VIEW==="log"||VIEW==="qa"||VIEW==="tips"||VIEW==="plan")return "town"; // 招募、隊伍、裝備、更新說明、Q&A：輕鬆的中世紀風
   if(VIEW==="home"&&Date.now()<XMAS_END)return "xmas";
   return "main";
 }

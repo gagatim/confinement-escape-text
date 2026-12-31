@@ -584,6 +584,17 @@ const fuseNeed=()=>FUSE_EX?EX_FUSE_NEED:BOOT_FUSE_NEED;
 // 這次合成的款式：靴子固定；EX 由第一件選的決定（還沒選是 null）
 const fuseBase=()=>FUSE_EX?(gearById(BFU[0])||{}).base||null:BOOT_FUSE_BASE;
 const fuseOk=(g,base)=>g.base===base&&!g.lock&&!gearOwner(g.uid);
+// 整備室「合成」分頁：裝備同款合成的入口（裝備兌換視窗裡的按鈕也保留）
+function viewFuse(){
+  const free=g=>!g.lock&&!gearOwner(g.uid);
+  const boots=SAVE.gear.filter(g=>g.base===BOOT_FUSE_BASE&&free(g)).length;
+  const ex=SAVE.gear.filter(g=>GEAR[g.base].q==="EX"&&!GEAR[g.base].who&&free(g));
+  const same=Math.max(0,...ex.map(g=>ex.filter(x=>x.base===g.base).length)); // 同一款最多有幾件
+  return `<h2>✨ 裝備合成</h2>
+    <p class="dim small">投入同款裝備換 1 件新的同款，品質浮動與詞條重新抽。上鎖或穿在角色身上的不能投入。</p>
+    <div class="row">${bootFuseOpen()?`<button class="gold" onclick="openBootFuse()">👢 聖煌之靴合成（可用 ${boots}／需 ${BOOT_FUSE_NEED}）</button>`:""}
+      <button class="gold" onclick="openExFuse()">✨ EX 合成（同款最多 ${same}／需 ${EX_FUSE_NEED}）</button></div>`;
+}
 function openBootFuse(){if(!bootFuseOpen())return;if(FUSE_EX){FUSE_EX=false;BFU=[];}openFuse();}
 function openExFuse(){if(!FUSE_EX){FUSE_EX=true;BFU=[];}openFuse();}
 function openFuse(){

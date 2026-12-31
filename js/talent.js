@@ -30,7 +30,7 @@ const TAL_PCT={crit:1,steal:1,dodge:1,dr:1};
 const talCost=i=>i===TAL_LEN-1?TAL_CAP_COST:1; // i＝節點順位（0～4）
 const talId=(b,i)=>b+(i+1);
 const talStr=st=>Object.keys(st).map(k=>`${TAL_LBL[k]}+${st[k]}${TAL_PCT[k]?"%":""}`).join(" ");
-function talPoints(id){const o=SAVE.owned[id];if(!o)return 0;return Math.min(10,Math.floor((o.lv||1)/10))+Math.min(5,Math.floor((o.br||0)/2));}
+function talPoints(id){const o=SAVE.owned[id];if(!o)return 0;return Math.min(10,Math.floor((o.lv||1)/10))+Math.min(5,Math.floor((o.rb?BR_MAX:o.br||0)/2));}
 function talOwned(id){const o=SAVE.owned[id];return (o&&o.tal)||{};}
 function talSpent(id){
   const t=talOwned(id),br=TAL_CLASS[CARDS[id].cls]||[];let n=0;

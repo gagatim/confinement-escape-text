@@ -110,15 +110,36 @@ const BR_MAX=10;
 function brRate(b){return Math.round(30*Math.pow(.85,b));}
 function brCost(b){return 2+b*2;}
 function brOf(id){const o=SAVE.owned[id];return o&&o.br||0;}
-function canBreak(id){const o=SAVE.owned[id];return !!o&&o.stars>=5&&brOf(id)<BR_MAX;}
+function canBreak(id){const o=SAVE.owned[id];return !!o&&o.stars>=5&&brOf(id)<BR_MAX&&rbOf(id)<RB_MAX;}
+/* 轉生：突破10＋5★ 可轉生，突破歸 0、星數維持 5★、能力全部保留，再加固定加成（見 cardStats）。
+   尚未開放：只有本機開啟（file: 或 localhost）看得到按鈕。
+   ⚠ 開放前必須先特別詢問使用者，使用者明確說要開放才可以改下面的 REBIRTH_OPEN（怕嚴重影響遊戲平衡） */
+const REBIRTH_OPEN=location.protocol==="file:"||location.hostname==="localhost"||location.hostname==="127.0.0.1";
+function rbOf(id){const o=SAVE.owned[id];return o&&o.rb||0;}
+function canRebirth(id){const o=SAVE.owned[id];return REBIRTH_OPEN&&!!o&&o.stars>=5&&brOf(id)>=BR_MAX&&rbOf(id)<RB_MAX;}
+function confirmRebirth(id){
+  const r=rbOf(id),sc=lvScale(id),a=cardStats(id,5,sc,BR_MAX,r),b=cardStats(id,5,sc,BR_MAX,r+1);
+  openModal(`<h3>🔁 轉生 ${CARDS[id].name}</h3>
+    <p>突破次數歸 <b>0</b>，星星維持 <b>5★</b>，目前的能力<b>全部保留</b>，再加上轉生獎勵。</p>
+    <p class="small">轉生 ${r}：${stRow([["hp",a.maxHp],["atk",a.atk],["def",a.def],["spd",a.spd]])}<br>轉生 ${r+1}：${stRow([["hp",b.maxHp],["atk",b.atk],["def",b.def],["spd",b.spd]])}</p>
+    <p class="dim small">轉生後的突破不會讓星星歸 1★，需要的突破石和成功率跟第一輪一樣。最多轉生 ${RB_MAX} 次。</p>
+    <div class="row"><button class="pri" onclick="doRebirth('${id}')">🔁 轉生</button><button onclick="showCard('${id}')">返回</button></div>`);
+}
+function doRebirth(id){
+  if(!canRebirth(id))return;
+  const o=SAVE.owned[id];o.rb=rbOf(id)+1;o.br=0;o.stars=5;
+  save();SFX.ssr();render();showCard(id);toast(`${CARDS[id].name} 完成第 ${o.rb} 次轉生`);
+}
+function testRebirth(id){const o=SAVE.owned[id];if(!REBIRTH_OPEN||!o)return;o.br=BR_MAX;o.stars=5;save();render();showCard(id);}
 function confirmBreak(id){
   const b=brOf(id),cur=cardStats(id,5,1,b),nx=cardStats(id,1,1,b+1),need=brCost(b),have=SAVE.charms.stone;
+  const reb=rbOf(id);
   openModal(`<h3>✨ 突破 ${CARDS[id].name}</h3>
     ${BR_RES&&BR_RES.id===id?`<div class="enhres ${BR_RES.ok?"ok":"bad"}">${BR_RES.msg}</div>`:""}
     <p>成功率 <b style="color:var(--gold)">${brRate(b)}%</b>，需要 <b>💎突破石 ×${need}</b>（持有 ${have}）。</p>
-    <p class="small">成功：星星回到 <b>1★</b> 重新累積，目前的能力<b>全部保留</b>，另外全能力 <b style="color:var(--gold)">+1.5%</b>（突破後每升 1 星 +2.5%）。<br>
+    <p class="small">${reb?`成功：星星維持 <b>5★</b>，能力不變；突破到 ${BR_MAX} 次可以再次轉生。`:`成功：星星回到 <b>1★</b> 重新累積，目前的能力<b>全部保留</b>，另外全能力 <b style="color:var(--gold)">+1.5%</b>（突破後每升 1 星 +2.5%）。`}<br>
     <span style="color:#ff8a8a">失敗：突破石消失，但<b>不會降星</b>。</span></p>
-    <p class="small">突破 ${b} 5★：${stRow([["hp",cur.maxHp],["atk",cur.atk]])} → 突破 ${b+1} 1★：${stRow([["hp",nx.maxHp],["atk",nx.atk]])}</p>
+    <p class="small" ${reb?"hidden":""}>突破 ${b} 5★：${stRow([["hp",cur.maxHp],["atk",cur.atk]])} → 突破 ${b+1} 1★：${stRow([["hp",nx.maxHp],["atk",nx.atk]])}</p>
     <p class="dim small">突破石：商店購買、主線魔王、深淵守門者、練功房掉落。突破越多次，需要的突破石越多、成功率越低（最多 ${BR_MAX} 次）。</p>
     <div class="row"><button class="pri" onclick="doBreak('${id}')" ${have<need?"disabled":""}>✨ 突破（💎×${need}）</button>
     ${have<need?`<button class="gold" onclick="SHOP_TAB='charm';closeModal();go('shop')">🛒 去買突破石</button>`:""}
@@ -131,8 +152,8 @@ function doBreak(id){
   if(SAVE.charms.stone<need){toast("突破石不足");return;}
   SAVE.charms.stone-=need;
   if(seededRoll("br:"+id,()=>rnd()*100<brRate(b))){ // 防讀檔重抽：這名角色第幾次突破，成敗固定
-    o.br=b+1;o.stars=1;BR_RES={id,ok:true,msg:`✨ 突破成功！${CARDS[id].name} 到達突破 ${o.br}`};SFX.ssr();save();render();
-    return openModal(`<h3>✨ 突破成功</h3><div class="enhres ok">${CARDS[id].name} 到達突破 ${o.br}！星星回到 1★，全能力再 +1.5%。</div>
+    o.br=b+1;if(!o.rb)o.stars=1;BR_RES={id,ok:true,msg:`✨ 突破成功！${CARDS[id].name} 到達突破 ${o.br}`};SFX.ssr();save();render();
+    return openModal(`<h3>✨ 突破成功</h3><div class="enhres ok">${CARDS[id].name} 到達突破 ${o.br}！${o.rb?"星星維持 5★。":"星星回到 1★，全能力再 +1.5%。"}</div>
       <div class="row"><button class="pri" onclick="BR_RES=null;showCard('${id}')">查看角色</button><button onclick="BR_RES=null;closeModal()">關閉</button></div>`);
   }
   BR_RES={id,ok:false,msg:`💥 突破失敗……💎突破石 ×${need} 消失了（星數沒有變）`};SFX.lose();save();render();confirmBreak(id);

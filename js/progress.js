@@ -180,3 +180,75 @@ function startDino(zi){
     }});
 }
 
+/* ===================== 金幣關 ===================== */
+// 遠征頁的專區：連續 10 關（同一場戰鬥，血量不回復），10 關全過才有金幣和經驗，沒有掉落物。
+// 2026-12-31 使用者同意開放。
+const COIN_OPEN=true;
+const COIN_GOLD=1500,COIN_EXP=600,COIN_TRIES=10,COIN_MAXROUND=1000; // tries＝每天挑戰次數（戰敗也算），通關就領獎
+const coinAll=(B,u,m)=>foes(B,u).forEach(t=>hit(B,u,t,m,{noSpread:true}));
+const coinRand=(B,u,n,m)=>{for(let i=0;i<n;i++){const l=foes(B,u);if(l.length)hit(B,u,pick(l),m);}};
+const coinSk=(name,t,desc,use)=>({name,cd:3,t,kind:"dmg",desc,use});
+// [代號, 名稱, 表情, 稀有度, 生命, 攻擊, 防禦, 速度, 技能]（素質是第一次登場時的值；各關實際數值看 COIN_WAVES）
+[["fox","狐耳少年","🦊","R",450,16,6,8,coinSk("狐火","enemy","對1名敵人造成1.2倍攻擊傷害。",(B,u,t)=>hit(B,u,t,1.2))],
+ ["ghost","幽靈少女","👻","R",450,16,6,8,coinSk("寒霜低語","none","對全體敵人各造成0.5倍攻擊傷害。",(B,u)=>coinAll(B,u,.5))],
+ ["flame","火焰魔女","🔥","R",520,19,7,10,coinSk("烈焰爆","none","對全體敵人各造成0.7倍攻擊傷害。",(B,u)=>coinAll(B,u,.7))],
+ ["thunder","雷電少年","⚡","R",520,19,7,10,coinSk("雷擊","enemy","對1名敵人造成1.3倍攻擊傷害，25%機率暈眩1回合。暈眩機率依雙方速度±5%。",(B,u,t)=>{hit(B,u,t,1.3);if(t.alive&&stunRoll(u,t,.25))stun(B,t,1);})],
+ ["vamp","吸血鬼小王子","🦇","SR",600,22,8,11,coinSk("血之渴望","enemy","對1名敵人造成1.2倍攻擊傷害，回復傷害一半的生命。",(B,u,t)=>{const d=hit(B,u,t,1.2);heal(B,u,Math.round(d*.5));})],
+ ["poison","毒藥公主","🍷","SR",600,22,8,11,coinSk("毒酒宴","none","使全體敵人中毒，持續3回合。",(B,u)=>{const d=Math.max(2,Math.round(stat(u,"atk")*.2));foes(B,u).forEach(t=>poison(B,t,d,3));})],
+ ["skull","骷髏騎士","💀","SR",700,25,9,12,coinSk("死亡重斬","enemy","對1名敵人造成1.5倍攻擊傷害。",(B,u,t)=>hit(B,u,t,1.5))],
+ ["puppet","木偶師少年","🧵","SR",700,25,9,12,coinSk("絲線操控","enemy","對1名敵人造成1倍攻擊傷害，35%機率暈眩1回合。暈眩機率依雙方速度±5%。",(B,u,t)=>{hit(B,u,t,1);if(t.alive&&stunRoll(u,t,.35))stun(B,t,1);})],
+ ["champ","競技場冠軍","🏆","SSR",2000,45,12,16,coinSk("冠軍連斬","none","隨機攻擊敵人3次，每次0.6倍攻擊傷害。",(B,u)=>coinRand(B,u,3,.6))],
+ ["clown","小丑少年","🤡","SR",800,30,10,14,coinSk("驚嚇撲克","none","隨機攻擊敵人4次，每次0.4倍攻擊傷害。",(B,u)=>coinRand(B,u,4,.4))],
+ ["illus","幻術師","🎩","SR",800,30,10,14,coinSk("鏡中幻影","none","自己和同伴各回復15%最大生命。",(B,u)=>mates(B,u).forEach(x=>heal(B,x,Math.round(x.maxHp*.15))))],
+ ["mermaid","黑化人魚公主","🧜","SR",850,33,11,15,coinSk("深海之歌","none","對全體敵人各造成0.6倍攻擊傷害，自己回復10%最大生命。",(B,u)=>{coinAll(B,u,.6);heal(B,u,Math.round(u.maxHp*.1));})],
+ ["dragon","龍族少年","🐉","SSR",2400,60,14,18,coinSk("龍氣","none","對全體敵人各造成0.8倍攻擊傷害。",(B,u)=>coinAll(B,u,.8))],
+ ["merchant","黑市商人","💰","SSR",3000,80,18,20,coinSk("金幣風暴","none","對全體敵人各造成0.8倍攻擊傷害。",(B,u)=>coinAll(B,u,.8))]
+].forEach(([k,name,emoji,r,hp,atk,def,spd,skill])=>{MONSTERS["coin"+k]={name,emoji,r,hp,atk,def,spd,skill,pic:true,passive:{name:"無被動",desc:"沒有特殊能力。"}};});
+MONSTERS.coinmerchant.passive={name:"重金護身",desc:"生命低於一半時，攻擊 +30%。"};
+// 每關：[代號, 生命, 攻擊, 防禦, 速度]
+const COIN_WAVES=[
+  [["fox",450,16,6,8],["ghost",450,16,6,8]],
+  [["flame",520,19,7,10],["thunder",520,19,7,10]],
+  [["vamp",600,22,8,11],["poison",600,22,8,11]],
+  [["skull",700,25,9,12],["puppet",700,25,9,12]],
+  [["champ",2000,45,12,16]],
+  [["clown",800,30,10,14],["illus",800,30,10,14]],
+  [["mermaid",850,33,11,15],["ghost",850,33,11,15]],
+  [["dragon",2400,60,14,18]],
+  [["champ",900,35,12,16],["flame",900,35,12,16],["skull",900,35,12,16]],
+  [["vamp",900,35,12,16],["merchant",3000,80,18,20],["poison",900,35,12,16]]];
+const coinWave=w=>COIN_WAVES[w-1].map(([k,hp,atk,def,spd])=>{const id="coin"+k,D=MONSTERS[id];return {id,stars:1,maxHp:hp,atk:atk-D.atk,def:def-D.def,spd:spd-D.spd};});
+function coinTriesLeft(){const c=SAVE.coin;return c&&c.d===coopToday()?Math.max(0,COIN_TRIES-c.a):COIN_TRIES;}
+function viewCoin(){
+  return `<h2>逃殺遠征</h2>${runTabs()}
+  <div class="panel"><h3 style="margin-top:0">🪙 金幣關</h3>
+    <p>連續 <b>${COIN_WAVES.length}</b> 關。打完一關<b>馬上接著下一關</b>，中間不會回血，也不能換人。</p>
+    <ul class="dim small" style="padding-left:18px;margin:0">
+      <li>第 5、8 關有小頭目，第 10 關是黑市商人。</li>
+      <li>每天最多挑戰 <b>${COIN_TRIES}</b> 次（今天還剩 <b>${coinTriesLeft()}</b> 次；一開打就算一次，戰敗也算）。</li>
+      <li>獎勵：<b>${COIN_WAVES.length} 關全部通過</b>可得 🪙${COIN_GOLD}，每名出戰角色經驗 +${COIN_EXP}（倒下的減半）。</li>
+      <li>掉落：沒有掉落物。戰敗沒有懲罰，也沒有獎勵。</li>
+    </ul></div>
+  <div class="row" style="margin-top:14px"><button class="pri" onclick="startCoin()" ${SAVE.team.length&&coinTriesLeft()>0?"":"disabled"}>⚔ 開始挑戰</button></div>
+  <h3>出戰隊伍</h3><div class="cardgrid">${SAVE.team.map(id=>cardTile(id,`showCard('${id}')`)).join("")||"<span class='dim'>尚未編隊</span>"}</div>`;
+}
+function startCoin(){
+  if(!COIN_OPEN||!SAVE.team.length||coinTriesLeft()<=0)return;
+  SAVE.coin={d:coopToday(),a:COIN_TRIES-coinTriesLeft()+1};save(); // 開打就記一次挑戰
+  const ids=SAVE.team.slice(),N=COIN_WAVES.length,waveTitle=w=>`金幣關 第 ${w}／${N} 關`;
+  startBattle({title:waveTitle(1),home:"run",maxRound:COIN_MAXROUND,bgm:"dino",A:ids.map(teamUnit),B:coinWave(1),
+    waves:Array.from({length:N-1},(_,i)=>coinWave(i+2)),waveTitle,waveMsg:w=>`🪙 第 ${w} 關：下一批敵人上場了！`,
+    intro:"金庫的門打開了，一群不懷好意的傢伙正在等著。",
+    resultNote:B=>B.over==="A"?`${N} 關全部通過！`:`撐到第 ${B.wave} 關倒下了。`,
+    onEnd(win,B){
+      let note="";
+      if(win){
+        const dead=B.units.filter(u=>u.side==="A"&&!u.alive).map(u=>u.id);
+        SAVE.gold+=COIN_GOLD;note=`<br>🪙+${COIN_GOLD}<br>`+expLine(COIN_EXP,gainExp(ids,COIN_EXP,dead));save();
+      }
+      const n=win?N:B.wave-1;
+      CUR_B=null;RUN_TAB="coin";VIEW="run";render();
+      openModal(`<h3>🪙 金幣關${win?"・全數通過":""}</h3><p>${win?`${N} 關全部打完了！${note}`:`通過了 ${n}／${N} 關，第 ${B.wave} 關倒下了。`}</p>
+        <div class="row"><button class="pri" onclick="closeModal();startCoin()" ${coinTriesLeft()>0?"":"disabled"}>再挑戰一次${coinTriesLeft()>0?`（剩 ${coinTriesLeft()} 次）`:"（今天次數已用完）"}</button><button onclick="closeModal()">關閉</button></div>`);
+    }});
+}

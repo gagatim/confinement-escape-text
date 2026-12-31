@@ -7,13 +7,13 @@ function aliveMembers(){return RUN.party.filter(m=>m.alive);}
 function allyMember(){return RUN.party.find(m=>m.ally&&m.alive);}
 function memberAtk(m){const w=m.weapon?ITEMS[m.weapon].weapon*(m.id==="merc"?2:1):0;return (m.bonus.atk||0)+w+(m.gear?m.gear.atk:0);}
 function mkMember(id,stars,extra={}){
-  const s=cardStats(id,stars,extra.scale||1,extra.br||0),gr=extra.gear||null,hp=s.maxHp+(gr?gr.hp:0);
+  const s=cardStats(id,stars,extra.scale||1,extra.br||0,extra.rb||0),gr=extra.gear||null,hp=s.maxHp+(gr?gr.hp:0);
   return {id,stars,name:extra.name||CARDS[id].name,maxHp:hp,hp:extra.hp!=null?extra.hp:hp,bonus:{atk:0,def:0,spd:0},
-    weapon:null,ally:!!extra.ally,trust:extra.trust||0,alive:true,scale:extra.scale||1,br:extra.br||0,gear:gr};
+    weapon:null,ally:!!extra.ally,trust:extra.trust||0,alive:true,scale:extra.scale||1,br:extra.br||0,rb:extra.rb||0,gear:gr};
 }
 function memberToUnit(m){
   const g=m.gear||{};
-  return {id:m.id,stars:m.stars,scale:m.scale,br:m.br||0,name:m.name,hp:m.hp,maxHp:m.maxHp,atk:memberAtk(m),def:(m.bonus.def||0)+(g.def||0),spd:(m.bonus.spd||0)+(g.spd||0),ally:m.ally,ref:m,gx:{crit:g.crit||0,steal:g.steal||0,dodge:g.dodge||0,dr:g.dr||0,acc:g.acc||0,pen:g.pen||0,ccres:g.ccres||0,noise:g.noise||0}};
+  return {id:m.id,stars:m.stars,scale:m.scale,br:m.br||0,rb:m.rb||0,name:m.name,hp:m.hp,maxHp:m.maxHp,atk:memberAtk(m),def:(m.bonus.def||0)+(g.def||0),spd:(m.bonus.spd||0)+(g.spd||0),ally:m.ally,ref:m,gx:{crit:g.crit||0,steal:g.steal||0,dodge:g.dodge||0,dr:g.dr||0,acc:g.acc||0,pen:g.pen||0,ccres:g.ccres||0,noise:g.noise||0}};
 }
 function gasIdx(){return Math.floor((RUN.time-1)*.9)-1;}
 function addGold(n){n=Math.round(n*(hasRun("rich")?1.3:1)*dMul());RUN.gold+=n;return n;}
@@ -55,7 +55,7 @@ function startRun(c=0,diff=1){
   }
   if(C.abyss)diff=1;
   glog("🚩RUN",`開始：${C.name}（${diffName(diff)}）`);
-  RUN={active:true,ch:c,diff,fi:0,time:0,food:3,gold:0,items:[],party:team.map(id=>mkMember(id,SAVE.owned[id].stars,{gear:equipBonus(id),scale:lvScale(id),br:brOf(id)})),
+  RUN={active:true,ch:c,diff,fi:0,time:0,food:3,gold:0,items:[],party:team.map(id=>mkMember(id,SAVE.owned[id].stars,{gear:equipBonus(id),scale:lvScale(id),br:brOf(id),rb:rbOf(id)})),
     visited:{},choices:null,scene:null,sel:null,log:[],floors:C.abyss?[{label:"D0"}]:C.floors.map(f=>({label:f.label,rooms:f.rooms}))};
   (C.mates||[]).forEach(id=>{const mt=storyMate(id);if(C.mateNames&&C.mateNames[id])mt.name=C.mateNames[id];RUN.party.push(mt);}); // 這條故事線已經加入的同伴
   if(C.fatty)RUN.party.push(storyMate(fattyMateId())); // 肥宅物語：肥宅本人加入
@@ -494,7 +494,7 @@ function storyMate(id){
   const t=RUN.party.filter(m=>!m.ally&&!m.story),n=Math.max(1,t.length);
   const avg=f=>t.reduce((a,x)=>a+f(x),0)/n;
   const gear={};["hp","atk","def","spd","crit","steal","dodge","dr","acc","pen","ccres"].forEach(k=>gear[k]=Math.round(avg(x=>(x.gear&&x.gear[k])||0)));
-  const m=mkMember(id,clamp(Math.round(avg(x=>x.stars)),1,5),{scale:avg(x=>x.scale||1),br:Math.round(avg(x=>x.br||0)),gear});
+  const m=mkMember(id,clamp(Math.round(avg(x=>x.stars)),1,5),{scale:avg(x=>x.scale||1),br:Math.round(avg(x=>x.br||0)),rb:Math.round(avg(x=>x.rb||0)),gear});
   m.story=true;m.trust=100;return m;
 }
 // 依隊伍裡的職業觸發不同的對白（隨機挑一個在場的職業）
@@ -1073,7 +1073,8 @@ function runTabs(){
   return `<div class="filters" style="margin-top:0"><button class="${RUN_TAB==="main"?"on":""}" onclick="setRunTab('main')">🪜 主線遠征</button>
     ${s3Open()?`<button class="${RUN_TAB==="s3"?"on":""}" onclick="setRunTab('s3')">🎪 第三季</button>`:""}
     <button class="${RUN_TAB==="fatty"?"on":""}" onclick="setRunTab('fatty')">🍔 肥宅物語</button>
-    <button class="${RUN_TAB==="dino"?"on":""}" onclick="setRunTab('dino')">🥚 恐龍蛋專區</button></div>`;
+    <button class="${RUN_TAB==="dino"?"on":""}" onclick="setRunTab('dino')">🥚 恐龍蛋專區</button>
+    ${COIN_OPEN?`<button class="${RUN_TAB==="coin"?"on":""}" onclick="setRunTab('coin')">🪙 金幣關</button>`:""}</div>`;
 }
 // 章節清單：前面連續通關的章節（3 章以上）收進一格，打開狀態記在這台裝置上
 let CHAP_OPEN=false;
@@ -1141,6 +1142,7 @@ function viewRun(){
   if(!RUN&&RUN_TAB==="s3"&&s3Open())return viewS3Story();
   if(!RUN&&RUN_TAB==="fatty")return viewFattyStory();
   if(!RUN&&RUN_TAB==="dino")return viewDino();
+  if(!RUN&&RUN_TAB==="coin"&&COIN_OPEN)return viewCoin();
   if(!RUN)return `<h2>逃殺遠征</h2>${runTabs()}
     ${chapList(CHAPTERS.map((C,i)=>C.fatty||C.s3?-1:i).filter(i=>i>=0),i=>{const C=CHAPTERS[i],ok=unlocked(i),n=SAVE.prog.clears[i]||0;
       return `<div class="chap ${ok?"":"lockc"}" ${ok&&SAVE.team.length?`onclick="${C.abyss?`startRun(${i})`:`openDiff(${i})`}"`:""}><div class="ic">${ok?C.icon:"🔒"}</div>
@@ -1182,7 +1184,7 @@ function viewRun(){
     return `<div class="member ${m.alive?"":"deadm"}"><div class="mav">${avatar(m.id,false,m.ally)}</div><div class="mi">
       <b style="color:${m.ally?"var(--gold)":"var(--sideA)"}">${m.ally?"🤝 ":""}${m.name}</b> <span class="stars">${"★".repeat(m.stars)}</span>
       <div class="hpbar ${pct>50?"hi":""}"><i style="width:${pct}%"></i><span>${m.hp}/${m.maxHp}</span></div>
-      <div class="dim">${stChip("atk",cardStats(m.id,m.stars,m.scale,m.br||0).atk+memberAtk(m))} ${m.weapon?ITEMS[m.weapon].icon:""} ${m.bonus.def?"🛡+"+m.bonus.def:""}</div>
+      <div class="dim">${stChip("atk",cardStats(m.id,m.stars,m.scale,m.br||0,m.rb||0).atk+memberAtk(m))} ${m.weapon?ITEMS[m.weapon].icon:""} ${m.bonus.def?"🛡+"+m.bonus.def:""}</div>
       ${m.ally?`<div class="trust"><i style="width:${clamp(m.trust,0,100)}%;background:${m.trust<40?"var(--red)":"var(--gold)"}"></i></div><div class="dim">信任 ${m.trust}</div>`:""}
     </div>${r.sel!=null&&m.alive&&r.active?`<button class="mini gold" onclick="applyOutItem(${i})">使用</button>`:""}</div>`;}).join("");
   const side=`<div class="panel">

@@ -21,9 +21,9 @@ function teamSorted(ids){
 }
 function cardTile(id,onclick,extraCls="",pow=false){
   const c=CARDS[id],o=SAVE.owned[id];
-  return `<div class="ccard ${c.r} ${o?"":"locked"} ${o&&o.br?brTier(o.br):""} ${SAVE.team.includes(id)?"inteam":""} ${extraCls}" onclick="${onclick}">
+  return `<div class="ccard ${c.r} ${o?"":"locked"} ${o&&(o.br||o.rb)?brTier(o.br,o.rb):""} ${SAVE.team.includes(id)?"inteam":""} ${extraCls}" onclick="${onclick}">
     <div class="av">${avatar(id)}</div><div class="nm">${c.name}</div>
-    <div class="stars ${o&&o.stars>=5?"max":""}">${o?starStr(o.stars,o.br):"未獲得"}</div>${o&&canBreak(id)?`<div class="small" style="color:var(--gold)">✨可突破</div>`:""}<div class="small"><span class="r${c.r}">${c.r}</span>${o?` <b>Lv.${lvOf(id)}</b>`:""} ${clsTag(id)}</div>${pow&&o?`<div class="small gpow">⚡${charPower(id)}</div>`:""}</div>`;
+    <div class="stars ${o&&o.stars>=5?"max":""}">${o?starStr(o.stars,o.br,o.rb):"未獲得"}</div>${o&&canBreak(id)?`<div class="small" style="color:var(--gold)">✨可突破</div>`:""}<div class="small"><span class="r${c.r}">${c.r}</span>${o?` <b>Lv.${lvOf(id)}</b>`:""} ${clsTag(id)}</div>${pow&&o?`<div class="small gpow">⚡${charPower(id)}</div>`:""}</div>`;
 }
 // 還沒解鎖 5 人出戰時，在「出戰隊伍」標題後面提示三個條件和目前進度；解鎖後就不再顯示
 function fiveTip(){
@@ -195,10 +195,10 @@ function skillHtml(d){
   <div class="sk"><b>◈ ${d.passive.name}</b> <span class="dim small">被動</span><br>${d.passive.desc}</div>`;
 }
 function showCard(id){
-  const c=CARDS[id],o=SAVE.owned[id],s=cardStats(id,o?o.stars:1,o?lvScale(id):1,brOf(id)),inT=SAVE.team.includes(id),e=equipBonus(id);
+  const c=CARDS[id],o=SAVE.owned[id],s=cardStats(id,o?o.stars:1,o?lvScale(id):1,brOf(id),rbOf(id)),inT=SAVE.team.includes(id),e=equipBonus(id);
   const sv=(k,v)=>`${v}${e[k]?`<span style="color:var(--green)">+${e[k]}</span>`:""}`;
-  openModal(`<div class="detail"><div class="av fx-${c.r} ${o&&o.br?brTier(o.br):""}">${avatar(id)}</div><div style="flex:1">
-    <div class="r${c.r}">${c.r} ${o?starStr(o.stars,brOf(id)):""}</div><h2 style="margin:2px 0">${c.name}</h2>
+  openModal(`<div class="detail"><div class="av fx-${c.r} ${o&&(o.br||o.rb)?brTier(o.br,o.rb):""}">${avatar(id)}</div><div style="flex:1">
+    <div class="r${c.r}">${c.r} ${o?starStr(o.stars,brOf(id),rbOf(id)):""}</div><h2 style="margin:2px 0">${c.name}</h2>
     <div>${clsTag(id)} <span class="dim small">${CLASSES[c.cls].desc}</span></div>${o?lvBar(id):""}
     <div>${stRow([["hp",sv("hp",s.maxHp)],["atk",sv("atk",s.atk)],["def",sv("def",s.def)],["spd",sv("spd",s.spd)]])}</div>
     ${o?fruitBonusLine(id):""}
@@ -224,6 +224,8 @@ function showCard(id){
       ${o&&o.dup>1&&o.stars<4?`<button class="gold" onclick="starUp('${id}',true)">⭐ 全部升星</button>`:""}
       ${o&&o.stars<5?`<button class="gold" onclick="openShards('${CARDS[id].r}')">🧩 碎片補星（${starShard(id)}）</button>`:""}
       ${canBreak(id)?`<button class="gold" onclick="BR_RES=null;confirmBreak('${id}')">✨ 突破（${brOf(id)}→${brOf(id)+1}）</button>`:""}
+      ${canRebirth(id)?`<button class="gold" onclick="confirmRebirth('${id}')">🔁 轉生（${rbOf(id)}→${rbOf(id)+1}）</button>`:""}
+      ${REBIRTH_OPEN&&o&&!(brOf(id)>=BR_MAX&&o.stars>=5)&&rbOf(id)<RB_MAX?`<button class="mini" onclick="testRebirth('${id}')">🧪 本機測試：設為突破10・5★</button>`:""}
       <button onclick="closeModal()" style="margin-left:auto">關閉</button></div>
     ${o&&o.stars>=5&&!canBreak(id)?`<div class="dim small" style="margin-top:6px">已突破到上限（${BR_MAX}）。</div>`:o&&!brOf(id)&&o.stars<5?`<div class="dim small" style="margin-top:6px">升到 5★ 後可以「突破」，讓角色變得更強。</div>`:""}
     ${o&&o.dup&&o.stars>=5?`<div class="dim small" style="margin-top:6px">重複卡 ×${o.dup}：已經 5★，突破後星數回到 1★ 就能用來升星，也可以在下面遣散換金條。</div>`:""}
@@ -246,7 +248,7 @@ function sellBlock(id){
   if(Object.keys(SAVE.owned).length<=3)return "至少要保留 3 名角色";
   return "";
 }
-function cardWorth(id){const o=SAVE.owned[id];return o.stars+brOf(id)*5+(o.dup||0);}
+function cardWorth(id){const o=SAVE.owned[id];return o.stars+(brOf(id)+rbOf(id)*BR_MAX)*5+(o.dup||0);}
 // 手動升星：每張重複卡可以換 1★（升到 5★ 為止）。突破後星數回到 1★，沒用完的重複卡可以繼續用
 function starUp(id,all){
   const o=SAVE.owned[id];if(!o||!o.dup||o.stars>=5)return;
@@ -256,6 +258,7 @@ function starUp(id,all){
 }
 // 拆解 SSR：集中處理 SSR 的重複卡與多餘星數，換金條和碎片（不會拆掉整張角色）
 function dismantleBlock(id){
+  if(rbOf(id))return "已轉生";
   if(SAVE.team.includes(id))return "出戰隊伍中";
   if(isStored(id))return "存入中";
   if(SAVE.run&&SAVE.run.party.some(m=>!m.ally&&m.id===id))return "遠征中";
@@ -298,11 +301,11 @@ function sellHtml(id){
   const o=SAVE.owned[id],p=SELL_PRICE[CARDS[id].r],why=sellBlock(id);
   const rs=resetBlock(id);
   return `<div class="sk"><b>🔄 重置養成</b> <span class="dim small">等級回 Lv.1、突破歸零（不退還）</span>
-    <div class="row" style="margin-top:6px">${rs?`<span class="small dim">${rs}</span>`:(lvOf(id)>1||brOf(id)?`<button class="mini" onclick="confirmReset('${id}')">重置等級／突破</button>`:`<span class="small dim">已是 Lv.1、未突破</span>`)}</div></div>
+    <div class="row" style="margin-top:6px">${rs?`<span class="small dim">${rs}</span>`:(lvOf(id)>1||brOf(id)||rbOf(id)?`<button class="mini" onclick="confirmReset('${id}')">重置等級／突破</button>`:`<span class="small dim">已是 Lv.1、未突破</span>`)}</div></div>
     <div class="sk"><b>💰 遣散</b> <span class="dim small">每 1 星可換 🪙${p}</span>
     ${why?`<div class="dim small">${why}</div>`:`<div class="row" style="margin-top:6px">
       ${o.dup?`<button class="mini" onclick="sellDup('${id}')">遣散 1 張重複卡（🪙+${p}${SHARD_SELL[CARDS[id].r]?` 🧩+${SHARD_SELL[CARDS[id].r]}`:""}）</button>`:""}
-      ${o.stars>1?`<button class="mini" onclick="sellCard('${id}',1)">降 1 星（🪙+${p}${SHARD_SELL[CARDS[id].r]?` 🧩+${SHARD_SELL[CARDS[id].r]}`:""}）</button>`:""}
+      ${o.stars>1&&!o.rb?`<button class="mini" onclick="sellCard('${id}',1)">降 1 星（🪙+${p}${SHARD_SELL[CARDS[id].r]?` 🧩+${SHARD_SELL[CARDS[id].r]}`:""}）</button>`:""}
       ${trained(id)?`<span class="small dim">已練過，不能整張遣散</span>`:`<button class="mini" onclick="confirmSell('${id}')">全部遣散（🪙+${p*cardWorth(id)}${SHARD_SELL[CARDS[id].r]?` 🧩+${SHARD_SELL[CARDS[id].r]*cardWorth(id)}`:""}）</button>`}</div>`}</div>`;
 }
 // 重置養成：等級回到 Lv.1、經驗清空、突破歸零（不退任何東西）；星數請用「降星」，這樣練過的卡就能拿去合成
@@ -315,16 +318,17 @@ function resetBlock(id){
 }
 function confirmReset(id){
   const o=SAVE.owned[id];
-  openModal(`<h3>重置 ${CARDS[id].name}？</h3><p class="dim">等級 Lv.${lvOf(id)} 會回到 Lv.1、經驗清空${brOf(id)?`、突破 ${brOf(id)} 歸零`:""}。<b>不會退還任何東西</b>（經驗、突破石都不退），星數（${o.stars}★）不變；要降星請用「降 1 星」。重置後星數 2★ 以下就不算練過，可以拿去合成。裝備不受影響，但等級不夠的裝備會暫時失效。</p>
+  openModal(`<h3>重置 ${CARDS[id].name}？</h3><p class="dim">等級 Lv.${lvOf(id)} 會回到 Lv.1、經驗清空${brOf(id)?`、突破 ${brOf(id)} 歸零`:""}${rbOf(id)?`、轉生 ${rbOf(id)} 次歸零`:""}。<b>不會退還任何東西</b>（經驗、突破石都不退），星數（${o.stars}★）不變；要降星請用「降 1 星」。重置後星數 2★ 以下就不算練過，可以拿去合成。裝備不受影響，但等級不夠的裝備會暫時失效。</p>
     <div class="row"><button class="pri" onclick="resetCard('${id}')">重置</button><button onclick="showCard('${id}')">取消</button></div>`);
 }
 function resetCard(id){
   const o=SAVE.owned[id];if(!o||resetBlock(id))return;
-  o.lv=1;o.exp=0;delete o.br;
+  o.lv=1;o.exp=0;delete o.br;delete o.rb;
   save();SFX.click();toast(`${CARDS[id].name} 已重置為 Lv.1`);showCard(id);render();
 }
 function sellCard(id,n){
   const o=SAVE.owned[id];if(!o||sellBlock(id))return;
+  if(o.rb)return; // 轉生過的角色能力不看星數，不開放降星換錢
   if(trained(id)&&n>=o.stars)return; // 練過的角色不能整張遣散（降星還是可以）
   // 降星不會降到 0；全部遣散時連突破一起算錢
   if(n>=o.stars)n=cardWorth(id);
@@ -340,7 +344,7 @@ function confirmSell(id){
   openModal(`<h3>遣散 ${CARDS[id].name}？</h3><p class="dim">這張卡（${brOf(id)?`突破${brOf(id)} `:""}${o.stars}★）會從收藏中移除，換得 🪙${g}${SHARD_SELL[CARDS[id].r]?` 和 🧩${SHARD_NAME[CARDS[id].r]} ×${SHARD_SELL[CARDS[id].r]*cardWorth(id)}`:""}。之後抽到會從 1★ 重新開始。</p>
     <div class="row"><button class="pri" onclick="sellCard('${id}',99)">遣散</button><button onclick="showCard('${id}')">取消</button></div>`);
 }
-function trained(id){const o=SAVE.owned[id];return !!o&&(o.stars>2||lvOf(id)>50||!!brOf(id));} // 練過的角色（3★ 以上／Lv.50 以上／突破過；有重複卡不算）：一鍵操作一律跳過
+function trained(id){const o=SAVE.owned[id];return !!o&&(o.stars>2||lvOf(id)>50||!!brOf(id)||!!rbOf(id));} // 練過的角色（3★ 以上／Lv.50 以上／突破過；有重複卡不算）：一鍵操作一律跳過
 // 一鍵：把不在隊伍裡、沒練過（2★ 以下、Lv.50 以下、未突破）的 R 卡遣散（保留至少 3 名角色）
 function sellAllR(go){
   const ids=Object.keys(SAVE.owned).filter(id=>CARDS[id].r==="R"&&!sellBlock(id)&&!brOf(id)&&!trained(id));
@@ -503,7 +507,7 @@ function openSmelt(tier){
     <p class="dim small" style="margin:8px 0 4px">點 2 名 ${t} 角色放進熔爐（再點一次取消）。</p>
     <div class="cardgrid">${ids.map(id=>{const o=SAVE.owned[id],b=smeltBlock(id),on=SMELT.pick.includes(id);
       return `<div class="ccard ${t} ${b?"locked":""}" style="${on?"outline:3px solid var(--red);outline-offset:2px":""}" ${b?"":`onclick="smeltToggle('${id}')"`}><div class="av">${avatar(id)}</div><div class="nm">${CARDS[id].name}</div>
-        <div class="stars">${starStr(o.stars,o.br)}</div><div class="small">Lv.${lvOf(id)} ${clsTag(id)}</div><div class="small" style="color:var(--red)">${b||(on?"🔥 放入熔爐":"&nbsp;")}</div></div>`;}).join("")||`<span class="dim">沒有 ${t} 角色</span>`}</div>
+        <div class="stars">${starStr(o.stars,o.br,o.rb)}</div><div class="small">Lv.${lvOf(id)} ${clsTag(id)}</div><div class="small" style="color:var(--red)">${b||(on?"🔥 放入熔爐":"&nbsp;")}</div></div>`;}).join("")||`<span class="dim">沒有 ${t} 角色</span>`}</div>
     <div class="panel small" style="margin-top:10px">${ok
       ?`熔爐：<b>${SMELT.pick.map(id=>CARDS[id].name).join(" ＋ ")}</b> → 隨機 ${t} 角色${fresh.length?`（還沒擁有的 ${fresh.length} 名中隨機）`:"（全部都有了，會熔出已擁有的）"}<br>
         新角色：<b>Lv.${r.lv}</b>・<b>${r.stars}★</b>${r.br?`・<b>突破${r.br}</b>`:""}`
@@ -537,7 +541,7 @@ function doSmelt(){
   const o=SAVE.owned[nid];
   openModal(`<h3>🔥 熔煉完成</h3><p class="dim small">${gone.join("、")} 熔進了熔爐……</p>
     <div class="detail"><div class="av">${avatar(nid)}</div><div>
-    <div class="r${t}">${t} ${starStr(o.stars,o.br)}</div><h2 style="margin:2px 0">${CARDS[nid].name}</h2>
+    <div class="r${t}">${t} ${starStr(o.stars,o.br,o.rb)}</div><h2 style="margin:2px 0">${CARDS[nid].name}</h2>
     <div>${clsTag(nid)} <b>Lv.${lvOf(nid)}</b></div><div class="small" style="color:var(--gold)">${note}</div></div></div>
     <div class="row" style="margin-top:12px"><button class="pri" onclick="openSmelt()">繼續熔煉</button><button onclick="showCard('${nid}')">查看角色</button><button onclick="closeModal()">關閉</button></div>`);
 }
@@ -552,7 +556,7 @@ function convBlock(id){
   if(RUN&&RUN.active&&RUN.party.some(m=>!m.ally&&m.id===id))return "遠征中";
   return "";
 }
-function convStat(id,stars,lv){const s=cardStats(id,stars,lvMul(lv),brOf(id));return stRow([["hp",s.maxHp],["atk",s.atk]]);}
+function convStat(id,stars,lv){const s=cardStats(id,stars,lvMul(lv),brOf(id),rbOf(id));return stRow([["hp",s.maxHp],["atk",s.atk]]);}
 // 轉換後目標的等級、經驗、星數
 function convResult(src,dst){
   const s=SAVE.owned[src],d=SAVE.owned[dst],sl=lvOf(src),dl=lvOf(dst);
@@ -574,7 +578,7 @@ function viewConvert(){
     if(mode==="dst"&&!why){if(id===src)why="就是來源角色";else if(!convGain(src,id))why="轉換後沒有提升";}
     const on=(mode==="src"&&id===src)||(mode==="dst"&&id===dst);
     return `<div class="ccard ${CARDS[id].r} ${why?"locked":""}" style="${on?"outline:3px solid var(--gold);outline-offset:2px":""}" ${why?"":`onclick="convPick('${mode}','${id}')"`}>
-      <div class="av">${avatar(id)}</div><div class="nm">${CARDS[id].name}</div><div class="stars">${starStr(o.stars,o.br)}</div>
+      <div class="av">${avatar(id)}</div><div class="nm">${CARDS[id].name}</div><div class="stars">${starStr(o.stars,o.br,o.rb)}</div>
       <div class="small"><b>Lv.${lvOf(id)}</b> ${clsTag(id)}</div><div class="small" style="color:var(--red)">${why||"&nbsp;"}</div></div>`;};
   const cost=convCost(src),ok=!!(src&&dst&&!convBlock(src)&&!convBlock(dst)&&SAVE.gold>=cost);
   let body;
@@ -636,7 +640,7 @@ function doConvert(){
   const r=convResult(CONV.src,CONV.dst),sl=lvOf(CONV.src),ss=s.stars;
   SAVE.gold-=cost;
   d.lv=r.lv;d.exp=r.exp;d.stars=r.stars;
-  s.lv=1;s.exp=0;s.stars=1;
+  s.lv=1;s.exp=0;s.stars=s.rb?5:1; // 轉生過的角色星數不動
   convMoveFruit(s,d);
   glog("🔁CONV",`${CONV.src} Lv.${sl}・${ss}★ → ${CONV.dst}（🪙${cost}）`);
   const a=CARDS[CONV.src].name,b=CARDS[CONV.dst].name;

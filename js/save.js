@@ -83,6 +83,7 @@ function validSave(s){
     if(o.dup!=null&&!isInt(o.dup,0,99999))return `${CARDS[id].name} 重複卡數量異常`;
     if(o.lv!=null&&!isInt(o.lv,1,SAVE_LV_MAX))return `${CARDS[id].name} 等級異常`;
     if(o.br!=null&&!isInt(o.br,0,BR_MAX))return `${CARDS[id].name} 突破次數異常`;
+    if(o.rb!=null&&!isInt(o.rb,0,RB_MAX))return `${CARDS[id].name} 轉生次數異常`;
     if(o.fruit!=null&&!["atk","def","spd"].every(k=>isInt((o.fruit||{})[k]||0,0,FRUIT_MAX)))return `${CARDS[id].name} 能力果實異常`;
     if(o.gfruit!=null&&!["atk","def","spd"].every(k=>isInt((o.gfruit||{})[k]||0,0,GFRUIT_MAX)))return `${CARDS[id].name} 金色果實異常`;
     if(o.tal!=null&&(typeof o.tal!=="object"||Array.isArray(o.tal)||Object.keys(o.tal).length>20||Object.values(o.tal).some(v=>v!==1)))return `${CARDS[id].name} 天賦資料異常`;

@@ -331,20 +331,23 @@ function skinHtml(id){
 }
 function toggleSkFx(cid){const on=document.body.classList.toggle("noskfx");try{localStorage.setItem("jbts_noskfx",on?"1":"");}catch(e){}SFX.click();showCard(cid);}
 try{if(localStorage.getItem("jbts_noskfx"))document.body.classList.add("noskfx");}catch(e){}
-const brTier=br=>br>=10?"brk4":br>=7?"brk3":br>=4?"brk2":br>=1?"brk1":"";
-function starStr(n,br=0){return (br?`<b class="brk">突破${br}</b> `:"")+"★".repeat(n)+"<span style='opacity:.25'>"+"★".repeat(5-n)+"</span>";}
+const RB_MAX=10,RB_HP=5,RB_ATK=1; // 轉生：上限次數、每次加的生命與攻擊（放這裡是因為讀檔檢查 save.js 就會用到）
+const brTier=(br,rb)=>rb||br>=10?"brk4":br>=7?"brk3":br>=4?"brk2":br>=1?"brk1":"";
+function starStr(n,br=0,rb=0){return (rb?`<b class="rbk">轉${rb}</b> `:"")+(br?`<b class="brk">突破${br}</b> `:"")+"★".repeat(n)+"<span style='opacity:.25'>"+"★".repeat(5-n)+"</span>";}
 // 星級：每多1星全能力+10%，3星起防禦+1。突破後保留之前的能力，每次突破 +1.5%，
 // 之後每升 1 星只 +2.5%（一輪 5★ 共 +10%）；最後套用職業加成
 function starMult(stars,br){
   if(!br)return 1+.1*(stars-1);
   return 1.4+(br-1)*.1+br*.015+.025*(stars-1);
 }
-function cardStats(id,stars=1,scale=1,br=0){
+function cardStats(id,stars=1,scale=1,br=0,rb=0){
+  if(rb){stars=5;br=BR_MAX;} // 轉生過：能力固定保留「突破10・5★」，之後的突破只算進度
   const c=DEF(id), m=starMult(stars,br)*scale;
   const s={maxHp:Math.round(c.hp*m),atk:Math.max(1,Math.round(c.atk*m)),def:c.def+(stars>=3||br?1:0),spd:c.spd};
   if(c.cls==="tank"){s.maxHp=Math.round(s.maxHp*1.15);s.def++;}
   if(c.cls==="warrior")s.atk+=Math.max(1,Math.round(s.atk*.15));
   if(c.cls==="assassin")s.spd+=3; // 刺客職業特色：速度 +3
+  if(rb){const x=Math.floor(rb/5);s.maxHp+=RB_HP*rb;s.atk+=RB_ATK*rb;s.def+=x;s.spd+=x;} // 轉生加成：固定值，不受星級／突破／等級倍率影響
   return s;
 }
 

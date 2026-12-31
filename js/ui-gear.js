@@ -142,7 +142,7 @@ function modeToggle(){
 }
 // 角色的最終素質（基礎＋等級＋星數＋突破＋裝備＋套裝）；eq 可以傳入假設的裝備組合來預覽
 function fitStats(id,eq){
-  const o=SAVE.owned[id],s=cardStats(id,o.stars,lvScale(id),brOf(id)),b=bonusOf(id,eq);
+  const o=SAVE.owned[id],s=cardStats(id,o.stars,lvScale(id),brOf(id),rbOf(id)),b=bonusOf(id,eq);
   return {hp:s.maxHp+b.hp,atk:s.atk+b.atk,def:s.def+b.def,spd:s.spd+b.spd,crit:b.crit,steal:b.steal,dodge:b.dodge,dr:b.dr,acc:b.acc,pen:b.pen,ccres:b.ccres};
 }
 const FIT_ROWS=["hp","atk","def","spd","crit","steal","dodge","dr","acc","pen","ccres"].map(k=>[k,(["acc","pen","ccres"].includes(k)?"":stIcon(k))+`<span class="st-${k}">${ST_LBL[k]}</span>`]);

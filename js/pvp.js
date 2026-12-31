@@ -166,8 +166,8 @@ function sanOwn(arr,max=3){
   const cl=(v,a,b)=>Math.min(b,Math.max(a,Number.isFinite(+v)?+v:a)),seen=new Set(),out=[];
   Object.values(arr||{}).slice(0,max).forEach(x=>{
     if(!x||!CARDS[x.id]||seen.has(x.id))return;seen.add(x.id);
-    const stars=Math.round(cl(x.stars,1,5)),br=Math.round(cl(x.br,0,BR_MAX)),scale=cl(x.scale,1,lvMul(SAVE_LV_MAX)),g=x.gx||{};
-    const base=cardStats(x.id,stars,scale,br);
+    const stars=Math.round(cl(x.stars,1,5)),br=Math.round(cl(x.br,0,BR_MAX)),rb=Math.round(cl(x.rb||0,0,RB_MAX)),scale=cl(x.scale,1,lvMul(SAVE_LV_MAX)),g=x.gx||{};
+    const base=cardStats(x.id,stars,scale,br,rb);
     out.push({id:x.id,stars,scale,br,maxHp:Math.round(cl(x.maxHp,base.maxHp,base.maxHp+2000)),
       atk:Math.round(cl(x.atk,0,300)),def:Math.round(cl(x.def,0,200)),spd:Math.round(cl(x.spd,0,60)),
       gx:{crit:cl(g.crit,0,100),steal:cl(g.steal,0,100),dodge:cl(g.dodge,0,100),dr:cl(g.dr,0,DR_CAP),acc:cl(g.acc,0,100),pen:cl(g.pen,0,PEN_CAP),ccres:cl(g.ccres,0,CCRES_CAP),noise:g.noise?1:0}});

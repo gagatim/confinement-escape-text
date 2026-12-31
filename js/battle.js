@@ -622,7 +622,7 @@ function statsHtml(B){
   if(document.body.classList.contains("nosx"))return ""; // 設定裡可以關掉
   const me=B.mySide||"A",op=me==="A"?"B":"A",a=statsTable(B,me,B.labels[me]||"我方"),b=statsTable(B,op,B.labels[op]||"敵方");
   if(!a&&!b)return "";
-  return `<div class="sxbox">${a}${b?`<details style="margin-top:6px"><summary class="dim small">敵方統計</summary>${b}</details>`:""}<div class="dim small" style="margin-top:4px">輸出、承傷只算實際扣掉的血量；MVP＝輸出＋治療最高。</div></div>`;
+  return `<div class="sxbox"><details><summary class="dim small">📊 傷害統計</summary>${a}${b?`<details style="margin-top:6px"><summary class="dim small">敵方統計</summary>${b}</details>`:""}<div class="dim small" style="margin-top:4px">輸出、承傷只算實際扣掉的血量；MVP＝輸出＋治療最高。</div></details></div>`;
 }
 // 行動順序列：本回合依序的小頭像（灰＝已行動、亮框＝正在行動），後面接「下回合預估」（依目前速度由快到慢，同速以「＝」相連，實際先後隨機）
 function orderChip(B,u,cls){return `<span class="ochip s${u.side} ${cls||""}" title="${u.name}　速度 ${stat(u,"spd")}"><span class="av">${avatar(u.id,false,!skinMine(B,u))}</span></span>`;}

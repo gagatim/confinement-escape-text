@@ -891,11 +891,13 @@ body.bbg-fatejudge{--scene2:url(../images/bg/fatejudge_p2.webp);--dim2:.1} /* �
 body.bbg-reaper{--scene2:url(../images/bg/reaper_p2.webp);--dim2:0} /* 深紫版很暗，不再壓暗 */
 body.bbg-abyssking{--scene2:url(../images/bg/abyssking_p2.webp);--dim2:0} /* 暗紅版很暗，不再壓暗 */
 body.bbg-nightemperor{--scene2:url(../images/bg/nightemperor_p2.webp);--dim2:0} /* 黑紫版很暗，不再壓暗 */
-body.bbg-doomhunter::after,body.bbg-voidlord::after,body.bbg-fatejudge::after,body.bbg-reaper::after,body.bbg-abyssking::after,body.bbg-nightemperor::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(0,0,0,var(--dim2,.3)),rgba(0,0,0,var(--dim2,.3))),var(--scene2) center/cover no-repeat;opacity:0;transition:opacity .8s ease}
-body.bbg-doomhunter.boss-p2::after,body.bbg-voidlord.boss-p2::after,body.bbg-fatejudge.boss-p2::after,body.bbg-reaper.boss-p2::after,body.bbg-abyssking.boss-p2::after,body.bbg-nightemperor.boss-p2::after{opacity:1}
+body.bbg-overlord{--scene2:url(../images/bg/overlord_p2.webp);--dim2:0} /* 夜金版很暗，不再壓暗 */
+body.bbg-doomhunter::after,body.bbg-voidlord::after,body.bbg-fatejudge::after,body.bbg-reaper::after,body.bbg-abyssking::after,body.bbg-nightemperor::after,body.bbg-overlord::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(0,0,0,var(--dim2,.3)),rgba(0,0,0,var(--dim2,.3))),var(--scene2) center/cover no-repeat;opacity:0;transition:opacity .8s ease}
+body.bbg-doomhunter.boss-p2::after,body.bbg-voidlord.boss-p2::after,body.bbg-fatejudge.boss-p2::after,body.bbg-reaper.boss-p2::after,body.bbg-abyssking.boss-p2::after,body.bbg-nightemperor.boss-p2::after,body.bbg-overlord.boss-p2::after{opacity:1}
 @media (min-aspect-ratio:1/1){body.bbg-doomhunter::after,body.bbg-voidlord::after,body.bbg-fatejudge::after,body.bbg-abyssking::after{background-position:center,center 68%}}
 @media (min-aspect-ratio:1/1){body.bbg-reaper::after{background-position:center,center 50%}}
 @media (min-aspect-ratio:1/1){body.bbg-nightemperor::after{background-position:center,center 16%}}
+@media (min-aspect-ratio:1/1){body.bbg-overlord::after{background-position:center,center 30%}}
 body.bbg-watchdog{--scene:url(../images/bg/watchdog.webp)}
 body.bbg-fakepuppet{--scene:url(../images/bg/fakepuppet.webp)}
 body.bbg-puppetbeast{--scene:url(../images/bg/puppetbeast.webp)}

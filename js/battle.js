@@ -279,7 +279,7 @@ function vfxAdd(L,cls,x,y,col,k,base,css){
   const e=document.createElement("div");e.className="vfx "+cls;e.style.left=x+"px";e.style.top=y+"px";e.style.setProperty("--col",col);
   if(css)for(const p in css)e.style.setProperty(p,css[p]);
   if(base)e.style.animationDuration=base*k+"s";
-  L.appendChild(e);setTimeout(()=>e.remove(),(base||.4)*k*1000+80);return e;
+  L.appendChild(e);setTimeout(()=>e.remove(),(cls==="burst"?.75:base||.4)*k*1000+80);return e;
 }
 function atkFx(B,a,t,crit){
   if(VIEW!=="battle"||a===t||document.body.classList.contains("nobfx"))return;
@@ -295,7 +295,7 @@ function atkFx(B,a,t,crit){
     ea.classList.remove("lunge");void ea.offsetWidth;ea.classList.add("lunge");setTimeout(()=>ea.classList.remove("lunge"),360*k);
     // 命中效果（遠程的要等投射物飛到）
     let wait=0;
-    if(cls==="ranger"||cls==="mage"){
+    if((cls==="ranger"||cls==="mage")&&!CLAW_IDS.includes(a.id)){ // 爪痕角色直接撲上去，不丟魔法球
       const e=vfxAdd(L,cls==="ranger"?"arrow":"orb",ax,ay,col,k,0,{"--ang":Math.atan2(ty-ay,tx-ax)+"rad"});
       wait=.28*k;e.style.transition=`left ${wait}s linear,top ${wait}s linear`;void e.offsetWidth;e.style.left=tx+"px";e.style.top=ty+"px";
     }
@@ -310,21 +310,34 @@ function atkFx(B,a,t,crit){
         else if(mode==="howl")vfxAdd(L,"ring",tx,ty,"#ff7a2a",k,.4,{"--s":2.2*big});
         else clawFx(L,tx,ty,k,big);
       }
+      else if(CLAW_IDS.includes(a.id)){ // 同一目標連續被抓：間隔一下、三個角度輪流，才看得出是連擊
+        const now=performance.now(),at=t.clawAt=Math.max(now,(t.clawAt||0)+220*k),rot=[28,-30,8][(a.clawN=(a.clawN||0)+1)%3],c=crit?"#ffd23f":CLAW_COL[a.id];
+        setTimeout(()=>clawFx(L,tx,ty,k,big,c,rot),at-now);}
       else if(cls==="assassin"){vfxAdd(L,"slash",tx,ty,col,k,.3,{"--rot":"-35deg","--s":big});setTimeout(()=>vfxAdd(L,"slash",tx,ty,col,k,.3,{"--rot":"35deg","--s":big}),70*k);}
       else if(cls==="tank"){vfxAdd(L,"ring",tx,ty,col,k,.38,{"--s":2.6*big});vfxAdd(L,"slash",tx,ty,col,k,.3,{"--rot":"-90deg","--s":.7*big});}
-      else if(cls==="ranger"||cls==="mage"){vfxAdd(L,"ring",tx,ty,col,k,.34,{"--s":(cls==="mage"?3:1.8)*big});}
+      else if(cls==="mage")burstFx(L,tx,ty,k,col,.7);
+      else if(cls==="ranger"){vfxAdd(L,"ring",tx,ty,col,k,.34,{"--s":1.8*big});}
       else if(cls==="support"){vfxAdd(L,"ring",tx,ty,col,k,.4,{"--s":2.4*big});}
       else vfxAdd(L,"slash",tx,ty,col,k,.3,{"--rot":"-35deg","--s":big}); // 戰士、怪物
-      if(crit){
-        vfxAdd(L,"ring",tx,ty,"#fff",k,.4,{"--s":3.4});
-      }
+      if(crit)burstFx(L,tx,ty,k,"#ffd23f",1.15); // 暴擊：金色爆發
     },wait*1000);
   });
 }
 /* ---- 看門狗專屬特效（純視覺）：普攻＝三道爪痕、撲咬＝獠牙咬合、嗅出弱者＝鎖定圈、狂吠＝聲波。
    招式在出手期間設定 u.fxMode，atkFx 依它決定畫哪一種 ---- */
-function clawFx(L,x,y,k,big){
-  [-22,0,22].forEach((d,i)=>setTimeout(()=>vfxAdd(L,"slash claw",x+d,y+Math.abs(d)*.2,"#ff4a2a",k,.34,{"--rot":"62deg","--s":1.1*big}),i*45*k));
+// 爪痕：三道弧形爪印撕開；爆發：白閃＋衝擊波＋光刺＋火星。樣式在 style.css 的 .vfx.claws／.vfx.burst
+const CLAW_IDS=["tamer","beastking","watchdog","mechdragon","fakemech","seadragon","fakesea"]; // 用爪痕命中的角色／怪物（看門狗另有撲咬、狂吠）
+const CLAW_COL={tamer:"#ffab2e",beastking:"#ffab2e",watchdog:"#ff4a2a",mechdragon:"#8fd8ff",fakemech:"#8fd8ff",seadragon:"#4fe0d0",fakesea:"#4fe0d0"};
+function clawFx(L,x,y,k,big,col="#ff4a2a",rot){
+  const e=vfxAdd(L,"claws",x,y,col,k,.62,{"--k":k,"--s":.85*big,"--rot":(rot==null?28:rot)+"deg"});
+  [[-34,4,128],[0,-6,162],[34,6,136]].forEach(([dx,dy,h],n)=>{const c=document.createElement("i");c.style.cssText=`left:${dx}px;top:${dy}px;height:${h}px;margin-top:${-h/2}px;animation-delay:${n*.045*k}s`;e.appendChild(c);});
+}
+function burstFx(L,x,y,k,col,size=1){
+  const e=vfxAdd(L,"burst",x,y,col,k,0,{"--k":k});
+  const add=(cls,css)=>{const i=document.createElement("i");i.className=cls;for(const p in css)i.style.setProperty(p,css[p]);e.appendChild(i);};
+  add("bflash",{"--s":size});add("bwave",{"--s":size});
+  for(let n=0;n<12;n++)add("bray",{"--a":n*30+Math.random()*14+"deg","--len":(34+Math.random()*44)*size+"px","--to":112*size+"px"});
+  for(let n=0;n<14;n++){const a=Math.random()*6.283,d=(70+Math.random()*90)*size;add("bember",{"--dx":Math.cos(a)*d+"px","--dy":Math.sin(a)*d+"px","--z":5+Math.random()*5+"px"});}
 }
 function biteFx(L,x,y,k,big){
   vfxAdd(L,"jaw up",x,y,"#ff3b30",k,.46,{"--s":big});vfxAdd(L,"jaw down",x,y,"#ff3b30",k,.46,{"--s":big});

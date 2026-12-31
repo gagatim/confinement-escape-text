@@ -127,15 +127,19 @@ let DEX_CLS="";
 function setDexCls(k){DEX_CLS=k;render();}
 // 圖鑑的分頁：角色圖鑑／影片。影片點了才開視窗載入（背景音樂會自動暫停），之後有新的就往 DEX_VIDEOS 加一筆
 let CODEX_TAB="card";
-const DEX_VIDEOS=[{g:"⚔ 魔王對決",list:[{t:"滅世獵手 對 虛空主宰",src:"videos/duel1.mp4",poster:"images/bg/doomhunter.webp"}]}];
+const DEX_VIDEOS=[{g:"⚔ 魔王對決",list:[{t:"滅世獵手 對 虛空主宰",src:"videos/duel1.mp4",poster:"images/bg/doomhunter.webp"}]},
+  {g:"🐾 角色短片",list:[ // need＝要擁有這個角色才能看
+    {t:"馴獸師進化成獸王",src:"videos/beastking_evo.mp4",poster:"images/avatars/tamer.webp",need:"beastking"},
+    {t:"獸王「獵群出擊」",src:"videos/beastking_skill.mp4",poster:"images/avatars/beastking.webp",need:"beastking"}]},
+  {g:"🎄 活動動畫",list:[{t:"聖誕節動畫",src:"videos/xmas2026.mp4"}]}];
 function setCodexTab(t){CODEX_TAB=t;SFX.click();render();}
 const codexTabs=()=>`<div class="row" style="margin-bottom:10px">${[["card","🎴 角色"],["video","🎬 影片"]].map(([k,t])=>`<button class="mini ${CODEX_TAB===k?"pri":""}" onclick="setCodexTab('${k}')">${t}</button>`).join("")}</div>`;
 function codexVideos(){
-  return DEX_VIDEOS.map((c,g)=>`<h3>${c.g}</h3><div class="row" style="gap:8px;flex-wrap:wrap">${c.list.map((e,i)=>`<button class="gold" onclick="openDexVideo(${g},${i})">▶ ${e.t}</button>`).join("")}</div>`).join("");
+  return DEX_VIDEOS.map((c,g)=>`<h3>${c.g}</h3><div class="row" style="gap:8px;flex-wrap:wrap">${c.list.map((e,i)=>e.need&&!SAVE.owned[e.need]?`<button disabled>🔒 取得${CARDS[e.need].name}後開放</button>`:`<button class="gold" onclick="openDexVideo(${g},${i})">▶ ${e.t}</button>`).join("")}</div>`).join("");
 }
 function openDexVideo(g,i){
-  const e=DEX_VIDEOS[g].list[i];SFX.click();
-  openModal(`<h3>${e.t}</h3><video src="${e.src}" poster="${e.poster}" controls autoplay playsinline ${SAVE.muted?"muted":""} style="width:100%;border-radius:12px;display:block;background:#000"></video>
+  const e=DEX_VIDEOS[g].list[i];if(e.need&&!SAVE.owned[e.need])return;SFX.click();
+  openModal(`<h3>${e.t}</h3><video src="${e.src}" ${e.poster?`poster="${e.poster}"`:""} controls autoplay playsinline ${SAVE.muted?"muted":""} style="width:100%;border-radius:12px;display:block;background:#000"></video>
     <div class="row" style="margin-top:10px"><button onclick="closeModal()" style="margin-left:auto">關閉</button></div>`);
 }
 function viewCodex(){

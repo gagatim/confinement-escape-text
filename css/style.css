@@ -380,6 +380,11 @@ footer.credit a{color:var(--gold)}
 .pull.SSR.flip .f::after{content:"";position:absolute;inset:-30% -80%;background:linear-gradient(90deg,transparent 42%,rgba(255,240,190,.5) 50%,transparent 58%);animation:shine 2.4s ease-in-out infinite;pointer-events:none}
 /* 裝備卡 */
 .gcard{overflow:hidden}
+/* 裝備勾選（設定開啟時才會產生按鈕） */
+button.gmk{flex:none;width:28px;height:28px;min-height:0;padding:0;border-radius:7px;border:2px solid var(--dim);background:rgba(0,0,0,.35);color:#0c1a10;font-weight:900;font-size:17px;line-height:1;align-self:center}
+button.gmk.on{background:var(--green);border-color:var(--green)}
+.gcard button.gmk{position:absolute;right:6px;bottom:6px;z-index:2}
+body.gmark .gcard{padding-bottom:40px}
 .gcard.SR{background:radial-gradient(circle at 50% 20%,rgba(176,124,255,.14),var(--panel) 70%)}
 .gcard.SSR{background:radial-gradient(circle at 50% 20%,rgba(245,196,81,.18),var(--panel) 70%);animation:glowGold 2.8s ease-in-out infinite}
 .gcard.UR{background:radial-gradient(circle at 50% 20%,rgba(255,94,138,.2),var(--panel) 70%);animation:glowPink 2.2s ease-in-out infinite}

@@ -53,6 +53,8 @@ function toggleSx(){const off=document.body.classList.toggle("nosx");try{localSt
 try{if(localStorage.getItem("jbts_nosx"))document.body.classList.add("nosx");}catch(e){}
 function toggleCstat(){const on=document.body.classList.toggle("cstat");try{localStorage.setItem("jbts_cstat",on?"1":"");}catch(e){}try{render();}catch(e){}} // 戰鬥角色卡的「彩色數值」（血／攻／防）：記在這台裝置，預設關；純顯示
 try{if(localStorage.getItem("jbts_cstat"))document.body.classList.add("cstat");}catch(e){}
+function toggleGmark(){const on=document.body.classList.toggle("gmark");if(!on){GMARK.clear();GMARK_ONLY=false;}try{localStorage.setItem("jbts_gmark",on?"1":"");}catch(e){}try{render();}catch(e){}} // 裝備勾選：開關記在這台裝置，預設關；勾選內容只暫存（重新整理就清掉）
+try{if(localStorage.getItem("jbts_gmark"))document.body.classList.add("gmark");}catch(e){}
 function toggleCd(){SAVE.showCd=SAVE.showCd===false;save();render();} // 技能冷卻數字的顯示開關（預設開）
 // 色系：原色＋七套深色配色；記在這台裝置（不進存檔）
 const THEMES={"":"原色",rosepine:"松紫",tokyo:"夜藍",mocha:"摩卡",nord:"霧灰",gruvbox:"舊紙",flexoki:"暖黑",kanagawa:"墨色"};
@@ -73,6 +75,7 @@ function openSettings(){
     <div class="row" style="align-items:center;margin:8px 0"><span>🔉 音樂音量</span><input type="range" min="0" max="100" step="5" value="${BGM_VOL}" oninput="setBgmVol(this.value)" style="flex:1;min-width:0;margin:0 8px"><span id="bgmVolNum" style="min-width:44px;text-align:right">${BGM_VOL}%</span></div>
     ${row("🔊","音效",!SAVE.muted,"toggleMute()")}
     <div class="row" style="align-items:center;margin:8px 0;gap:6px"><span style="flex-basis:100%">🎨 色系</span>${Object.entries(THEMES).map(([k,l])=>`<button class="mini ${THEME===k?"pri":""}" onclick="setTheme('${k}');openSettings()"><i class="tdot" style="background:${THEME_DOT[k]}"></i>${l}</button>`).join("")}</div>
+    ${row("☑️","裝備勾選",document.body.classList.contains("gmark"),"toggleGmark()")}
     ${group("battle","戰鬥畫面",
       row("✦","冷卻數字",SAVE.showCd!==false,"toggleCd()")
       +row("🎨","彩色數值",document.body.classList.contains("cstat"),"toggleCstat()")
@@ -166,7 +169,7 @@ function bgmWant(){
   if(VIEW==="duel")return "duel";
   if(VIEW==="run"&&RUN&&RUN.active)return RUN.ch===ABYSS?"abyss":"run";
   if(VIEW==="story")return "story"; // 老國王的故事頁：莊嚴的合唱曲
-  if(VIEW==="gacha"||VIEW==="team"||VIEW==="dex"||VIEW==="gear"||VIEW==="fuse"||VIEW==="log"||VIEW==="qa"||VIEW==="tips"||VIEW==="plan")return "town"; // 招募、隊伍、裝備、更新說明、Q&A：輕鬆的中世紀風
+  if(VIEW==="gacha"||VIEW==="team"||VIEW==="dex"||VIEW==="gear"||VIEW==="fuse"||VIEW==="swapgear"||VIEW==="log"||VIEW==="qa"||VIEW==="tips"||VIEW==="plan")return "town"; // 招募、隊伍、裝備、更新說明、Q&A：輕鬆的中世紀風
   if(VIEW==="home"&&Date.now()<XMAS_END)return "xmas";
   return "main";
 }

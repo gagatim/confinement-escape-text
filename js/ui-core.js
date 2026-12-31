@@ -3,12 +3,12 @@
 let VIEW="home";
 const NAV=[["home","主頁"],["gacha","招募"],["team","整備室"],["story","檔案室"],["shop","商店"],["boss","魔王討伐"],["run","遠征"],["train","練功房"],["arena","競技場"],["log","更新說明"]];
 // 合併頁：一個導覽按鈕對應多個分頁（各頁的代號、內容、背景音樂維持原樣，只是共用上方的分頁列）
-//   檔案室＝圖鑑／故事／成就；整備室＝隊伍／裝備／轉換／合成；競技場＝競技場／雙人對決
+//   檔案室＝圖鑑／故事／成就；整備室＝隊伍／裝備／轉換／合成／換裝；競技場＝競技場／雙人對決
 // 攻略專區（更新說明旁邊的分頁）：純文字、沒有互動；內容寫在 TIPS。目前尚未開放，TIPS_OPEN 改成 true 才會出現分頁
 const TIPS_OPEN=true;
 const PAGE_GROUPS=[
   {nav:"story",title:"🗄 檔案室",tabs:[["story","👑 故事"],["ach","🏆 成就"],["dex","📖 圖鑑"]]},
-  {nav:"team",title:"🛠 整備室",tabs:[["team","👥 隊伍"],["gear","🛡 裝備"],["convert","🔁 轉換"],["fuse","✨ 合成"]]},
+  {nav:"team",title:"🛠 整備室",tabs:[["team","👥 隊伍"],["gear","🛡 裝備"],["convert","🔁 轉換"],["fuse","✨ 合成"],["swapgear","⇄ 換裝"]]},
   {nav:"log",title:"📝 更新說明",tabs:[["log","📝 更新紀錄"],["plan","🗓 預計改版"],["qa","❓ Q&A 問答"],...(TIPS_OPEN?[["tips","📖 攻略"]]:[])]},
   {nav:"arena",title:"🏟 競技場",tabs:[["arena","⚔ 競技場"],["duel","🆚 雙人對決"]]}
 ];
@@ -69,7 +69,7 @@ function render(){
 }
 function renderInner(){
   renderHeader();
-  const f={home:viewHome,gacha:viewGacha,team:viewTeam,convert:viewConvert,fuse:viewFuse,dex:viewCodex,gear:viewGear,shop:viewShop,run:viewRun,boss:viewBossPage,train:viewTrain,arena:viewArena,ach:viewAch,story:viewStory,log:viewChangelog,qa:viewQA,plan:viewPlan,tips:TIPS_OPEN?viewTips:viewHome,duel:viewDuel,battle:viewBattle}[VIEW]||viewHome;
+  const f={home:viewHome,gacha:viewGacha,team:viewTeam,convert:viewConvert,fuse:viewFuse,swapgear:viewSwapGear,dex:viewCodex,gear:viewGear,shop:viewShop,run:viewRun,boss:viewBossPage,train:viewTrain,arena:viewArena,ach:viewAch,story:viewStory,log:viewChangelog,qa:viewQA,plan:viewPlan,tips:TIPS_OPEN?viewTips:viewHome,duel:viewDuel,battle:viewBattle}[VIEW]||viewHome;
   $("#view").innerHTML=(groupOf(VIEW)?groupTabs(groupOf(VIEW)):"")+f();
   if(VIEW==="battle"){const l=$("#blog");if(l)l.scrollTop=l.scrollHeight;kbApply();}
   if(CUR_B&&CUR_B.online&&!CUR_B.guest)pushSnap(CUR_B);

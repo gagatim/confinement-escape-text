@@ -104,9 +104,19 @@ function fxMark(g,on=GEAR_SIMPLE){
 }
 const lockMark=g=>g.lock?` <span title="已上鎖">🔒</span>`:""; // 上鎖的裝備不能分解、一鍵售出、拿去兌換或合成
 function toggleGearLock(uid){const g=gearById(uid);if(!g)return;if(g.lock)delete g.lock;else g.lock=1;save();SFX.click();openGear(uid);render();}
+// 裝備勾選（⚙ 設定開啟才出現）：暫時做記號方便找裝備，不存檔、不影響分解與合成
+const GMARK=new Set();
+let GMARK_ONLY=false;
+const gmarkOn=()=>document.body.classList.contains("gmark");
+const markBtn=g=>gmarkOn()?`<button class="gmk ${GMARK.has(g.uid)?"on":""}" title="勾選／取消勾選" onclick="event.stopPropagation();toggleMarkGear(${g.uid},this)">${GMARK.has(g.uid)?"✔":""}</button>`:"";
+function toggleMarkGear(uid,el){
+  const on=!GMARK.delete(uid);if(on)GMARK.add(uid);
+  el.classList.toggle("on",on);el.textContent=on?"✔":"";SFX.click();
+  if(el.closest("#view")&&VIEW==="gear"&&GEAR_MODE==="bag")render(); // 更新「只看勾選」的件數與清單
+}
 function gearCard(g,onclick){
   const G=GEAR[g.base],w=gearOwner(g.uid);
-  return `<div class="gcard ${G.q} ${g.lv>=ENH_OC?"oc20":""}" onclick="${onclick}">${g.lv>=ENH_OC?`<span class="ocb">⚡超頻</span>`:""}${g.lv?`<span class="lv ${g.lv>=ENH_MAX?"max":g.lv>=7?"hi":""}">+${g.lv}</span>`:""}<div class="gi">${gearImg(g.base)}</div>
+  return `<div class="gcard ${G.q} ${g.lv>=ENH_OC?"oc20":""}" onclick="${onclick}">${g.lv>=ENH_OC?`<span class="ocb">⚡超頻</span>`:""}${g.lv?`<span class="lv ${g.lv>=ENH_MAX?"max":g.lv>=7?"hi":""}">+${g.lv}</span>`:""}${markBtn(g)}<div class="gi">${gearImg(g.base)}</div>
     <div class="gn r${G.q}">${qTag(G.q)}${G.name}${fxMark(g)}${lockMark(g)}</div><div class="small">${statStr(gearStats(g))}</div>${!GEAR_SIMPLE&&g.fx&&g.fx.length?`<div class="gfx">${fxStr(g)}</div>`:""}
     ${GEAR_SIMPLE?"":`<div class="small dim">${GQ_NAME[G.q]}・${SLOTS[G.slot]}・${gearCls(g.base)} ${reqTag(null,g.base)}</div>`}<div class="small gpow">⚡ 強度 ${gearPower(g)}${showGearQ()?`・品質 ${g.roll||100}%`:""}</div>${w?`<div class="who">👤 ${CARDS[w].name}</div>`:""}</div>`;
 }
@@ -116,7 +126,7 @@ function gearCard(g,onclick){
 function bagRow(g,o={}){
   const G=GEAR[g.base],w=gearOwner(g.uid),simple=o.simple??GEAR_SIMPLE,sq=o.sq??(!simple||GEAR_SQ);
   return `<div class="frow brow ${G.q}${o.off?" cant":""}" ${o.off?"":`onclick="${o.click||`openGear(${g.uid})`}"`}>
-    <div class="gi">${gearImg(g.base)}</div>
+    ${markBtn(g)}<div class="gi">${gearImg(g.base)}</div>
     <div class="fm"><div>${gearLine(g)}${fxMark(g,simple)}${lockMark(g)}${g.lv>=ENH_OC?` <span class="small" style="color:#ff8fab">⚡超頻</span>`:""}</div><div class="small">${statStr(gearStats(g))}</div>${!simple&&g.fx&&g.fx.length?`<div class="small gfx">${fxStr(g)}</div>`:""}
       ${simple||o.bare?"":`<div class="small dim">${SLOTS[G.slot]}・${gearCls(g.base)} ${reqTag(null,g.base)}</div>`}${o.note?`<div class="small dim">${o.note}</div>`:""}</div>
     <div class="fr small"><div class="gpow">⚡${gearPower(g)}</div>${sq?`<div class="dim">品質 ${g.roll||100}%</div>`:""}${w?`<div style="color:var(--green)">👤${CARDS[w].name}</div>`:""}</div></div>`;
@@ -469,6 +479,48 @@ function doMove(){
   save();SFX.click();closeModal();toast(MV.swap?`${CARDS[from].name} 和 ${CARDS[to].name} 互換了裝備`:`裝備交給 ${CARDS[to].name} 了`);
   FIT_CHAR=to;FIT_PICK=0;render();
 }
+/* ----- 整備室「換裝」分頁：整套裝備轉移，選兩名角色按一下就完成（規則跟「交給其他角色」相同） ----- */
+let QM={from:"",to:"",undo:null};
+function qmPick(k,id){QM[k]=id;if(QM.from===QM.to)QM[k==="from"?"to":"from"]="";SFX.click();render();}
+function qmDo(swap){
+  const {from,to}=QM;if(!SAVE.owned[from]||!SAVE.owned[to]||from===to)return;
+  MV={to,swap,off:{}};const p=movePlan(from,to);if(!Object.values(p.use).some(Boolean))return;
+  QM.undo={from,to,a:{...(SAVE.owned[from].eq||{})},b:{...(SAVE.owned[to].eq||{})},na:p.a,nb:p.b};
+  SAVE.owned[from].eq=p.a;SAVE.owned[to].eq=p.b;
+  save();SFX.click();toast(swap?`${CARDS[from].name} 和 ${CARDS[to].name} 互換了裝備`:`裝備交給 ${CARDS[to].name} 了`);render();
+}
+// 復原上一步：兩人身上沒再被改過、舊裝備還在且沒被別人穿走才復原
+function qmUndo(){
+  const u=QM.undo;if(!u)return;
+  const same=(x,y)=>Object.keys(SLOTS).every(k=>x[k]===y[k]);
+  const free=eq=>Object.values(eq).every(uid=>{const w=gearOwner(uid);return gearById(uid)&&(!w||w===u.from||w===u.to);});
+  QM.undo=null;
+  if(!SAVE.owned[u.from]||!SAVE.owned[u.to]||!same(SAVE.owned[u.from].eq||{},u.na)||!same(SAVE.owned[u.to].eq||{},u.nb)||!free(u.a)||!free(u.b)){toast("裝備已經變動過，無法復原");render();return;}
+  SAVE.owned[u.from].eq=u.a;SAVE.owned[u.to].eq=u.b;save();SFX.click();toast("已復原");render();
+}
+function viewSwapGear(){
+  const worn=c=>Object.values(SAVE.owned[c].eq||{}).filter(uid=>gearById(uid)).length;
+  const ids=fitChars();
+  if(!SAVE.owned[QM.from]||!worn(QM.from))QM.from="";
+  if(!SAVE.owned[QM.to])QM.to="";
+  const {from,to}=QM;
+  const tile=(k,c)=>`<div class="fchar ${QM[k]===c?"on":""}" onclick="qmPick('${k}','${c}')"><div class="av">${avatar(c)}</div><div class="fn">${CARDS[c].name}</div><div class="small dim">${worn(c)} 件${SAVE.team.includes(c)?" <span style='color:var(--red)'>出戰</span>":""}</div></div>`;
+  let plan=`<p class="dim small">先選「從誰」，再選「給誰」。</p>`;
+  if(from&&to){
+    MV={to,swap:false,off:{}};const move=movePlan(from,to);
+    MV.swap=true;const both=movePlan(from,to);
+    const src=SAVE.owned[from].eq||{};
+    const lines=slotsOf(from).map(sl=>{const x=gearById(src[sl]);if(!x)return "";const why=fitWhy(to,x);
+      return `<div class="small ${why?"dim":""}">${SLOTS[sl]}：${gearLine(x)}${why?` <span class="dneg">✕${why}（不搬）</span>`:""}</div>`;}).join("");
+    const can=p=>Object.values(p.use).some(Boolean);
+    plan=`<div class="sk"><b>${CARDS[from].name} → ${CARDS[to].name}</b>${lines}
+      <div class="row" style="margin-top:8px"><button class="pri" onclick="qmDo(false)" ${can(move)?"":"disabled"}>⇄ 全部轉移</button><button onclick="qmDo(true)" ${can(both)?"":"disabled"}>🔁 兩人互換</button></div>
+      <p class="dim small" style="margin:6px 0 0">按下立刻完成。轉移時 ${CARDS[to].name} 同部位原本的裝備會放回倉庫。</p></div>`;
+  }
+  return `<h2>⇄ 整套換裝</h2>${QM.undo?`<div class="row" style="margin-bottom:6px"><button class="mini" onclick="qmUndo()">↩ 復原上一步</button></div>`:""}${plan}
+  <h3>從誰</h3><div class="fitchars wrap">${ids.filter(worn).map(c=>tile("from",c)).join("")||`<span class="dim">目前沒有角色穿著裝備。</span>`}</div>
+  <h3>給誰</h3><div class="fitchars wrap">${ids.filter(c=>c!==from).map(c=>tile("to",c)).join("")}</div>`;
+}
 let GEAR_TAB="",BAG_TOOLS=false;
 const BAG_PAGE=30;let BAG_SHOW=BAG_PAGE; // 倉庫一次先列 30 件
 function viewGear(){return GEAR_MODE==="xfer"?viewXfer():GEAR_MODE==="fit"?viewFit():GEAR_MODE==="dex"?viewDex():viewBag();}
@@ -481,7 +533,8 @@ function viewXfer(){
   ${list.length?`${sortBar()}<div class="filters" style="justify-content:flex-end">${xferSimpleBtn()}</div>${list.map(row).join("")}`:`<p class="dim">目前沒有可以轉出的裝備（需要已強化的 SR／SSR／UR／EX）。</p>`}`;
 }
 function viewBag(){
-  const list=SAVE.gear.filter(g=>!GEAR_TAB||GEAR[g.base].slot===GEAR_TAB).sort(gearSort);
+  const marked=SAVE.gear.filter(g=>GMARK.has(g.uid)).length,only=gmarkOn()&&GMARK_ONLY;
+  const list=SAVE.gear.filter(g=>(!GEAR_TAB||GEAR[g.base].slot===GEAR_TAB)&&(!only||GMARK.has(g.uid))).sort(gearSort);
   return `<h2>裝備</h2>${modeToggle()}
   <details class="small dim" style="margin:6px 0"><summary style="cursor:pointer">❓ 倉庫說明</summary>點裝備可以「強化」「分解」或「上鎖」（上鎖的不會被分解、一鍵售出或拿去兌換）；要穿到角色身上或換給別人，到「角色裝備調整」。武器有職業限制，防具、飾品全職業可用。<br>
   強化：+1～+4 失敗沒有損失；+5～+10 失敗會掉 1 級（裝備不會碎）。🧿保護符可以防止掉級。</details>
@@ -491,7 +544,8 @@ function viewBag(){
   <div class="row bagbar"><button class="mini ${BAG_TOOLS?"pri":""}" onclick="BAG_TOOLS=!BAG_TOOLS;render()">🧰 排序・兌換・售出 ${BAG_TOOLS?"▾":"▸"}</button>${simpleBar()}</div>
   ${BAG_TOOLS?`${sortBar()}
     <div class="row" style="margin-bottom:8px"><button class="mini gold" onclick="openGearSwap()">🔄 裝備兌換</button>${["N","R","SR","SSR"].map(q=>`<button class="mini" onclick="sellAllGear('${q}')">💰 一鍵售出 ${q} 裝</button>`).join("")}</div>`:""}
-  <div>${list.slice(0,BAG_SHOW).map(g=>bagRow(g)).join("")||`<span class="dim">還沒有裝備。去「商店」買一件，或在遠征、競技場打倒敵人掉落。</span>`}</div>
+  ${gmarkOn()?`<div class="row" style="margin-bottom:8px"><button class="mini ${only?"pri":""}" onclick="GMARK_ONLY=!GMARK_ONLY;BAG_SHOW=BAG_PAGE;render()">☑️ 只看勾選（${marked}）</button><button class="mini" onclick="GMARK.clear();render()" ${marked?"":"disabled"}>清除勾選</button></div>`:""}
+  <div>${list.slice(0,BAG_SHOW).map(g=>bagRow(g)).join("")||`<span class="dim">${only?"這一類沒有勾選的裝備。":"還沒有裝備。去「商店」買一件，或在遠征、競技場打倒敵人掉落。"}</span>`}</div>
   ${list.length>BAG_SHOW?`<button class="more" onclick="BAG_SHOW+=BAG_PAGE;render()">顯示更多（還有 ${list.length-BAG_SHOW} 件）</button>`:""}`;
 }
 function openGear(uid){

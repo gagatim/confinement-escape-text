@@ -12,6 +12,7 @@ const CHANGELOG=[
     {h:"暈眩判定",d:"暈眩機率現在會受雙方速度影響。"},
     {h:"閃避判定",d:"閃避率現在也會受雙方速度影響。"},
     {h:"素質計算",d:"調整角色素質計算。"},
+    {h:"新角色進化",d:"SR 馴獸師可以進化成 SSR「獸王」。"},
   ]},
   {d:"2026-12-30",s:"戰鬥畫面調整",t:[
     {h:"戰鬥畫面",d:"調整戰鬥畫面版面與行動按鈕。電腦版戰鬥畫面的敵我區域改為固定高度。"},
@@ -326,7 +327,7 @@ const CHANGELOG=[
    新增角色時，只要資料寫好就會自動出現在對應的清單；想加用法短評再補 GUIDE_USE。強弱排名、輸出比較這類「模擬出來的數字」不在這裡（見 tools/）。 */
 const GUIDE_EXTRA={merc:"・暴擊 20%",hunter:"・暴擊 20%",sniper:"・暴擊約 32%（鷹眼 20% 再加射手 12%）",assassin:"・暴擊 14%・閃避 5%",scavenger:"・暴擊 20%",lucky:"・暴擊約 37%（好運連連 25% 加射手 12%）",detective:"・暴擊 20%（對標記目標約 50%）",runner:"・暴擊 14%・閃避 5%",diver:"・暴擊 14%・閃避 5%",climber:"・暴擊 14%・閃避 5%",shade:"、基礎暴擊 14%、基礎閃避 5%"};
 const GUIDE_USE={butcher:"單體輸出加自我續戰，越多次出手越耐打。適合單挑強敵或魔王，對多個敵人時範圍不足。",shade:"速度最快、先手優勢大；無視防禦對高防禦敵人特別有效。血量和防禦偏低，要靠閃避和先手保護自己。",vampire:"範圍攻擊加回血，敵人越多回得越多；單體輸出較低，更偏向持久戰。",berserker:"範圍輸出強，代價很小，適合面對多隻敵人的場合（例如恐龍蛋專區）。防禦 0，要避免被集火。",diviner:"自己的直接傷害不高，但毒不吃防禦，標記讓全隊打標記目標都多 15%，敵方全體攻擊 −10% 讓隊伍更耐打；適合搭配單體輸出角色打魔王。",ashen:"單體輸出加保護隊友，越撐越痛；帶著晴能互相加成。",qing:"目前最強的全隊治療，還能淨化中毒和減益。自己攻擊力很低，要靠隊友輸出。",exorcist:"偏保險型，技能冷卻長，但關鍵時刻能救回一名隊友；自己也有一次復活機會。",boss:"全隊小幅回血加防禦，血量與防禦是輔助裡最高的。被動會把傷害分給隊友，要留意隊友的血量。",fatty2:"吸收傷害的專職坦克，越被打越硬，適合拖長戰鬥；輸出很低，要搭配輸出角色。",icemage:"全體與單體兼備的術士：暴風雪每 4 個自己的回合就能打全體並有機會暈眩，元素漩渦是高倍率單體；被動讓它受到的傷害少 15%，比一般術士耐打。速度只有 2，常常最後才出手，要靠隊友在前面撐住。"};
-const GUIDE_HEAD_NOTE={fatty2:"，由 SR 肥宅進化"};
+const GUIDE_HEAD_NOTE={beastking:"，由 SR 馴獸師進化",fatty2:"，由 SR 肥宅進化"};
 const GUIDE_CLS_ORDER=["ranger","warrior","assassin","mage","tank","support"]; // SR、R 清單的職業順序
 const GUIDE_CLS_HEAD={tank:"生命 +15%、防禦 +1",warrior:"攻擊 +15%",assassin:"速度 +3、暴擊 +6%、閃避 +5%",ranger:"暴擊率 +12%",support:"治療量 +30%",mage:"技能傷害 +20%、中毒每回合 +1"};
 const GUIDE_SSR_ORDER=["butcher","shade","vampire","berserker","diviner","icemage","ashen","qing","exorcist","boss","fatty2"]; // SSR 清單的顯示順序，沒列到的排在後面
@@ -361,7 +362,7 @@ function guideRarity(r){
 function guideSSR(){
   const L=guideCards("SSR"),ord=GUIDE_SSR_ORDER.filter(id=>L.includes(id)).concat(L.filter(id=>!GUIDE_SSR_ORDER.includes(id)));
   const blocks=ord.map(id=>{const c=CARDS[id],cl=CLASSES[c.cls];
-    return `<b>${cl.icon} ${c.name}（${cl.name}${c.story?"・劇情角色":""}${GUIDE_HEAD_NOTE[id]||""}）</b><br>\n    素質：${guideStat(id)}<br>\n    ${guideSkills(id)}${GUIDE_USE[id]?`\n    用法：${GUIDE_USE[id]}<br>`:""}`;});
+    return `<b>${cl.icon} ${c.name}（${cl.name}${c.story&&id!=="beastking"?"・劇情角色":""}${GUIDE_HEAD_NOTE[id]||""}）</b><br>\n    素質：${guideStat(id)}<br>\n    ${guideSkills(id)}${GUIDE_USE[id]?`\n    用法：${GUIDE_USE[id]}<br>`:""}`;});
   return `數值以 1★、Lv.1、不含裝備計算，已加上職業被動。<br><br>\n    ${GUIDE_CLS_RULES}    ${guideDist("SSR",true)}<br><br>\n    `+blocks.join("<br>\n    ");
 }
 

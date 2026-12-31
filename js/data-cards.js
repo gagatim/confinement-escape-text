@@ -196,8 +196,8 @@ const CARDS={
   fatty2:{name:"肥宅",r:"SSR",story:true,evolveFrom:"fatty",gachaCh:9999,hp:54,atk:6,def:3,spd:3,
     skill:{name:"肉盾坦克",cd:3,t:"self",kind:"buff",desc:"嘲諷（敵人優先攻擊自己）2回合，防禦+4（2回合），並恢復10%最大生命。",use(B,u){u.st.taunt=3;buff(B,u,"def",4,2);heal(B,u,Math.max(2,Math.round(u.maxHp*.1)));blog(B,`${nm(u)} 戴上耳機：「好，這一關，我來扛。」`);}},
     passive:{name:"LEVEL UP",desc:"每次被攻擊後，防禦+2（本場，可累加）；每被攻擊5次，防禦再額外+2（本場）。防禦加成上限+25。"}},
-  // 獸王：SR 馴獸師的 SSR 版（用重複卡兌換，見 story.js 的 EVO_EXCHANGE）。目前未開放：拿掉 off、hide 就開放；頭像要放 images/avatars/beastking.webp
-  beastking:{name:"獸王",r:"SSR",story:true,evolveFrom:"tamer",gachaCh:9999,off:1,hide:1,hp:32,atk:7,def:2,spd:4,
+  // 獸王：SR 馴獸師的 SSR 版（用重複卡兌換，見 story.js 的 EVO_EXCHANGE）。12/31 開放
+  beastking:{name:"獸王",r:"SSR",story:true,evolveFrom:"tamer",gachaCh:9999,hp:32,atk:7,def:2,spd:4,
     skill:{name:"獵群出擊",cd:2,t:"none",kind:"dmg",desc:"獵群撲咬隨機敵人3次，每次造成0.8倍攻擊傷害。",use(B,u){for(let i=0;i<3;i++){const f=foes(B,u);if(f.length)houndHit(B,u,pick(f),.8);}}},
     passive:{name:"獵犬夥伴／獵物標記",desc:"「獵犬夥伴」：被攻擊時，有35%機率由獵犬反咬攻擊者，造成0.6倍攻擊傷害。「獵物標記」：被獵犬咬中的敵人，下一次受到的攻擊傷害+10%。"}}
 };

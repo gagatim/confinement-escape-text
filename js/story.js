@@ -156,7 +156,7 @@ const BEAST_CH=10; // 獸王兌換門檻：通關主線第幾章
 // SR 重複卡兌換 SSR：to＝換到的角色，from＝扣哪張 SR 的重複卡。新增進化角色在這裡加一筆
 const EVO_EXCHANGE={
   fatty2:{from:"fatty",copies:FATTY_EXCHANGE,open:()=>(SAVE.prog.fatty||0)>=5,need:"通關肥宅物語第 5 章"},
-  beastking:{from:"tamer",copies:10,open:()=>mainCleared()>=BEAST_CH,need:`通關主線第 ${BEAST_CH} 章`}
+  beastking:{from:"tamer",copies:10,open:()=>mainCleared()>=BEAST_CH,need:`通關主線第 ${BEAST_CH} 章`,video:"videos/beastking_evo.mp4",skillVideo:"videos/beastking_skill.mp4"}
 };
 const evoCopies=to=>{const o=SAVE.owned[EVO_EXCHANGE[to].from];return o&&o.dup||0;}; // 可兌換的數量＝手上的 SR 重複卡
 const evoCan=to=>!CARDS[to].off&&EVO_EXCHANGE[to].open()&&evoCopies(to)>=EVO_EXCHANGE[to].copies;
@@ -184,7 +184,17 @@ function doExchange(to){
   else if(o.stars<5)o.stars++;
   else o.dup=(o.dup||0)+1; // 已經滿星：記成重複卡，突破後可以用
   save();SFX.ssr();glog("🔁EXCHANGE",`${E.copies} 張 SR ${CARDS[E.from].name}重複卡換 SSR ${CARDS[to].name}`);
-  render();showCard(to);toast("🔁 兌換成功！");
+  render();if(E.video)openEvoVideo(to);else showCard(to);toast("🔁 兌換成功！");
+}
+// 出招短片：角色頁觀看
+function openSkillVideo(to){
+  openModal(`<h3>🎬 ${skillsOf(to)[0].name}</h3><video src="${EVO_EXCHANGE[to].skillVideo}" controls autoplay playsinline ${SAVE.muted?"muted":""} style="width:100%;max-height:70vh;border-radius:12px;display:block;background:#000"></video>
+    <div class="row" style="margin-top:10px"><button style="margin-left:auto" onclick="closeModal();showCard('${to}')">返回角色</button></div>`);
+}
+// 進化短片：兌換成功時播放（可跳過），角色頁也能重看；播完自動回角色頁
+function openEvoVideo(to){
+  openModal(`<h3>🎬 ${CARDS[to].name} 進化</h3><video src="${EVO_EXCHANGE[to].video}" controls autoplay playsinline ${SAVE.muted?"muted":""} onended="showCard('${to}')" style="width:100%;max-height:70vh;border-radius:12px;display:block;background:#000"></video>
+    <div class="row" style="margin-top:10px"><button style="margin-left:auto" onclick="closeModal();showCard('${to}')">跳過</button></div>`);
 }
 const confirmFattyExchange=()=>confirmExchange("fatty2");
 function evolveFatty(){
